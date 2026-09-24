@@ -1,5 +1,6 @@
 package fr.gouv.cacem.monitorenv.infrastructure.database.repositories.interfaces
 
+import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.ScaleEnum
 import fr.gouv.cacem.monitorenv.infrastructure.database.model.RegulatoryAreaGroupModel
 import fr.gouv.cacem.monitorenv.infrastructure.database.model.RegulatoryAreaGroupPk
 import fr.gouv.cacem.monitorenv.infrastructure.database.repositories.projections.RegulatoryAreaGroupWithTotal
@@ -47,6 +48,7 @@ interface IDBRegulatoryAreaGroupRepository : JpaRepository<RegulatoryAreaGroupMo
                 OR regulatoryArea.editionBo >= DATEADD(DAY, -30, CURRENT_TIMESTAMP)
                 OR regulatoryArea.editionCacem >= DATEADD(DAY, -30, CURRENT_TIMESTAMP)
             ))
+            AND (:scales IS NULL OR regulatoryArea.scale IN (:scales))
             AND (:extent IS NULL OR intersects(regulatoryArea.geom, :extent) = true)
             AND (:lastModificationFrom IS NULL OR regulatoryArea.editionBo <= CAST(CAST(:lastModificationFrom AS text) AS timestamp))
             AND (:lastModificationTo IS NULL OR regulatoryArea.editionBo >= CAST(CAST(:lastModificationTo AS text) AS timestamp))
@@ -57,6 +59,7 @@ interface IDBRegulatoryAreaGroupRepository : JpaRepository<RegulatoryAreaGroupMo
         controlPlan: String? = null,
         lastModificationFrom: String? = null,
         lastModificationTo: String? = null,
+        scales: List<ScaleEnum>? = null,
         seaFronts: List<String>? = null,
         onlyRecentsAreas: Boolean? = false,
         extent: Geometry? = null,
