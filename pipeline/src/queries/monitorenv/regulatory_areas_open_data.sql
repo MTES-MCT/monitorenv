@@ -108,9 +108,12 @@ LEFT JOIN public.regulatory_areas grp
   ON grp.layer_name = ra.layer_name 
   AND grp.location = ra.location 
   AND grp.area_type = 'GROUP'
--- Resume, periods, themes and tags with the values inherited from the group
 JOIN regulatory_areas_with_group_values displayed ON displayed.id = ra.id
-LEFT JOIN theme_final ON theme_final.ra_id = ra.id
-LEFT JOIN tag_final ON tag_final.ra_id = ra.id
+LEFT JOIN theme_final AS reg_theme_final ON reg_theme_final.ra_id = ra.id
+LEFT JOIN tag_final AS reg_tag_final ON reg_tag_final.ra_id = ra.id
+LEFT JOIN theme_final AS group_theme_final ON group_theme_final.ra_id = grp.id
+LEFT JOIN tag_final AS group_tag_final ON group_tag_final.ra_id = grp.id
+INNER JOIN valid_geometries
+  ON valid_geometries.id = ra.id
 WHERE ra.layer_name IS NOT NULL
   AND ra.area_type = 'ZONE';
