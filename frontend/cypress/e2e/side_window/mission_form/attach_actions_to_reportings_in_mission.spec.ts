@@ -3,21 +3,14 @@ import { getFormattedReportingId } from '@features/Reportings/utils'
 
 import { createMissionWithAttachedReportingAndAttachedAction } from '../../utils/createMissionWithAttachedReportingAndAttachedAction'
 import { createReportingOnSideWindow } from '../../utils/createReportingOnSideWindow'
+import { visitSideWindow } from '../../utils/visitSideWindow'
 
 const dispatch = action => cy.window().its('store').invoke('dispatch', action)
 
 context('Side Window > Mission Form > Attach action to reporting', () => {
   beforeEach(() => {
-    cy.viewport(1280, 1024)
+    visitSideWindow()
     cy.intercept('GET', '/bff/v1/missions*').as('getMissions')
-
-    cy.visit(`/side_window`, {
-      onBeforeLoad: () => {
-        Cypress.expose('CYPRESS_MISSION_FORM_AUTO_SAVE_ENABLED', 'true')
-        Cypress.expose('CYPRESS_MISSION_FORM_AUTO_UPDATE', 'true')
-        Cypress.expose('CYPRESS_REPORTING_FORM_AUTO_SAVE_ENABLED', 'true')
-      }
-    })
     cy.clickButton('Afficher les filtres')
     cy.fill('Période', 'Année en cours')
     cy.wait('@getMissions')

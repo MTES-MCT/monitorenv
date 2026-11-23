@@ -1,15 +1,11 @@
+import { visitSideWindow } from '../../utils/visitSideWindow'
+
 context('Mission', () => {
   beforeEach(() => {
-    cy.viewport(1280, 1024)
+    visitSideWindow('false')
   })
 
   it('Missions should be created and saved in store When auto-save is not enabled', () => {
-    cy.visit(`/side_window`, {
-      onBeforeLoad: () => {
-        Cypress.expose('CYPRESS_MISSION_FORM_AUTO_SAVE_ENABLED', 'false')
-      }
-    })
-
     // We create the first mission and add mission types
     cy.clickButton('Ajouter une nouvelle mission')
     cy.wait(500)

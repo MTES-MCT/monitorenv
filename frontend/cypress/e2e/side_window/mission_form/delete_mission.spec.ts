@@ -6,7 +6,6 @@ import type { Mission } from 'domain/entities/missions'
 
 context('Side Window > Mission Form > Delete Mission', () => {
   beforeEach(() => {
-    cy.viewport(1280, 1024)
     cy.intercept('GET', '/bff/v1/missions*').as('getMissions')
     visitSideWindow()
     cy.clickButton('Afficher les filtres')

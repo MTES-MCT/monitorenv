@@ -1,5 +1,6 @@
 context('Back Office > Theme Table > Row actions', () => {
   beforeEach(() => {
+    cy.login('superuser')
     cy.intercept('GET', `/api/v1/themes*`).as('getThemes')
     cy.visit(`/backoffice/themes`)
     cy.wait('@getThemes')
