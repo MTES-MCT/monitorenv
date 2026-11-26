@@ -1,9 +1,13 @@
 import { useGetControlUnitsQuery } from '@api/controlUnitsAPI'
 import { useGetRegulatoryAreasQuery } from '@api/regulatoryAreasAPI'
+import { NoResult } from '@components/Table/NoResult/NoResult'
 import { SelectableRowsTable } from '@components/Table/TableWithSelectableRows'
 import { StyledSkeletonRow } from '@features/commonComponents/Skeleton'
+import { dashboardFiltersActions } from '@features/Dashboard/components/DashboardForm/slice'
+import { useAppDispatch } from '@hooks/useAppDispatch'
 import { useTable } from '@hooks/useTable'
 import { useTableVirtualizer } from '@hooks/useTableVirtualizer'
+import { Icon } from '@mtes-mct/monitor-ui'
 import { type SortingState } from '@tanstack/react-table'
 import { isLegacyFirefox } from '@utils/isLegacyFirefox'
 import { paths } from 'paths'
@@ -23,6 +27,7 @@ interface DashboardsTableProps {
 }
 
 export function DashboardsTable({ dashboards, isFetching, isLoading }: DashboardsTableProps) {
+  const dispatch = useAppDispatch()
   const tableContainerRef = useRef<HTMLDivElement>(null)
 
   const { pathname } = useLocation()
@@ -34,6 +39,11 @@ export function DashboardsTable({ dashboards, isFetching, isLoading }: Dashboard
   const flattenRegulatoryAreas = useMemo(
     () => regulatoryAreas?.regulatoryAreasByLayer.flatMap(group => group.regulatoryAreas) ?? [],
     [regulatoryAreas]
+  )
+
+  const hasNoResult = useMemo(
+    () => !isFetching && !isLoading && dashboards.length === 0,
+    [dashboards.length, isFetching, isLoading]
   )
 
   const columns = useMemo(
@@ -72,6 +82,10 @@ export function DashboardsTable({ dashboards, isFetching, isLoading }: Dashboard
 
   const virtualRows = rowVirtualizer.getVirtualItems()
 
+  const resetFilters = () => {
+    dispatch(dashboardFiltersActions.resetListFilters())
+  }
+
   return (
     <SelectableRowsTable
       ref={tableContainerRef}
@@ -79,11 +93,22 @@ export function DashboardsTable({ dashboards, isFetching, isLoading }: Dashboard
       columnsLength={columns.length}
       rows={
         <>
-          {virtualRows?.map(virtualRow => {
-            const row = rows[virtualRow.index] as RowType<Dashboard.Dashboard>
+          {hasNoResult ? (
+            <NoResult
+              columnsLength={columns.length}
+              Icon={Icon.Bullseye}
+              onReset={resetFilters}
+              title="Aucun tableau de bord"
+            />
+          ) : (
+            <>
+              {virtualRows?.map(virtualRow => {
+                const row = rows[virtualRow.index] as RowType<Dashboard.Dashboard>
 
-            return <Row key={virtualRow.key} row={row} rowVirtualizer={rowVirtualizer} virtualRow={virtualRow} />
-          })}
+                return <Row key={virtualRow.key} row={row} rowVirtualizer={rowVirtualizer} virtualRow={virtualRow} />
+              })}
+            </>
+          )}
         </>
       }
       rowVirtualizer={rowVirtualizer}
