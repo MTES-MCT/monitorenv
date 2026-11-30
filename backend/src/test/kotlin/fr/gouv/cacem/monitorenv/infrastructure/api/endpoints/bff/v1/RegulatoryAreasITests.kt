@@ -7,6 +7,7 @@ import fr.gouv.cacem.monitorenv.config.SentryConfig
 import fr.gouv.cacem.monitorenv.domain.entities.AxisEnum
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.AreaTypeEnum
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagatedFieldEnum
+import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagatedValuesEntity
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagationOptionEntity
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.RegulatoryAreaEntity
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.SearchFilters
@@ -18,9 +19,7 @@ import fr.gouv.cacem.monitorenv.domain.use_cases.regulatoryAreas.GetAllRegulator
 import fr.gouv.cacem.monitorenv.domain.use_cases.regulatoryAreas.GetAllRegulatoryAreasToComplete
 import fr.gouv.cacem.monitorenv.domain.use_cases.regulatoryAreas.GetRegulatoryAreaById
 import fr.gouv.cacem.monitorenv.domain.use_cases.regulatoryAreas.GetRegulatoryAreaByIds
-import fr.gouv.cacem.monitorenv.domain.use_cases.regulatoryAreas.GetRegulatoryAreaGroupPropagationConflicts
 import fr.gouv.cacem.monitorenv.domain.use_cases.regulatoryAreas.GetRegulatoryAreasGroupById
-import fr.gouv.cacem.monitorenv.domain.use_cases.regulatoryAreas.dtos.PropagationConflictDTO
 import fr.gouv.cacem.monitorenv.domain.use_cases.regulatoryAreas.dtos.RegulatoryAreaGroupWithTotalDTO
 import fr.gouv.cacem.monitorenv.domain.use_cases.regulatoryAreas.fixtures.RegulatoryAreaFixture
 import fr.gouv.cacem.monitorenv.domain.use_cases.regulatoryAreas.fixtures.RegulatoryAreaFixture.Companion.aRegulatoryAreaGroupDTO
@@ -85,9 +84,6 @@ class RegulatoryAreasITests {
 
     @MockitoBean
     private lateinit var createOrUpdateRegulatoryAreaGroup: CreateOrUpdateRegulatoryAreaGroup
-
-    @MockitoBean
-    private lateinit var getRegulatoryAreaGroupPropagationConflicts: GetRegulatoryAreaGroupPropagationConflicts
 
     @Autowired
     private lateinit var mapper: JsonMapper
@@ -231,6 +227,41 @@ class RegulatoryAreasITests {
                     Matchers.equalTo("Zone de mouillage et d'équipement léger (ZMEL)"),
                 ),
             ).andExpect(MockMvcResultMatchers.jsonPath("$.plan", Matchers.equalTo("PIRC")))
+    }
+
+    @Test
+    fun `Should get a regulatory area with the values inherited from its group and its own values`() {
+        // Given
+        BDDMockito.given(getRegulatoryAreaById.execute(17)).willReturn(
+            regulatoryArea.copy(
+                resume = "Résumé de la zone",
+                prohibitionPeriods = "Interdit la nuit",
+                inheritedFields = listOf(PropagatedFieldEnum.RESUME),
+                groupValues =
+                    PropagatedValuesEntity(
+                        authorizationPeriods = null,
+                        prohibitionPeriods = "Interdit l'hiver",
+                        resume = "Résumé du groupe",
+                        tags = listOf(),
+                        themes = listOf(),
+                    ),
+            ),
+        )
+
+        // When
+        mockMvc
+            .perform(MockMvcRequestBuilders.get("/bff/v1/regulatory-areas/17"))
+            // Then
+            .andExpect(MockMvcResultMatchers.status().isOk)
+            .andExpect(
+                MockMvcResultMatchers.jsonPath("$.resume", Matchers.equalTo("Résumé du groupe\n\nRésumé de la zone")),
+            )
+            // Not inherited: only the own value is displayed
+            .andExpect(MockMvcResultMatchers.jsonPath("$.prohibitionPeriods", Matchers.equalTo("Interdit la nuit")))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.ownValues.resume", Matchers.equalTo("Résumé de la zone")))
+            .andExpect(
+                MockMvcResultMatchers.jsonPath("$.ownValues.prohibitionPeriods", Matchers.equalTo("Interdit la nuit")),
+            )
     }
 
     @Test
@@ -782,50 +813,6 @@ class RegulatoryAreasITests {
     }
 
     @Test
-    fun `Should get propagation conflicts`() {
-        // Given
-        BDDMockito
-            .given(
-                getRegulatoryAreaGroupPropagationConflicts.execute(
-                    listOf(1, 2),
-                    listOf(PropagatedFieldEnum.THEMES, PropagatedFieldEnum.RESUME),
-                ),
-            ).willReturn(
-                mapOf(
-                    PropagatedFieldEnum.THEMES to PropagationConflictDTO(listOf(regulatoryArea), 2),
-                    PropagatedFieldEnum.RESUME to PropagationConflictDTO(listOf(), 2),
-                ),
-            )
-
-        // When
-        mockMvc
-            .perform(
-                MockMvcRequestBuilders
-                    .post("/bff/v1/regulatory-areas/groups/propagation-conflicts")
-                    .content("{\"regulatoryAreaIds\": [1, 2], \"fields\": [\"THEMES\", \"RESUME\"]}")
-                    .contentType(MediaType.APPLICATION_JSON),
-            )
-            // Then
-            .andExpect(MockMvcResultMatchers.status().isOk)
-            .andExpect(
-                MockMvcResultMatchers.jsonPath("$.THEMES.regulatoryAreasWithExistingData[0].id", Matchers.equalTo(17)),
-            ).andExpect(
-                MockMvcResultMatchers.jsonPath(
-                    "$.THEMES.regulatoryAreasWithExistingData[0].themes[0].name",
-                    Matchers.equalTo("Zone de mouillage et d'équipement léger (ZMEL)"),
-                ),
-            ).andExpect(
-                MockMvcResultMatchers.jsonPath("$.THEMES.regulatoryAreasWithExistingData[0].geom").doesNotExist(),
-            ).andExpect(MockMvcResultMatchers.jsonPath("$.THEMES.totalRegulatoryAreas", Matchers.equalTo(2)))
-            .andExpect(
-                MockMvcResultMatchers.jsonPath(
-                    "$.RESUME.regulatoryAreasWithExistingData.length()",
-                    Matchers.equalTo(0),
-                ),
-            )
-    }
-
-    @Test
     fun `Should save a group with its propagation options`() {
         // Given
         val groupDTO =
@@ -855,7 +842,7 @@ class RegulatoryAreasITests {
                 "resume": "Résumé",
                 "themes": [{"id": 9, "name": "Theme", "subThemes": []}],
                 "propagation": {
-                    "THEMES": {"enabled": true, "overwriteExisting": true},
+                    "THEMES": {"enabled": true, "applyToExistingAreas": true},
                     "RESUME": {"enabled": false}
                 }
             }

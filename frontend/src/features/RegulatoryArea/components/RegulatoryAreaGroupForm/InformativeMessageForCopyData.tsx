@@ -28,11 +28,9 @@ export function InformativeMessageForCopyData({
         <MessageTitle>{title} par défaut</MessageTitle>
         <p>
           {text}
-          Le cas échéant, elles n’impacteront que que les futures zones réglementaires ajoutées au groupe.
+          Sinon, elles ne s’appliqueront qu’aux futures zones réglementaires ajoutées au groupe.
         </p>
-        {regulatoryAreas.length > 0 && (
-          <ConflictingRegulatoryAreas field={field} regulatoryAreas={regulatoryAreas} title={title} />
-        )}
+        <ConflictingRegulatoryAreas field={field} regulatoryAreas={regulatoryAreas} title={title} />
       </div>
       <ButtonsWrapper>
         <Button accent={Accent.TERTIARY} className="_active" Icon={Icon.Confirm} onClick={onConfirm}>

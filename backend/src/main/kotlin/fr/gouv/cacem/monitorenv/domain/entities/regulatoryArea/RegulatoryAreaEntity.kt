@@ -18,7 +18,12 @@ data class RegulatoryAreaEntity(
     val editionCacem: ZonedDateTime? = null,
     val extent: DoubleArray? = null,
     val facade: String? = null,
-    /** Only for zones: fields whose value comes from the group (see [PropagatedFieldEnum]) */
+    /**
+     * Only for zones: values of its group, when the zone is read with its group.
+     * Displayed in addition to the own values for the [inheritedFields] (see [displayedValues]).
+     */
+    val groupValues: PropagatedValuesEntity? = null,
+    /** Only for zones: fields for which the value of the group is displayed in addition to the own value */
     val inheritedFields: List<PropagatedFieldEnum> = listOf(),
     val geom: MultiPolygon? = null,
     val layerName: String? = null,
@@ -37,6 +42,34 @@ data class RegulatoryAreaEntity(
     val type: String? = null,
     val url: String? = null,
 ) {
+    /** Values stored for this regulatory area, without the values of its group */
+    val ownValues: PropagatedValuesEntity
+        get() =
+            PropagatedValuesEntity(
+                authorizationPeriods = authorizationPeriods,
+                prohibitionPeriods = prohibitionPeriods,
+                resume = resume,
+                tags = tags,
+                themes = themes,
+            )
+
+    /** Values to display: the own values, with the values of the group for the [inheritedFields] */
+    val displayedValues: PropagatedValuesEntity
+        get() {
+            val group = groupValues ?: return ownValues
+
+            return inheritedFields.fold(ownValues) { values, field -> field.combine(group, values) }
+        }
+
+    fun withOwnValues(values: PropagatedValuesEntity): RegulatoryAreaEntity =
+        copy(
+            authorizationPeriods = values.authorizationPeriods,
+            prohibitionPeriods = values.prohibitionPeriods,
+            resume = values.resume,
+            tags = values.tags,
+            themes = values.themes,
+        )
+
     fun isNew(): Boolean =
         creation != null &&
             creation.isAfter(
@@ -73,6 +106,7 @@ data class RegulatoryAreaEntity(
         if (editionCacem != other.editionCacem) return false
         if (!extent.contentEquals(other.extent)) return false
         if (facade != other.facade) return false
+        if (groupValues != other.groupValues) return false
         if (inheritedFields != other.inheritedFields) return false
         if (geom != other.geom) return false
         if (layerName != other.layerName) return false
@@ -106,6 +140,7 @@ data class RegulatoryAreaEntity(
         result = 31 * result + (editionCacem?.hashCode() ?: 0)
         result = 31 * result + (extent?.contentHashCode() ?: 0)
         result = 31 * result + (facade?.hashCode() ?: 0)
+        result = 31 * result + (groupValues?.hashCode() ?: 0)
         result = 31 * result + inheritedFields.hashCode()
         result = 31 * result + (geom?.hashCode() ?: 0)
         result = 31 * result + (layerName?.hashCode() ?: 0)

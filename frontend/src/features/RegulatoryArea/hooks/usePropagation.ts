@@ -1,19 +1,13 @@
 /* eslint-disable @typescript-eslint/dot-notation */
-import { useGetPropagationConflictsQuery } from '@api/regulatoryAreasAPI'
-import { skipToken } from '@reduxjs/toolkit/query'
 import { isEqual } from 'lodash'
 import { useEffect, useMemo, useState } from 'react'
 
 import type { RegulatoryArea } from '../types'
 
 export type RegulatoryAreaGroupFields = 'THEMES' | 'TAGS' | 'RESUME' | 'AUTHORIZATION_PERIODS' | 'PROHIBITION_PERIODS'
-export type PropagationOption = { enabled: boolean; overwriteExisting?: boolean }
+/** applyToExistingAreas: answer to "should the group value be added to the current regulatory areas of the group?" */
+export type PropagationOption = { applyToExistingAreas?: boolean; enabled: boolean }
 export type Propagation = Partial<Record<RegulatoryAreaGroupFields, PropagationOption>>
-export type PropagationConflict = {
-  regulatoryAreasWithExistingData: RegulatoryArea.RegulatoryAreaFromAPI[]
-  totalRegulatoryAreas: number
-}
-export type PropagationConflicts = Partial<Record<RegulatoryAreaGroupFields, PropagationConflict>>
 
 export const PROPAGATED_FIELD_TO_FORM_KEY: Record<
   RegulatoryAreaGroupFields,
@@ -37,55 +31,73 @@ export function usePropagation(
   savedPropagatedFields?: RegulatoryAreaGroupFields[]
 ) {
   const [propagation, setPropagation] = useState<Propagation>(() => toPropagation(savedPropagatedFields))
+  /** Fields checked by the user since the group was loaded: the only ones for which the question is asked */
+  const [checkedFields, setCheckedFields] = useState<RegulatoryAreaGroupFields[]>([])
 
   // Reset when the group is (re)loaded, e.g. after a save
   useEffect(() => {
     setPropagation(toPropagation(savedPropagatedFields))
+    setCheckedFields([])
   }, [savedPropagatedFields])
 
   const enabledFields = useMemo(() => getEnabledFields(propagation), [propagation])
 
-  /** Fields checked on the group but not saved yet: the only ones for which the "overwrite?" question can be asked */
-  const newlyEnabledFields = useMemo(
-    () => enabledFields.filter(field => !savedPropagatedFields?.includes(field)),
-    [enabledFields, savedPropagatedFields]
-  )
-  const regulatoryAreaIds = useMemo(() => regulatoryAreas.map(({ id }) => id), [regulatoryAreas])
+  const toggle = (field: RegulatoryAreaGroupFields, enabled: boolean) => {
+    // Resetting the answer asks the question again each time the field is checked
+    setPropagation(p => ({ ...p, [field]: { applyToExistingAreas: undefined, enabled } }))
+    setCheckedFields(previous => {
+      const otherFields = previous.filter(checkedField => checkedField !== field)
 
-  const { data: conflicts = {} } = useGetPropagationConflictsQuery(
-    newlyEnabledFields.length > 0 && regulatoryAreaIds.length > 0
-      ? { fields: newlyEnabledFields, regulatoryAreaIds }
-      : skipToken,
-    { refetchOnMountOrArgChange: true }
-  )
+      return enabled ? [...otherFields, field] : otherFields
+    })
+  }
 
-  const toggle = (field: RegulatoryAreaGroupFields, enabled: boolean) =>
-    setPropagation(p => ({ ...p, [field]: { enabled, overwriteExisting: undefined } }))
+  const setApplyToExistingAreas = (field: RegulatoryAreaGroupFields, applyToExistingAreas: boolean) =>
+    setPropagation(p => ({ ...p, [field]: { applyToExistingAreas, enabled: p[field]?.enabled ?? false } }))
 
-  const setOverwrite = (field: RegulatoryAreaGroupFields, overwriteExisting: boolean) =>
-    setPropagation(p => ({ ...p, [field]: { enabled: p[field]?.enabled ?? false, overwriteExisting } }))
-
-  /**
-   * The "overwrite?" question is asked only when the field is newly checked on the group
-   * and some regulatory areas have their own value that would be overwritten.
-   */
+  /** The question is asked as soon as the field is checked, when the group has regulatory areas */
   const needsAnswer = (field: RegulatoryAreaGroupFields) =>
-    newlyEnabledFields.includes(field) && (conflicts[field]?.regulatoryAreasWithExistingData.length ?? 0) > 0
+    regulatoryAreas.length > 0 && checkedFields.includes(field) && !!propagation[field]?.enabled
 
-  const isValid = newlyEnabledFields.every(
-    field => !needsAnswer(field) || propagation[field]?.overwriteExisting !== undefined
+  const isValid = enabledFields.every(
+    field => !needsAnswer(field) || propagation[field]?.applyToExistingAreas !== undefined
   )
 
-  const isDirty = !isEqual(enabledFields, getEnabledFields(toPropagation(savedPropagatedFields)))
+  const isDirty =
+    !isEqual(enabledFields, getEnabledFields(toPropagation(savedPropagatedFields))) ||
+    enabledFields.some(field => needsAnswer(field) && propagation[field]?.applyToExistingAreas !== undefined)
+
+  /** Regulatory areas of the group having their own value for the field (without the group value) */
+  const getRegulatoryAreasWithValue = (field: RegulatoryAreaGroupFields) =>
+    regulatoryAreas.filter(regulatoryArea => hasValue(regulatoryArea, field))
 
   return {
-    conflicts,
+    getRegulatoryAreasWithValue,
     isDirty,
     isValid,
     needsAnswer,
     propagation,
-    setOverwrite,
+    setApplyToExistingAreas,
     toggle
+  }
+}
+
+const hasValue = (regulatoryArea: RegulatoryArea.RegulatoryAreaFromAPI, field: RegulatoryAreaGroupFields) => {
+  const ownValues = regulatoryArea.ownValues ?? {}
+
+  switch (field) {
+    case 'THEMES':
+      return (ownValues.themes ?? []).length > 0
+    case 'TAGS':
+      return (ownValues.tags ?? []).length > 0
+    case 'RESUME':
+      return !!ownValues.resume?.trim()
+    case 'AUTHORIZATION_PERIODS':
+      return !!ownValues.authorizationPeriods?.trim()
+    case 'PROHIBITION_PERIODS':
+      return !!ownValues.prohibitionPeriods?.trim()
+    default:
+      return false
   }
 }
 

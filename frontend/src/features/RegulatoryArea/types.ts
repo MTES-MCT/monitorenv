@@ -4,6 +4,19 @@ import type { ThemeFromAPI } from 'domain/entities/themes'
 import type { GeoJSON } from 'domain/types/GeoJSON'
 
 export namespace RegulatoryArea {
+  /** Values of the fields that a regulatory area can inherit from its group */
+  export type PropagatedValues = {
+    authorizationPeriods?: string
+    prohibitionPeriods?: string
+    resume?: string
+    tags?: TagFromAPI[]
+    themes?: ThemeFromAPI[]
+  }
+
+  /**
+   * The resume, periods, themes and tags are the displayed values: for the `inheritedFields`, the value of the group
+   * is added to the own value of the regulatory area. The own values are in `ownValues`.
+   */
   export type RegulatoryAreaFromAPI = {
     additionalRefReg?: AdditionalRegulatoryText[]
     authorizationPeriods?: string
@@ -24,6 +37,7 @@ export namespace RegulatoryArea {
     layerName: string
     location?: string
     observations?: string
+    ownValues?: PropagatedValues
     plan: string
     polyName: string
     prohibitionPeriods?: string
@@ -34,6 +48,16 @@ export namespace RegulatoryArea {
     themes?: ThemeFromAPI[]
     type?: string
     url?: string
+  }
+
+  /**
+   * Values of the regulatory area form: the resume, periods, themes and tags are the own values of the regulatory area.
+   */
+  export type RegulatoryAreaFormValues = (RegulatoryAreaFromAPI | NewRegulatoryArea) & {
+    /** Fields unchecked by the user in the form: their group value became editable, and is added to the own value on save */
+    detachedFields?: RegulatoryAreaGroupFields[]
+    /** Values of the group. For the `detachedFields`, the value edited by the user. */
+    groupValues?: PropagatedValues
   }
 
   export type NewRegulatoryArea = RegulatoryArea.RegulatoryAreaFromAPI & {

@@ -1,3 +1,4 @@
+import { getDisplayedValues } from '@features/RegulatoryArea/propagatedValues'
 import * as Yup from 'yup'
 
 import type { RegulatoryArea } from '@features/RegulatoryArea/types'
@@ -21,12 +22,7 @@ export const RegulatoryAreaFormSchema: Yup.Schema<
   authorizationPeriods: Yup.string().test(
     'required-if-no-resume',
     'Renseignez une période ou un résumé',
-    (authorizationPeriods, context) => {
-      const { prohibitionPeriods } = context.parent
-      const { resume } = context.parent
-
-      return prohibitionPeriods || authorizationPeriods || resume
-    }
+    (_, context) => hasResumeOrPeriod(context.parent)
   ),
   creation: Yup.string().optional(),
   date: Yup.string().optional(),
@@ -46,26 +42,28 @@ export const RegulatoryAreaFormSchema: Yup.Schema<
   observations: Yup.string().optional(),
   plan: Yup.string().required(),
   polyName: Yup.string().required('Le nom de la zone réglementée est obligatoire'),
-  prohibitionPeriods: Yup.string().test(
-    'required-if-no-resume',
-    'Renseignez une période ou un résumé',
-    (prohibitionPeriods, context) => {
-      const { authorizationPeriods } = context.parent
-      const { resume } = context.parent
-
-      return prohibitionPeriods || authorizationPeriods || resume
-    }
+  prohibitionPeriods: Yup.string().test('required-if-no-resume', 'Renseignez une période ou un résumé', (_, context) =>
+    hasResumeOrPeriod(context.parent)
   ),
   refReg: Yup.string().optional(),
-  resume: Yup.string().test('required-if-no-periods', 'Renseignez au une période ou un résumé', (resume, context) => {
-    const { prohibitionPeriods } = context.parent
-    const { authorizationPeriods } = context.parent
-
-    return prohibitionPeriods || authorizationPeriods || resume
-  }),
+  resume: Yup.string().test('required-if-no-periods', 'Renseignez au une période ou un résumé', (_, context) =>
+    hasResumeOrPeriod(context.parent)
+  ),
   source: Yup.string().optional(),
   tags: Yup.array().ensure(),
-  themes: Yup.array().min(1, 'une thématique est obligatoire'),
+  // The themes of the group can be displayed in addition to the own themes
+  themes: Yup.array().test(
+    'required-with-group-themes',
+    'une thématique est obligatoire',
+    (_, context) => (getDisplayedValues(context.parent).themes ?? []).length > 0
+  ),
   type: Yup.string().optional(),
   url: Yup.string().optional()
 })
+
+/** The values of the group displayed by the regulatory area are taken into account */
+function hasResumeOrPeriod(values: RegulatoryArea.RegulatoryAreaFormValues) {
+  const { authorizationPeriods, prohibitionPeriods, resume } = getDisplayedValues(values)
+
+  return !!(prohibitionPeriods || authorizationPeriods || resume)
+}

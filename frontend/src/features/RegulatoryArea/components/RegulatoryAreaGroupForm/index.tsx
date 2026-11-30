@@ -16,11 +16,7 @@ import { RegulatoryAreaGroupFormSchema } from '@features/RegulatoryArea/componen
 import { RegulatoryAreaItem } from '@features/RegulatoryArea/components/RegulatoryAreaList/RegulatoryAreaItem'
 import { regulatoryAreaTableActions } from '@features/RegulatoryArea/components/RegulatoryAreaList/slice'
 import { RegulatoryAreasPanel } from '@features/RegulatoryArea/components/RegulatoryAreaPanel'
-import {
-  PROPAGATED_FIELD_TO_FORM_KEY,
-  type RegulatoryAreaGroupFields,
-  usePropagation
-} from '@features/RegulatoryArea/hooks/usePropagation'
+import { PROPAGATED_FIELD_TO_FORM_KEY, usePropagation } from '@features/RegulatoryArea/hooks/usePropagation'
 import { MapContainer, RegulatoryWrapper, StyledBackofficeWrapper, SubTitle } from '@features/RegulatoryArea/style'
 import { RegulatoryArea } from '@features/RegulatoryArea/types'
 import { createOrUpdateRegulatoryAreaGroup } from '@features/RegulatoryArea/useCases/createOrUpdateRegulatoryAreaGroup'
@@ -71,12 +67,12 @@ export function RegulatoryAreaGroupForm() {
     [regulatoryAreaGroup?.regulatoryAreas]
   )
   const {
-    conflicts,
+    getRegulatoryAreasWithValue,
     isDirty: isPropagationDirty,
     isValid: isPropagationValid,
     needsAnswer,
     propagation,
-    setOverwrite,
+    setApplyToExistingAreas,
     toggle
   } = usePropagation(regulatoryAreas, regulatoryAreaGroup?.group.propagatedFields)
 
@@ -98,11 +94,6 @@ export function RegulatoryAreaGroupForm() {
   const selectedBaseLayer = useAppSelector(state => state.regulatoryAreaBo.selectedBaseLayer)
 
   const [isCancelEditDialogOpen, setIsCancelEditDialogOpen] = useState(false)
-  const [dismissedGroupValueOnlyMessages, setDismissedGroupValueOnlyMessages] = useState<RegulatoryAreaGroupFields[]>(
-    []
-  )
-  const dismissGroupValueOnlyMessage = (field: RegulatoryAreaGroupFields) =>
-    setDismissedGroupValueOnlyMessages(previous => (previous.includes(field) ? previous : [...previous, field]))
 
   const initialValues: RegulatoryArea.RegulatoryAreaGroupToApi = {
     additionalRefReg: regulatoryAreaGroup?.group.additionalRefReg,
@@ -142,7 +133,7 @@ export function RegulatoryAreaGroupForm() {
   }
 
   const cancelEdition = (isDirty: boolean) => {
-    if (isDirty) {
+    if (isDirty || !isPropagationValid || isPropagationDirty) {
       setIsCancelEditDialogOpen(true)
       setNavigateCallback(() => backToList)
     } else {
@@ -177,6 +168,14 @@ export function RegulatoryAreaGroupForm() {
     }
   }
 
+  /*   const submitForm = (handleSubmit: () => void) => {
+    if (!isPropagationValid || isPropagationDirty) {
+      setIsCancelEditDialogOpen(true)
+    } else {
+      handleSubmit()
+    }
+  } */
+
   useEffect(() => {
     if (!regulatoryAreaGroup?.regulatoryAreas) {
       return
@@ -193,6 +192,27 @@ export function RegulatoryAreaGroupForm() {
         .some(Boolean),
     [propagation]
   )
+  const cancelText = () => {
+    if (isPropagationDirty || !isPropagationValid) {
+      return (
+        <>
+          <p>
+            Certaines informations n’ont pas été <br /> correctement rentrées ou validées.
+          </p>
+          <Bold>
+            Ces informations ne seront donc pas prises en <br /> compte.
+          </Bold>
+        </>
+      )
+    }
+
+    return (
+      <>
+        <p>Vous êtes en train d&apos;abandonner</p>
+        <Bold>{isNew ? 'la création' : "l'édition"} du groupe de réglementations.</Bold>
+      </>
+    )
+  }
 
   return (
     <StyledBackofficeWrapper>
@@ -214,12 +234,7 @@ export function RegulatoryAreaGroupForm() {
                 <CancelEditDialog
                   onCancel={() => setIsCancelEditDialogOpen(false)}
                   onConfirm={navigateCallback}
-                  text={
-                    <>
-                      <p>Vous êtes en train d&apos;abandonner</p>
-                      <Bold>{isNew ? 'la création' : "l'édition"} du groupe de réglementations.</Bold>
-                    </>
-                  }
+                  text={cancelText()}
                 />
               )}
             </header>
@@ -287,6 +302,13 @@ export function RegulatoryAreaGroupForm() {
                         name={item.value}
                         onChange={isChecked => {
                           toggle(item.value, !!isChecked)
+                          const otherPropagatedFields = (values.propagatedFields ?? []).filter(
+                            field => field !== item.value
+                          )
+                          setFieldValue(
+                            'propagatedFields',
+                            isChecked ? [...otherPropagatedFields, item.value] : otherPropagatedFields
+                          )
                           if (!isChecked) {
                             setFieldValue(PROPAGATED_FIELD_TO_FORM_KEY[item.value], undefined)
                           }
@@ -297,13 +319,11 @@ export function RegulatoryAreaGroupForm() {
                 </section>
                 {withIdentification && (
                   <GroupIdentification
-                    conflicts={conflicts}
-                    dismissedGroupValueOnlyMessages={dismissedGroupValueOnlyMessages}
-                    dismissGroupValueOnlyMessage={dismissGroupValueOnlyMessage}
+                    getRegulatoryAreasWithValue={getRegulatoryAreasWithValue}
                     isNew={isNew}
                     needsAnswer={needsAnswer}
                     propagation={propagation}
-                    setOverwrite={setOverwrite}
+                    setApplyToExistingAreas={setApplyToExistingAreas}
                   />
                 )}
 
@@ -314,9 +334,7 @@ export function RegulatoryAreaGroupForm() {
                 <Button accent={Accent.SECONDARY} onClick={() => cancelEdition(dirty)}>
                   Fermer
                 </Button>
-                <Button disabled={!(dirty || isPropagationDirty) || !isPropagationValid} type="submit">
-                  {isNew ? 'Créer le groupe' : 'Enregistrer les modifications'}
-                </Button>
+                <Button type="submit">{isNew ? 'Créer le groupe' : 'Enregistrer les modifications'}</Button>
               </Footer>
             </StyledForm>
           </RegulatoryWrapper>

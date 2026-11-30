@@ -3,11 +3,7 @@ import { RegulatoryThemesFilter } from '@components/RegulatoryThemesFilter'
 import { Bold } from '@components/style'
 import { GroupValueOnlyMessage } from '@features/RegulatoryArea/components/RegulatoryAreaGroupForm/GroupValueOnlyMessage'
 import { InformativeMessageForCopyData } from '@features/RegulatoryArea/components/RegulatoryAreaGroupForm/InformativeMessageForCopyData'
-import {
-  type Propagation,
-  type PropagationConflicts,
-  type RegulatoryAreaGroupFields
-} from '@features/RegulatoryArea/hooks/usePropagation'
+import { type Propagation, type RegulatoryAreaGroupFields } from '@features/RegulatoryArea/hooks/usePropagation'
 import { getChangedPropagatedFields } from '@features/RegulatoryArea/hooks/usePropagation'
 import { SubTitle } from '@features/RegulatoryArea/style'
 import { FormikTextarea, Icon, Label, SingleTag, THEME } from '@mtes-mct/monitor-ui'
@@ -24,39 +20,31 @@ import type { TagOption } from 'domain/entities/tags'
 import type { ThemeOption } from 'domain/entities/themes'
 
 type GroupIdentificationProps = {
-  conflicts: PropagationConflicts
-  dismissGroupValueOnlyMessage: (field: RegulatoryAreaGroupFields) => void
-  dismissedGroupValueOnlyMessages: RegulatoryAreaGroupFields[]
+  getRegulatoryAreasWithValue: (field: RegulatoryAreaGroupFields) => RegulatoryArea.RegulatoryAreaFromAPI[]
   isNew: boolean
   needsAnswer: (field: RegulatoryAreaGroupFields) => boolean
   propagation: Propagation
-  setOverwrite: (field: RegulatoryAreaGroupFields, overwriteExisting: boolean) => void
+  setApplyToExistingAreas: (field: RegulatoryAreaGroupFields, applyToExistingAreas: boolean) => void
 }
 
 export function GroupIdentification({
-  conflicts,
-  dismissedGroupValueOnlyMessages,
-  dismissGroupValueOnlyMessage,
+  getRegulatoryAreasWithValue,
   isNew,
   needsAnswer,
   propagation,
-  setOverwrite
+  setApplyToExistingAreas
 }: GroupIdentificationProps) {
-  const { initialValues, setFieldValue, values } = useFormikContext<RegulatoryArea.RegulatoryAreaGroupToApi>()
-
+  const { errors, initialValues, setFieldValue, values } = useFormikContext<RegulatoryArea.RegulatoryAreaGroupToApi>()
   const changedFields = getChangedPropagatedFields(values, initialValues)
 
   const isQuestionDisplayed = (field: RegulatoryAreaGroupFields) =>
-    !isNew && needsAnswer(field) && propagation[field]?.overwriteExisting === undefined
+    !isNew && needsAnswer(field) && propagation[field]?.applyToExistingAreas === undefined
 
   const isGroupValueOnlyMessageDisplayed = (field: RegulatoryAreaGroupFields) =>
     !isNew &&
     initialValues.propagatedFields?.includes(field) &&
     changedFields.includes(field) &&
-    !dismissedGroupValueOnlyMessages.includes(field)
-
-  const getConflictingRegulatoryAreas = (field: RegulatoryAreaGroupFields) =>
-    conflicts[field]?.regulatoryAreasWithExistingData ?? []
+    !isQuestionDisplayed(field)
 
   const allThemesAndSubthemes = useMemo(
     () => values?.themes?.flatMap(theme => [...theme.subThemes, theme]),
@@ -85,116 +73,120 @@ export function GroupIdentification({
   return (
     <>
       <SubTitle>IDENTIFICATION DE LA ZONE RÉGLEMENTAIRE</SubTitle>
-      {isGroupValueOnlyMessageDisplayed('THEMES') && (
-        <GroupValueOnlyMessage onClose={() => dismissGroupValueOnlyMessage('THEMES')} />
-      )}
+
       {isQuestionDisplayed('THEMES') && (
         <InformativeMessageForCopyData
           field="THEMES"
-          onConfirm={() => setOverwrite('THEMES', true)}
-          onReject={() => setOverwrite('THEMES', false)}
-          regulatoryAreas={getConflictingRegulatoryAreas('THEMES')}
+          onConfirm={() => setApplyToExistingAreas('THEMES', true)}
+          onReject={() => setApplyToExistingAreas('THEMES', false)}
+          regulatoryAreas={getRegulatoryAreasWithValue('THEMES')}
           text={
             <>
-              Les <Bold>thématiques sélectionnées</Bold> doivent-elles modifier les{' '}
-              <Bold>thématiques actuellement associées aux réglementations&nbsp;? </Bold>
+              Les <Bold>thématiques sélectionnées</Bold> doivent-elles être ajoutées aux{' '}
+              <Bold>réglementations actuelles du groupe&nbsp;? </Bold>
             </>
           }
           title="Thématiques"
         />
       )}
-      {isGroupValueOnlyMessageDisplayed('TAGS') && (
-        <GroupValueOnlyMessage onClose={() => dismissGroupValueOnlyMessage('TAGS')} />
-      )}
       {isQuestionDisplayed('TAGS') && (
         <InformativeMessageForCopyData
           field="TAGS"
-          onConfirm={() => setOverwrite('TAGS', true)}
-          onReject={() => setOverwrite('TAGS', false)}
-          regulatoryAreas={getConflictingRegulatoryAreas('TAGS')}
+          onConfirm={() => setApplyToExistingAreas('TAGS', true)}
+          onReject={() => setApplyToExistingAreas('TAGS', false)}
+          regulatoryAreas={getRegulatoryAreasWithValue('TAGS')}
           text={
             <>
-              Les <Bold>tags sélectionnés</Bold> doivent-ils modifier les{' '}
-              <Bold>tags actuellement associés aux réglementations&nbsp;? </Bold>
+              Les <Bold>tags sélectionnés</Bold> doivent-ils être ajoutés aux{' '}
+              <Bold>réglementations actuelles du groupe&nbsp;? </Bold>
             </>
           }
           title="Tags"
         />
       )}
       {(propagation.THEMES?.enabled || propagation.TAGS?.enabled) && (
-        <Fields $withTwoColumns={withThemesAndTags}>
-          {propagation.THEMES?.enabled && (
-            <ThemeOrTagContainer $withTwoColumns={withThemesAndTags}>
-              <RegulatoryThemesFilter
-                isErrorMessageHidden
-                isLabelHidden={false}
-                isRequired
-                isTransparent={false}
-                label="Thématiques et sous-thématiques"
-                onChange={setThemes}
-                value={values?.themes ?? []}
-              />
-              {allThemesAndSubthemes && (
-                <SmallInlineFields>
-                  {allThemesAndSubthemes?.map(theme => (
-                    <SingleTag
-                      key={theme.id}
-                      onDelete={() => {
-                        const updatedTags = deleteThemeTag(values?.themes ?? [], theme)
-                        setFieldValue('themes', updatedTags)
-                      }}
-                    >
-                      {theme.name}
-                    </SingleTag>
-                  ))}
-                </SmallInlineFields>
-              )}
-            </ThemeOrTagContainer>
+        <GenericContainer>
+          <Fields $withTwoColumns={withThemesAndTags}>
+            {propagation.THEMES?.enabled && (
+              <>
+                <ThemeOrTagContainer $withTwoColumns={withThemesAndTags}>
+                  <RegulatoryThemesFilter
+                    error={errors.themes}
+                    isErrorMessageHidden
+                    isLabelHidden={false}
+                    isRequired
+                    isTransparent={false}
+                    label="Thématiques et sous-thématiques"
+                    onChange={setThemes}
+                    value={values?.themes ?? []}
+                  />
+                  {allThemesAndSubthemes && (
+                    <SmallInlineFields>
+                      {allThemesAndSubthemes?.map(theme => (
+                        <SingleTag
+                          key={theme.id}
+                          onDelete={() => {
+                            const updatedTags = deleteThemeTag(values?.themes ?? [], theme)
+                            setFieldValue('themes', updatedTags)
+                          }}
+                        >
+                          {theme.name}
+                        </SingleTag>
+                      ))}
+                    </SmallInlineFields>
+                  )}
+                </ThemeOrTagContainer>
+              </>
+            )}
+            {propagation.TAGS?.enabled && (
+              <>
+                <ThemeOrTagContainer $withTwoColumns={withThemesAndTags}>
+                  <RegulatoryTagsFilter
+                    error={errors.tags}
+                    isErrorMessageHidden
+                    isLabelHidden={false}
+                    isRequired
+                    isTransparent={false}
+                    label="Tags et sous-tags"
+                    onChange={setTags}
+                    value={values?.tags ?? []}
+                  />
+                  {allTagsAndSubtags && (
+                    <SmallInlineFields>
+                      {allTagsAndSubtags?.map(tag => (
+                        <SingleTag
+                          key={tag.id}
+                          onDelete={() => {
+                            const updatedTags = deleteTagTag(values?.tags ?? [], tag)
+                            setFieldValue('tags', updatedTags)
+                          }}
+                        >
+                          {tag.name}
+                        </SingleTag>
+                      ))}
+                    </SmallInlineFields>
+                  )}
+                </ThemeOrTagContainer>
+              </>
+            )}
+          </Fields>
+          {(isGroupValueOnlyMessageDisplayed('THEMES') || isGroupValueOnlyMessageDisplayed('TAGS')) && (
+            <GroupValueOnlyMessage />
           )}
-          {propagation.TAGS?.enabled && (
-            <ThemeOrTagContainer $withTwoColumns={withThemesAndTags}>
-              <RegulatoryTagsFilter
-                isErrorMessageHidden
-                isLabelHidden={false}
-                isTransparent={false}
-                label="Tags et sous-tags"
-                onChange={setTags}
-                value={values?.tags ?? []}
-              />
-              {allTagsAndSubtags && (
-                <SmallInlineFields>
-                  {allTagsAndSubtags?.map(tag => (
-                    <SingleTag
-                      key={tag.id}
-                      onDelete={() => {
-                        const updatedTags = deleteTagTag(values?.tags ?? [], tag)
-                        setFieldValue('tags', updatedTags)
-                      }}
-                    >
-                      {tag.name}
-                    </SingleTag>
-                  ))}
-                </SmallInlineFields>
-              )}
-            </ThemeOrTagContainer>
-          )}
-        </Fields>
+        </GenericContainer>
       )}
       {propagation.RESUME?.enabled && (
         <>
-          {isGroupValueOnlyMessageDisplayed('RESUME') && (
-            <GroupValueOnlyMessage onClose={() => dismissGroupValueOnlyMessage('RESUME')} />
-          )}
           {isQuestionDisplayed('RESUME') && (
             <InformativeMessageForCopyData
               field="RESUME"
-              onConfirm={() => setOverwrite('RESUME', true)}
-              onReject={() => setOverwrite('RESUME', false)}
-              regulatoryAreas={getConflictingRegulatoryAreas('RESUME')}
+              onConfirm={() => setApplyToExistingAreas('RESUME', true)}
+              onReject={() => setApplyToExistingAreas('RESUME', false)}
+              regulatoryAreas={getRegulatoryAreasWithValue('RESUME')}
               text={
                 <>
-                  Le <Bold>résumé sélectionné</Bold> doit-il modifier le{' '}
-                  <Bold>résumé actuellement associé aux réglementations&nbsp;? </Bold>
+                  Le <Bold>résumé saisi</Bold> doit-il être ajouté aux{' '}
+                  <Bold>réglementations actuelles du groupe&nbsp;? </Bold>
                 </>
               }
               title="Résumé"
@@ -206,42 +198,37 @@ export function GroupIdentification({
               Le résumé concerne tout ce qui n’est pas une période. Si la réglementation ne concerne que des périodes,
               alors le résumé n’est pas nécessaire.
             </InformationMessage>
+            {isGroupValueOnlyMessageDisplayed('RESUME') && <GroupValueOnlyMessage />}
           </div>
         </>
       )}
       {withPeriods && (
-        <>
-          {isGroupValueOnlyMessageDisplayed('AUTHORIZATION_PERIODS') && (
-            <GroupValueOnlyMessage onClose={() => dismissGroupValueOnlyMessage('AUTHORIZATION_PERIODS')} />
-          )}
+        <GenericContainer>
           {isQuestionDisplayed('AUTHORIZATION_PERIODS') && (
             <InformativeMessageForCopyData
               field="AUTHORIZATION_PERIODS"
-              onConfirm={() => setOverwrite('AUTHORIZATION_PERIODS', true)}
-              onReject={() => setOverwrite('AUTHORIZATION_PERIODS', false)}
-              regulatoryAreas={getConflictingRegulatoryAreas('AUTHORIZATION_PERIODS')}
+              onConfirm={() => setApplyToExistingAreas('AUTHORIZATION_PERIODS', true)}
+              onReject={() => setApplyToExistingAreas('AUTHORIZATION_PERIODS', false)}
+              regulatoryAreas={getRegulatoryAreasWithValue('AUTHORIZATION_PERIODS')}
               text={
                 <>
-                  La <Bold>période d&apos;autorisation ajoutée</Bold> doit-elle modifier les{' '}
-                  <Bold>périodes d&apos;autorisation actuellement associées aux réglementations&nbsp;? </Bold>
+                  La <Bold>période d&apos;autorisation saisie</Bold> doit-elle être ajoutée aux{' '}
+                  <Bold>réglementations actuelles du groupe&nbsp;? </Bold>
                 </>
               }
               title="Période d'autorisation"
             />
           )}
-          {isGroupValueOnlyMessageDisplayed('PROHIBITION_PERIODS') && (
-            <GroupValueOnlyMessage onClose={() => dismissGroupValueOnlyMessage('PROHIBITION_PERIODS')} />
-          )}
           {isQuestionDisplayed('PROHIBITION_PERIODS') && (
             <InformativeMessageForCopyData
               field="PROHIBITION_PERIODS"
-              onConfirm={() => setOverwrite('PROHIBITION_PERIODS', true)}
-              onReject={() => setOverwrite('PROHIBITION_PERIODS', false)}
-              regulatoryAreas={getConflictingRegulatoryAreas('PROHIBITION_PERIODS')}
+              onConfirm={() => setApplyToExistingAreas('PROHIBITION_PERIODS', true)}
+              onReject={() => setApplyToExistingAreas('PROHIBITION_PERIODS', false)}
+              regulatoryAreas={getRegulatoryAreasWithValue('PROHIBITION_PERIODS')}
               text={
                 <>
-                  La <Bold>période d&apos;interdiction ajoutée</Bold> doit-elle modifier les{' '}
-                  <Bold>périodes d&apos;interdiction actuellement associées aux réglementations&nbsp;? </Bold>
+                  La <Bold>période d&apos;interdiction saisie</Bold> doit-elle être ajoutée aux{' '}
+                  <Bold>réglementations actuelles du groupe&nbsp;? </Bold>
                 </>
               }
               title="Période d'interdiction"
@@ -281,7 +268,9 @@ export function GroupIdentification({
               </Period>
             )}
           </PeriodContainer>
-        </>
+          {(isGroupValueOnlyMessageDisplayed('PROHIBITION_PERIODS') ||
+            isGroupValueOnlyMessageDisplayed('AUTHORIZATION_PERIODS')) && <GroupValueOnlyMessage />}
+        </GenericContainer>
       )}
     </>
   )
@@ -310,10 +299,11 @@ const SmallInlineFields = styled.div`
   justify-content: start;
 `
 
-const InformationMessage = styled.span`
+const InformationMessage = styled.div`
   color: ${p => p.theme.color.slateGray};
   font-size: 13px;
   font-style: italic;
+  margin-bottom: 8px;
 `
 
 const PeriodContainer = styled.div`
@@ -329,4 +319,9 @@ const Period = styled.div`
 
 const StyledIcon = styled(Icon.CircleFilled)`
   margin-right: 8px;
+`
+const GenericContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 `

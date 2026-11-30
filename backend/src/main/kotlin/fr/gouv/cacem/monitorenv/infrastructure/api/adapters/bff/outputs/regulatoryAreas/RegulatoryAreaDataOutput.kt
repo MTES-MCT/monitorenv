@@ -8,6 +8,10 @@ import fr.gouv.cacem.monitorenv.infrastructure.api.adapters.bff.outputs.themes.T
 import org.locationtech.jts.geom.MultiPolygon
 import java.time.ZonedDateTime
 
+/**
+ * The resume, periods, themes and tags are the displayed values: for the inherited fields, the value of the group
+ * is added to the own value. The own values, edited in the regulatory area form, are in [ownValues].
+ */
 data class RegulatoryAreaDataOutput(
     val id: Int,
     val authorizationPeriods: String? = null,
@@ -27,6 +31,7 @@ data class RegulatoryAreaDataOutput(
     val layerName: String? = null,
     val location: String?,
     val observation: String? = null,
+    val ownValues: PropagatedValuesDataOutput? = null,
     val additionalRefReg: List<AdditionalRefRegEntity>? = listOf(),
     val plan: String? = null,
     val polyName: String? = null,
@@ -44,37 +49,42 @@ data class RegulatoryAreaDataOutput(
         fun fromRegulatoryAreaEntity(
             regulatoryArea: RegulatoryAreaEntity,
             withGeom: Boolean = true,
-        ) = RegulatoryAreaDataOutput(
-            id = regulatoryArea.id,
-            creation = regulatoryArea.creation,
-            date = regulatoryArea.date,
-            dateFin = regulatoryArea.dateFin,
-            editeur = regulatoryArea.editeur,
-            editionBo = regulatoryArea.editionBo,
-            editionCacem = regulatoryArea.editionCacem,
-            extent = regulatoryArea.extent,
-            facade = regulatoryArea.facade,
-            geom = if (withGeom) regulatoryArea.geom else null,
-            inheritedFields = regulatoryArea.inheritedFields,
-            hasGeomChangedRecently = regulatoryArea.hasGeomChangedRecently(),
-            isNew = regulatoryArea.isNew(),
-            isUpdatedRecently = regulatoryArea.isRecentlyUpdated(),
-            layerName = regulatoryArea.layerName,
-            location = regulatoryArea.location,
-            observation = regulatoryArea.observation,
-            plan = regulatoryArea.plan,
-            polyName = regulatoryArea.polyName,
-            refReg = regulatoryArea.refReg,
-            resume = regulatoryArea.resume,
-            source = regulatoryArea.source,
-            tags = regulatoryArea.tags.map { TagOutput.fromTagEntity(it) },
-            themes = regulatoryArea.themes.map { ThemeOutput.fromThemeEntity(it) },
-            type = regulatoryArea.type,
-            url = regulatoryArea.url,
-            additionalRefReg = regulatoryArea.additionalRefReg,
-            authorizationPeriods = regulatoryArea.authorizationPeriods,
-            prohibitionPeriods = regulatoryArea.prohibitionPeriods,
-            propagatedFields = regulatoryArea.propagatedFields,
-        )
+        ): RegulatoryAreaDataOutput {
+            val displayedValues = regulatoryArea.displayedValues
+
+            return RegulatoryAreaDataOutput(
+                id = regulatoryArea.id,
+                creation = regulatoryArea.creation,
+                date = regulatoryArea.date,
+                dateFin = regulatoryArea.dateFin,
+                editeur = regulatoryArea.editeur,
+                editionBo = regulatoryArea.editionBo,
+                editionCacem = regulatoryArea.editionCacem,
+                extent = regulatoryArea.extent,
+                facade = regulatoryArea.facade,
+                geom = if (withGeom) regulatoryArea.geom else null,
+                inheritedFields = regulatoryArea.inheritedFields,
+                hasGeomChangedRecently = regulatoryArea.hasGeomChangedRecently(),
+                isNew = regulatoryArea.isNew(),
+                isUpdatedRecently = regulatoryArea.isRecentlyUpdated(),
+                layerName = regulatoryArea.layerName,
+                location = regulatoryArea.location,
+                observation = regulatoryArea.observation,
+                ownValues = PropagatedValuesDataOutput.fromPropagatedValuesEntity(regulatoryArea.ownValues),
+                plan = regulatoryArea.plan,
+                polyName = regulatoryArea.polyName,
+                refReg = regulatoryArea.refReg,
+                resume = displayedValues.resume,
+                source = regulatoryArea.source,
+                tags = displayedValues.tags.map { TagOutput.fromTagEntity(it) },
+                themes = displayedValues.themes.map { ThemeOutput.fromThemeEntity(it) },
+                type = regulatoryArea.type,
+                url = regulatoryArea.url,
+                additionalRefReg = regulatoryArea.additionalRefReg,
+                authorizationPeriods = displayedValues.authorizationPeriods,
+                prohibitionPeriods = displayedValues.prohibitionPeriods,
+                propagatedFields = regulatoryArea.propagatedFields,
+            )
+        }
     }
 }
