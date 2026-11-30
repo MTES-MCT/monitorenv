@@ -32,7 +32,7 @@ interface IDBRegulatoryAreaGroupRepository : JpaRepository<RegulatoryAreaGroupMo
             ))
             AND (:scales IS NULL OR regulatoryArea.scale IN (:scales))
             AND (:extent IS NULL OR intersects(regulatoryArea.geom, :extent) = true)
-            ORDER BY regulatoryArea.layerName
+            ORDER BY regulatoryArea.location, regulatoryArea.layerName
         """,
     )
     fun findAll(
