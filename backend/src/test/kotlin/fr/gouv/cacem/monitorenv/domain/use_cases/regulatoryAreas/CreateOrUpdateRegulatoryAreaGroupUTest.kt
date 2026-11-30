@@ -85,10 +85,10 @@ class CreateOrUpdateRegulatoryAreaGroupUTest {
     }
 
     @Test
-    fun `execute should make all regulatory areas inherit a newly enabled field when the user chose to overwrite`() {
+    fun `execute should make all regulatory areas inherit a newly enabled field when the user chose to apply it`() {
         // Given
         givenSavedGroupPropagating()
-        val group = aGroup(THEMES to PropagationOptionEntity(enabled = true, overwriteExisting = true))
+        val group = aGroup(THEMES to PropagationOptionEntity(enabled = true, applyToExistingAreas = true))
         val areaWithThemes = aRegulatoryArea(id = 2, themes = listOf(zoneTheme))
         val areaWithoutThemes = aRegulatoryArea(id = 3)
         given(regulatoryAreaRepository.findAllByIds(listOf(2, 3))).willReturn(listOf(areaWithThemes, areaWithoutThemes))
@@ -97,20 +97,21 @@ class CreateOrUpdateRegulatoryAreaGroupUTest {
         createOrUpdateRegulatoryAreaGroup.execute(group)
 
         // Then
+        // The own values are kept: the group value is displayed in addition to them
         verify(regulatoryAreaGroupRepository).save(
             group,
             listOf(
-                areaWithThemes.copy(themes = listOf(groupTheme), inheritedFields = listOf(THEMES)),
-                areaWithoutThemes.copy(themes = listOf(groupTheme), inheritedFields = listOf(THEMES)),
+                areaWithThemes.copy(inheritedFields = listOf(THEMES)),
+                areaWithoutThemes.copy(inheritedFields = listOf(THEMES)),
             ),
         )
     }
 
     @Test
-    fun `execute should not change any regulatory area for a newly enabled field when the user chose not to overwrite`() {
+    fun `execute should not change any regulatory area for a newly enabled field when the user chose not to apply it`() {
         // Given
         givenSavedGroupPropagating()
-        val group = aGroup(THEMES to PropagationOptionEntity(enabled = true, overwriteExisting = false))
+        val group = aGroup(THEMES to PropagationOptionEntity(enabled = true, applyToExistingAreas = false))
         given(regulatoryAreaRepository.findAllByIds(listOf(2, 3))).willReturn(
             listOf(aRegulatoryArea(id = 2, themes = listOf(zoneTheme)), aRegulatoryArea(id = 3)),
         )
@@ -137,12 +138,12 @@ class CreateOrUpdateRegulatoryAreaGroupUTest {
         // Then
         verify(regulatoryAreaGroupRepository).save(
             group,
-            listOf(areaWithoutResume.copy(resume = "Résumé du groupe", inheritedFields = listOf(RESUME))),
+            listOf(areaWithoutResume.copy(inheritedFields = listOf(RESUME))),
         )
     }
 
     @Test
-    fun `execute should update only the regulatory areas inheriting an already enabled field`() {
+    fun `execute should not change the regulatory areas when the value of an already enabled field changes`() {
         // Given
         givenSavedGroupPropagating(THEMES)
         val group = aGroup(THEMES to PropagationOptionEntity(enabled = true))
@@ -155,23 +156,62 @@ class CreateOrUpdateRegulatoryAreaGroupUTest {
         createOrUpdateRegulatoryAreaGroup.execute(group)
 
         // Then
-        verify(regulatoryAreaGroupRepository).save(group, listOf(inheritingArea.copy(themes = listOf(groupTheme))))
+        // The group value is read with the group: nothing is copied in the regulatory areas
+        verify(regulatoryAreaGroupRepository).save(group, listOf())
     }
 
     @Test
-    fun `execute should make the regulatory areas keep the last group value when a field is disabled`() {
+    fun `execute should make all regulatory areas inherit a re-checked field when the user chose to apply it`() {
         // Given
-        givenSavedGroupPropagating(THEMES, PROHIBITION_PERIODS)
+        givenSavedGroupPropagating(THEMES)
+        val group = aGroup(THEMES to PropagationOptionEntity(enabled = true, applyToExistingAreas = true))
+        val inheritingArea = aRegulatoryArea(id = 2, themes = listOf(zoneTheme), inheritedFields = listOf(THEMES))
+        val notInheritingArea = aRegulatoryArea(id = 3, themes = listOf(zoneTheme))
+        given(regulatoryAreaRepository.findAllByIds(listOf(2, 3))).willReturn(listOf(inheritingArea, notInheritingArea))
+
+        // When
+        createOrUpdateRegulatoryAreaGroup.execute(group)
+
+        // Then
+        verify(regulatoryAreaGroupRepository).save(
+            group,
+            listOf(notInheritingArea.copy(inheritedFields = listOf(THEMES))),
+        )
+    }
+
+    @Test
+    fun `execute should make the regulatory areas stop inheriting a re-checked field when the user chose not to apply it`() {
+        // Given
+        givenSavedGroupPropagating(THEMES)
+        val group = aGroup(THEMES to PropagationOptionEntity(enabled = true, applyToExistingAreas = false))
+        val inheritingArea = aRegulatoryArea(id = 2, themes = listOf(zoneTheme), inheritedFields = listOf(THEMES))
+        val notInheritingArea = aRegulatoryArea(id = 3, themes = listOf(zoneTheme))
+        given(regulatoryAreaRepository.findAllByIds(listOf(2, 3))).willReturn(listOf(inheritingArea, notInheritingArea))
+
+        // When
+        createOrUpdateRegulatoryAreaGroup.execute(group)
+
+        // Then
+        // Only its own value is displayed from now on
+        verify(regulatoryAreaGroupRepository).save(group, listOf(inheritingArea.copy(inheritedFields = listOf())))
+    }
+
+    @Test
+    fun `execute should make the regulatory areas keep the group value as their own value when a field is disabled`() {
+        // Given
+        givenSavedGroupPropagating(THEMES, RESUME, PROHIBITION_PERIODS)
         val group =
             aGroup(
                 THEMES to PropagationOptionEntity(enabled = false),
+                RESUME to PropagationOptionEntity(enabled = false),
                 PROHIBITION_PERIODS to PropagationOptionEntity(enabled = true),
             )
         val inheritingArea =
             aRegulatoryArea(
                 id = 2,
-                themes = listOf(groupTheme),
-                inheritedFields = listOf(THEMES),
+                resume = "Résumé de la zone",
+                themes = listOf(zoneTheme),
+                inheritedFields = listOf(PROHIBITION_PERIODS, RESUME, THEMES),
             )
         given(regulatoryAreaRepository.findAllByIds(listOf(2, 3))).willReturn(listOf(inheritingArea))
 
@@ -179,6 +219,15 @@ class CreateOrUpdateRegulatoryAreaGroupUTest {
         createOrUpdateRegulatoryAreaGroup.execute(group)
 
         // Then
-        verify(regulatoryAreaGroupRepository).save(group, listOf(inheritingArea.copy(inheritedFields = listOf())))
+        verify(regulatoryAreaGroupRepository).save(
+            group,
+            listOf(
+                inheritingArea.copy(
+                    resume = "Résumé du groupe\n\nRésumé de la zone",
+                    themes = listOf(groupTheme, zoneTheme),
+                    inheritedFields = listOf(PROHIBITION_PERIODS),
+                ),
+            ),
+        )
     }
 }

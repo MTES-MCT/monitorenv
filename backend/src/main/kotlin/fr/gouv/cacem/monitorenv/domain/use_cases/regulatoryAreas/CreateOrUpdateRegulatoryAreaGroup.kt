@@ -13,12 +13,14 @@ import fr.gouv.cacem.monitorenv.domain.use_cases.regulatoryAreas.dtos.Regulatory
 import org.slf4j.LoggerFactory
 
 /**
- * Saves a group and updates the regulatory areas of the group, field by field:
- * - field newly enabled on the group: the "overwrite?" answer decides which regulatory areas inherit it
- *   (yes: all of them, no: none, no answer: the ones without their own value);
- * - field already enabled: the regulatory areas inheriting it receive the new group value;
- * - field disabled: the regulatory areas inheriting it stop inheriting and keep the last group value.
- * The regulatory areas that do not inherit a field are never changed.
+ * Saves a group and updates the regulatory areas of the group, field by field.
+ * The group value is never copied in the regulatory areas: it is read with the group (see [PropagatedFieldEnum]).
+ * Only the `inheritedFields` of the regulatory areas are updated:
+ * - field newly enabled on the group: the answer to "add the group value to the current regulatory areas?" decides
+ *   (yes: all of them inherit it, no: none, no answer: the ones without their own value);
+ * - field already enabled: an answer (the field was unchecked then checked again) decides, otherwise nothing changes;
+ * - field disabled: the regulatory areas inheriting it stop inheriting and keep the group value
+ *   in addition to their own value, as their own value.
  */
 @UseCase
 class CreateOrUpdateRegulatoryAreaGroup(
@@ -64,9 +66,10 @@ class CreateOrUpdateRegulatoryAreaGroup(
 
         return regulatoryAreas
             .map { regulatoryArea ->
-                PropagatedFieldEnum.entries.fold(regulatoryArea) { area, field ->
-                    updateField(field, area, regulatoryAreaGroup, previousPropagatedFields, groupValues)
-                }
+                PropagatedFieldEnum.entries
+                    .fold(regulatoryArea) { area, field ->
+                        updateField(field, area, regulatoryAreaGroup, previousPropagatedFields, groupValues)
+                    }.let { it.copy(inheritedFields = it.inheritedFields.sorted()) }
             }.filterIndexed { index, updatedRegulatoryArea -> updatedRegulatoryArea != regulatoryAreas[index] }
     }
 
@@ -80,31 +83,33 @@ class CreateOrUpdateRegulatoryAreaGroup(
         val isEnabled = field in regulatoryAreaGroup.propagatedFields
         val wasEnabled = field in previousPropagatedFields
         val isInherited = field in regulatoryArea.inheritedFields
+        val applyToExistingAreas = regulatoryAreaGroup.propagation[field]?.applyToExistingAreas
+
+        val shouldInherit =
+            when {
+                !isEnabled -> false
+
+                // Field already enabled: an answer is only given when the field is checked again
+                wasEnabled -> applyToExistingAreas ?: isInherited
+
+                // Field newly enabled. Without answer, a regulatory area which got its own value meanwhile keeps it alone.
+                else -> applyToExistingAreas ?: !field.hasData(regulatoryArea.ownValues)
+            }
 
         return when {
-            // Field already enabled: only the regulatory areas using the group value follow it
-            isEnabled && wasEnabled -> {
-                if (isInherited) field.inherit(groupValues, regulatoryArea) else regulatoryArea
+            shouldInherit && !isInherited -> {
+                regulatoryArea.copy(inheritedFields = regulatoryArea.inheritedFields + field)
             }
 
-            // Field newly enabled: the answer to "overwrite?" decides
-            isEnabled -> {
-                val shouldInherit =
-                    when (regulatoryAreaGroup.propagation[field]?.overwriteExisting) {
-                        true -> true
-
-                        false -> false
-
-                        // The question was not asked as there was nothing to overwrite.
-                        // A regulatory area which got its own value meanwhile keeps it.
-                        null -> !field.hasData(regulatoryArea)
-                    }
-                if (shouldInherit) field.inherit(groupValues, regulatoryArea) else regulatoryArea
+            // The group is no longer applied by default: the regulatory area keeps the value it displayed
+            !isEnabled && isInherited -> {
+                regulatoryArea
+                    .withOwnValues(field.combine(groupValues, regulatoryArea.ownValues))
+                    .copy(inheritedFields = regulatoryArea.inheritedFields - field)
             }
 
-            // Field disabled: the regulatory areas keep the last group value as their own value
-            isInherited -> {
-                field.stopInheriting(regulatoryArea)
+            !shouldInherit && isInherited -> {
+                regulatoryArea.copy(inheritedFields = regulatoryArea.inheritedFields - field)
             }
 
             else -> {

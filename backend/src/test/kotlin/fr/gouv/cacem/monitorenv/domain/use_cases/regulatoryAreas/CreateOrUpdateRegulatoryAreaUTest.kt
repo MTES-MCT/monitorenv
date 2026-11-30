@@ -76,12 +76,10 @@ class CreateOrUpdateRegulatoryAreaUTest {
         given(regulatoryAreaGroupRepository.findGroupByLayerNameAndLocation("Layername 1", null)).willReturn(group)
         given(regulatoryAreaGroupRepository.findGroupByRegulatoryAreaId(1)).willReturn(null)
         val expectedRegulatoryArea =
+            // Its own values are kept: the group values are displayed in addition to them
             regulatoryArea.copy(
-                themes = group.themes,
-                resume = "résumé du groupe",
-                tags = listOf(),
                 inheritedFields =
-                    listOf(PropagatedFieldEnum.THEMES, PropagatedFieldEnum.TAGS, PropagatedFieldEnum.RESUME),
+                    listOf(PropagatedFieldEnum.THEMES, PropagatedFieldEnum.TAGS, PropagatedFieldEnum.RESUME).sorted(),
             )
         given(regulatoryAreaRepository.save(expectedRegulatoryArea)).willReturn(expectedRegulatoryArea)
 
@@ -101,7 +99,7 @@ class CreateOrUpdateRegulatoryAreaUTest {
         given(regulatoryAreaGroupRepository.findGroupByLayerNameAndLocation("Layername 1", null)).willReturn(group)
         given(regulatoryAreaGroupRepository.findGroupByRegulatoryAreaId(1)).willReturn(group)
         val expectedRegulatoryArea =
-            regulatoryArea.copy(resume = "résumé du groupe", inheritedFields = listOf(PropagatedFieldEnum.RESUME))
+            regulatoryArea.copy(inheritedFields = listOf(PropagatedFieldEnum.RESUME))
         given(regulatoryAreaRepository.save(expectedRegulatoryArea)).willReturn(expectedRegulatoryArea)
 
         // When
@@ -125,7 +123,7 @@ class CreateOrUpdateRegulatoryAreaUTest {
             regulatoryArea.copy(inheritedFields = listOf(PropagatedFieldEnum.THEMES)),
         )
         val expectedRegulatoryArea =
-            regulatoryArea.copy(themes = group.themes, inheritedFields = listOf(PropagatedFieldEnum.THEMES))
+            regulatoryArea.copy(inheritedFields = listOf(PropagatedFieldEnum.THEMES))
         given(regulatoryAreaRepository.save(expectedRegulatoryArea)).willReturn(expectedRegulatoryArea)
 
         // When

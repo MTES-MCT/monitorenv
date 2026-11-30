@@ -36,8 +36,8 @@ function FieldValues({
       return (
         <GroupedList
           items={mergeUniqueWithChildren(
-            regulatoryAreas.flatMap(({ themes }) =>
-              (themes ?? []).map(theme => ({ ...theme, children: theme.subThemes }))
+            regulatoryAreas.flatMap(({ ownValues }) =>
+              (ownValues?.themes ?? []).map(theme => ({ ...theme, children: theme.subThemes }))
             )
           )}
         />
@@ -46,21 +46,23 @@ function FieldValues({
       return (
         <GroupedList
           items={mergeUniqueWithChildren(
-            regulatoryAreas.flatMap(({ tags }) => (tags ?? []).map(tag => ({ ...tag, children: tag.subTags })))
+            regulatoryAreas.flatMap(({ ownValues }) =>
+              (ownValues?.tags ?? []).map(tag => ({ ...tag, children: tag.subTags }))
+            )
           )}
         />
       )
     case 'RESUME':
-      return <TextList values={regulatoryAreas.map(({ id, resume }) => ({ id, value: resume }))} />
+      return <TextList values={regulatoryAreas.map(({ id, ownValues }) => ({ id, value: ownValues?.resume }))} />
     case 'AUTHORIZATION_PERIODS':
       return (
         <TextList
-          values={regulatoryAreas.map(({ authorizationPeriods, id }) => ({ id, value: authorizationPeriods }))}
+          values={regulatoryAreas.map(({ id, ownValues }) => ({ id, value: ownValues?.authorizationPeriods }))}
         />
       )
     case 'PROHIBITION_PERIODS':
       return (
-        <TextList values={regulatoryAreas.map(({ id, prohibitionPeriods }) => ({ id, value: prohibitionPeriods }))} />
+        <TextList values={regulatoryAreas.map(({ id, ownValues }) => ({ id, value: ownValues?.prohibitionPeriods }))} />
       )
     default:
       return null
@@ -88,7 +90,7 @@ function mergeUniqueWithChildren(items: GroupedItem[]): GroupedItem[] {
 
 function GroupedList({ items }: { items: GroupedItem[] }) {
   if (items.length === 0) {
-    return null
+    return <NoValue />
   }
 
   return (
@@ -106,18 +108,22 @@ function GroupedList({ items }: { items: GroupedItem[] }) {
 function TextList({ values }: { values: { id: number; value?: string }[] }) {
   const filledValues = values.filter(({ value }) => !!value)
   if (filledValues.length === 0) {
-    return null
+    return <NoValue />
   }
 
   return (
     <List>
       {filledValues.map(({ id, value }) => (
-        <li key={id}>
+        <Line key={id}>
           <Text>{value}</Text>
-        </li>
+        </Line>
       ))}
     </List>
   )
+}
+
+function NoValue() {
+  return <Text>Aucune donnée renseignée dans les zones réglementaires actuelles</Text>
 }
 
 const List = styled.ul`
@@ -128,7 +134,11 @@ const List = styled.ul`
   margin: 0;
   padding: 0;
 `
-
+const Line = styled.li`
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+`
 const ItemName = styled.div`
   font-weight: 700;
 `

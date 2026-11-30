@@ -1,37 +1,22 @@
 import { useGetLayerNamesQuery } from '@api/regulatoryAreasAPI'
 import { CancelEditDialog } from '@components/Dialog/CancelEditDialog'
-import { RegulatoryTagsFilter } from '@components/RegulatoryTagsFilter'
-import { RegulatoryThemesFilter } from '@components/RegulatoryThemesFilter'
 import { Bold } from '@components/style'
 import { Tooltip } from '@components/Tooltip'
 import { BACK_OFFICE_MENU_PATH, BackOfficeMenuKey } from '@features/BackOffice/components/BackofficeMenu/constants'
 import { ResetButton } from '@features/commonComponents/ResetButton'
+import { toPropagatedValues } from '@features/RegulatoryArea/propagatedValues'
 import { SubTitle } from '@features/RegulatoryArea/style'
 import { RegulatoryArea } from '@features/RegulatoryArea/types'
-import {
-  Checkbox,
-  CustomSearch,
-  FormikTextarea,
-  FormikTextInput,
-  Icon,
-  Label,
-  LinkButton,
-  Select,
-  THEME
-} from '@mtes-mct/monitor-ui'
-import { parseOptionsToTags } from '@utils/getTagsAsOptions'
-import { parseOptionsToThemes } from '@utils/getThemesAsOptions'
+import { Checkbox, CustomSearch, FormikTextInput, Icon, Label, LinkButton, Select, THEME } from '@mtes-mct/monitor-ui'
 import { getTitle } from 'domain/entities/layers/utils'
 import { useFormikContext } from 'formik'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
-import styled, { css } from 'styled-components'
+import styled from 'styled-components'
 
 import { FieldsListFromGroup } from './FieldsListFromGroup'
+import { InheritableTextarea, InheritableThemesOrTags } from './InheritableFields'
 import { formatLayerName } from '../../utils'
-
-import type { TagOption } from 'domain/entities/tags'
-import type { ThemeOption } from 'domain/entities/themes'
 
 export function Identification({
   isEditing,
@@ -41,7 +26,7 @@ export function Identification({
   onSelectGroup: (id: number | undefined) => void
 }) {
   const navigate = useNavigate()
-  const { dirty, errors, setFieldValue, values } = useFormikContext<RegulatoryArea.RegulatoryAreaFromAPI>()
+  const { dirty, errors, setFieldValue, values } = useFormikContext<RegulatoryArea.RegulatoryAreaFormValues>()
   const { data: layerNames } = useGetLayerNamesQuery()
 
   const [isModifyingLayerName, setIsModifyingLayerName] = useState(false)
@@ -75,13 +60,11 @@ export function Identification({
     onSelectGroup(selectedGroupId)
   }, [selectedGroupId, onSelectGroup])
 
-  const setThemes = (nextThemes: ThemeOption[] | undefined = []) => {
-    setFieldValue('themes', parseOptionsToThemes(nextThemes))
-  }
-
-  const setTags = (nextTags: TagOption[] | undefined = []) => {
-    setFieldValue('tags', parseOptionsToTags(nextTags))
-  }
+  /** Fields of the group that the regulatory area can display in addition to its own values */
+  const propagatedFields = useMemo(
+    () => layerNames?.find(({ group }) => group.id === selectedGroupId)?.group.propagatedFields ?? [],
+    [layerNames, selectedGroupId]
+  )
 
   const setControlPlan = (controlPlan: RegulatoryArea.RegulatoryAreaControlPlan, isChecked: boolean) => {
     const currentControlPlans = values?.plan && values.plan.length > 0 ? values.plan.split(',') : []
@@ -126,26 +109,10 @@ export function Identification({
     const groupFound = layerNames?.find(groupWithTotal => groupWithTotal.group.id === nextValue)?.group
     setFieldValue('layerName', groupFound?.layerName)
     setFieldValue('location', groupFound?.location)
-    setFieldValue('inheritedFields', groupFound?.propagatedFields)
-
-    const propagatedFields = groupFound?.propagatedFields ?? []
-    const shouldInherit = (field: (typeof propagatedFields)[number]) => !isEditing && propagatedFields.includes(field)
-
-    if (shouldInherit('AUTHORIZATION_PERIODS')) {
-      setFieldValue('authorizationPeriods', groupFound?.authorizationPeriods)
-    }
-    if (shouldInherit('PROHIBITION_PERIODS')) {
-      setFieldValue('prohibitionPeriods', groupFound?.prohibitionPeriods)
-    }
-    if (shouldInherit('RESUME')) {
-      setFieldValue('resume', groupFound?.resume)
-    }
-    if (shouldInherit('TAGS')) {
-      setFieldValue('tags', groupFound?.tags)
-    }
-    if (shouldInherit('THEMES')) {
-      setFieldValue('themes', groupFound?.themes)
-    }
+    // The regulatory area joins the group: it displays all the values propagated by the group
+    setFieldValue('inheritedFields', groupFound?.propagatedFields ?? [])
+    setFieldValue('detachedFields', [])
+    setFieldValue('groupValues', toPropagatedValues(groupFound))
     setIsModifyingLayerName(false)
   }
 
@@ -164,9 +131,7 @@ export function Identification({
         />
       )}
       <SubTitle>IDENTIFICATION DE LA ZONE RÉGLEMENTAIRE</SubTitle>
-      {values.inheritedFields && values.inheritedFields?.length > 0 && (
-        <FieldsListFromGroup inheritedFields={values.inheritedFields} />
-      )}
+      {propagatedFields.length > 0 && <FieldsListFromGroup propagatedFields={propagatedFields} />}
       <FieldsWrapper>
         <FieldWithTooltip>
           {values.layerName && !isModifyingLayerName ? (
@@ -188,6 +153,7 @@ export function Identification({
                 key={layerNameOptions.length}
                 customSearch={layerNameCustomSearch}
                 data-cy="group-select"
+                error={errors.layerName}
                 isErrorMessageHidden
                 isRequired
                 label="Groupe de réglementation"
@@ -223,66 +189,38 @@ export function Identification({
         </FieldWithTooltip>
         <InlineFields>
           <Fields>
-            <StyledRegulatoryThemesFilter
-              $isReadOnly={values.inheritedFields?.includes('THEMES')}
-              className="readOnlyThemes"
-              error={errors.themes}
-              isErrorMessageHidden
-              isLabelHidden={false}
+            <InheritableThemesOrTags
+              addLabel="Ajouter des thématiques"
+              error={errors.themes as string | undefined}
+              field="THEMES"
               isRequired
-              isTransparent={false}
               label="Thématiques et sous-thématiques"
-              onChange={setThemes}
-              readOnly={values.inheritedFields?.includes('THEMES')}
-              shouldShowLabels
-              value={values?.themes ?? []}
             />
           </Fields>
           <Fields>
-            <StyledRegulatoryTagsFilter
-              $isReadOnly={values.inheritedFields?.includes('TAGS')}
-              className="readOnlyTags"
-              error={errors.tags}
-              isErrorMessageHidden
-              isLabelHidden={false}
-              isTransparent={false}
-              label="Tags et sous-tags"
-              onChange={setTags}
-              readOnly={values.inheritedFields?.includes('TAGS')}
-              shouldShowLabels
-              value={values?.tags ?? []}
-            />
+            <InheritableThemesOrTags addLabel="Ajouter des tags" field="TAGS" label="Tags et sous-tags" />
           </Fields>
         </InlineFields>
-        <div>
-          <StyledFormikTextarea
-            $isReadOnly={values.inheritedFields?.includes('RESUME')}
-            isErrorMessageHidden
-            label="Résumé"
-            name="resume"
-            readOnly={values.inheritedFields?.includes('RESUME')}
-            rows={4}
-          />
+        <ResumeContainer>
+          <InheritableTextarea addLabel="Ajouter un résumé" field="RESUME" label="Résumé" name="resume" rows={4} />
           <InformationMessage>
             Le résumé concerne tout ce qui n’est pas une période. Si la réglementation ne concerne que des périodes,
             alors le résumé n’est pas nécessaire.
           </InformationMessage>
-        </div>
+        </ResumeContainer>
         <PeriodContainer>
           <Period>
             <Label>
               <StyledIcon color={THEME.color.mediumSeaGreen} size={10} />
               Période d&apos;autorisation
             </Label>
-            <StyledFormikTextarea
-              $isReadOnly={values.inheritedFields?.includes('AUTHORIZATION_PERIODS')}
-              isErrorMessageHidden
+            <InheritableTextarea
+              addLabel="Ajouter une période d’autorisation"
+              field="AUTHORIZATION_PERIODS"
               isLabelHidden
-              isRequired
               label="Période d'autorisation"
               name="authorizationPeriods"
               placeholder="Détail de la période d’autorisation"
-              readOnly={values.inheritedFields?.includes('AUTHORIZATION_PERIODS')}
             />
           </Period>
           <Period>
@@ -290,15 +228,13 @@ export function Identification({
               <StyledIcon color={THEME.color.maximumRed} size={10} />
               Période d&apos;interdiction
             </Label>
-            <StyledFormikTextarea
-              $isReadOnly={values.inheritedFields?.includes('PROHIBITION_PERIODS')}
-              isErrorMessageHidden
+            <InheritableTextarea
+              addLabel="Ajouter une période d’interdiction"
+              field="PROHIBITION_PERIODS"
               isLabelHidden
-              isRequired
               label="Période d'interdiction"
               name="prohibitionPeriods"
               placeholder="Détail de la période d’interdiction"
-              readOnly={values.inheritedFields?.includes('PROHIBITION_PERIODS')}
             />
           </Period>
         </PeriodContainer>
@@ -391,39 +327,8 @@ const Period = styled.div`
 const StyledIcon = styled(Icon.CircleFilled)`
   margin-right: 8px;
 `
-const StyledFormikTextarea = styled(FormikTextarea)<{ $isReadOnly?: boolean }>`
-  ${({ $isReadOnly }) =>
-    $isReadOnly &&
-    css`
-      > textarea {
-        background-color: ${p => p.theme.color.cultured};
-        border: none;
-        &:hover,
-        &:active,
-        &:focus {
-          background-color: ${p => p.theme.color.cultured};
-          border: none;
-        }
-      }
-    `}
-`
-
-const StyledRegulatoryTagsFilter = styled(RegulatoryTagsFilter)<{ $isReadOnly?: boolean }>`
-  ${({ $isReadOnly }) =>
-    $isReadOnly &&
-    css`
-      > div {
-        background-color: ${p => p.theme.color.cultured};
-      }
-    `}
-`
-
-const StyledRegulatoryThemesFilter = styled(RegulatoryThemesFilter)<{ $isReadOnly?: boolean }>`
-  ${({ $isReadOnly }) =>
-    $isReadOnly &&
-    css`
-      > div {
-        background-color: ${p => p.theme.color.cultured};
-      }
-    `}
+const ResumeContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 `

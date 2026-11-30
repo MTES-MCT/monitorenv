@@ -1,5 +1,6 @@
 package fr.gouv.cacem.monitorenv.infrastructure.database.repositories
 
+import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagatedFieldEnum
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagatedFieldEnum.PROHIBITION_PERIODS
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagatedFieldEnum.RESUME
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagatedFieldEnum.TAGS
@@ -162,36 +163,14 @@ class JpaRegulatoryAreaGroupRepositoryITest : AbstractDBTests() {
         val previousAreas = requireNotNull(jpaRegulatoryAreaGroupRepository.findGroupById(existingGroup.id)).areas
         val regulatoryAreaIds = previousAreas.map { it.id }
         val group =
-            RegulatoryAreaGroupEntity(
-                id = existingGroup.id,
-                layerName = existingGroup.layerName,
-                location = existingGroup.location,
-                date = null,
-                dateFin = null,
-                refReg = existingGroup.refReg,
-                type = null,
-                url = null,
-                regulatoryAreaIds = regulatoryAreaIds,
-                themes = listOf(aTheme(id = 9)),
-                tags = listOf(aTag(id = 1)),
-                resume = "Résumé du groupe",
-                prohibitionPeriods = "Interdit l'hiver",
-                propagation =
-                    mapOf(
-                        THEMES to PropagationOptionEntity(enabled = true, overwriteExisting = true),
-                        RESUME to PropagationOptionEntity(enabled = true),
-                        PROHIBITION_PERIODS to PropagationOptionEntity(enabled = true, overwriteExisting = false),
-                        TAGS to PropagationOptionEntity(enabled = false),
-                    ),
+            aGroupPropagatingThemesAndResume(
+                existingGroup.id,
+                existingGroup.layerName,
+                existingGroup.location,
+                regulatoryAreaIds,
             )
-        val areaToUpdate =
-            previousAreas.first { it.id == 17 }.let {
-                it.copy(
-                    themes = listOf(aTheme(id = 9)),
-                    resume = "Résumé du groupe",
-                    inheritedFields = listOf(THEMES, RESUME),
-                )
-            }
+        val previousArea = previousAreas.first { it.id == 17 }
+        val areaToUpdate = previousArea.copy(inheritedFields = listOf(RESUME, THEMES))
 
         // When
         val savedGroup = jpaRegulatoryAreaGroupRepository.save(group, listOf(areaToUpdate))
@@ -205,16 +184,78 @@ class JpaRegulatoryAreaGroupRepositoryITest : AbstractDBTests() {
 
         assertThat(savedGroup.areas.map { it.id }).containsExactlyInAnyOrderElementsOf(regulatoryAreaIds)
         val updatedArea = savedGroup.areas.first { it.id == 17 }
-        assertThat(updatedArea.themes.map { it.id }).containsExactly(9)
-        assertThat(updatedArea.resume).isEqualTo("Résumé du groupe")
-        assertThat(updatedArea.inheritedFields).containsExactly(THEMES, RESUME)
-        assertThat(updatedArea.tags).isEqualTo(previousAreas.first { it.id == 17 }.tags)
+        assertThat(updatedArea.inheritedFields).containsExactly(RESUME, THEMES)
+        // The own values are kept, and the group values are displayed in addition to them
+        assertThat(updatedArea.ownValues).isEqualTo(previousArea.ownValues)
+        assertThat(updatedArea.displayedValues.resume)
+            .isEqualTo(PropagatedFieldEnum.concatTexts("Résumé du groupe", previousArea.resume))
+        assertThat(updatedArea.displayedValues.themes.map { it.id })
+            .containsExactlyInAnyOrderElementsOf((previousArea.themes.map { it.id } + 9).distinct())
+        assertThat(updatedArea.displayedValues.tags).isEqualTo(previousArea.tags)
         // The other regulatory areas are not changed
         savedGroup.areas.filter { it.id != 17 }.forEach { area ->
-            val previousArea = previousAreas.first { it.id == area.id }
-            assertThat(area.themes).isEqualTo(previousArea.themes)
-            assertThat(area.resume).isEqualTo(previousArea.resume)
+            val otherPreviousArea = previousAreas.first { it.id == area.id }
+            assertThat(area.ownValues).isEqualTo(otherPreviousArea.ownValues)
             assertThat(area.inheritedFields).isEmpty()
         }
     }
+
+    @Test
+    @Transactional
+    fun `findAll should filter the regulatory areas by the themes inherited from their group`() {
+        // Given
+        val existingGroup = requireNotNull(jpaRegulatoryAreaGroupRepository.findGroupByRegulatoryAreaId(17))
+        val previousAreas = requireNotNull(jpaRegulatoryAreaGroupRepository.findGroupById(existingGroup.id)).areas
+        val themeOnlyInGroup = 1
+        val group =
+            aGroupPropagatingThemesAndResume(
+                existingGroup.id,
+                existingGroup.layerName,
+                existingGroup.location,
+                previousAreas.map { it.id },
+                themeId = themeOnlyInGroup,
+            )
+        val previousArea = previousAreas.first { it.id == 17 }
+        jpaRegulatoryAreaGroupRepository.save(group, listOf(previousArea.copy(inheritedFields = listOf(THEMES))))
+        assertThat(
+            previousAreas.flatMap { area ->
+                area.ownValues.themes.map { it.id }
+            },
+        ).doesNotContain(themeOnlyInGroup)
+
+        // When
+        val regulatoryAreas = jpaRegulatoryAreaGroupRepository.findAll(SearchFilters(themes = listOf(themeOnlyInGroup)))
+
+        // Then
+        assertThat(regulatoryAreas.flatMap { it.areas }.map { it.id }).containsExactly(17)
+    }
+
+    private fun aGroupPropagatingThemesAndResume(
+        id: Int,
+        layerName: String?,
+        location: String?,
+        regulatoryAreaIds: List<Int>,
+        themeId: Int = 9,
+    ) = RegulatoryAreaGroupEntity(
+        id = id,
+        layerName = layerName,
+        location = location,
+        date = null,
+        dateFin = null,
+        refReg = null,
+        type = null,
+        url = null,
+        regulatoryAreaIds = regulatoryAreaIds,
+        themes = listOf(aTheme(id = themeId)),
+        tags = listOf(aTag(id = 1)),
+        resume = "Résumé du groupe",
+        prohibitionPeriods = "Interdit l'hiver",
+        propagation =
+            mapOf(
+                THEMES to PropagationOptionEntity(enabled = true, applyToExistingAreas = true),
+                RESUME to PropagationOptionEntity(enabled = true),
+                PROHIBITION_PERIODS to PropagationOptionEntity(enabled = true, applyToExistingAreas = false),
+                TAGS to PropagationOptionEntity(enabled = false),
+            ),
+    )
 }
