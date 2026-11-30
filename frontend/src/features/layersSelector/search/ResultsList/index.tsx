@@ -1,6 +1,8 @@
 import { LoadingIcon } from '@components/style'
 import { closeMetadataPanel } from '@features/layersSelector/metadataPanel/slice'
+import { SCALE_ORDER } from '@features/layersSelector/overlays'
 import { useGetFilteredRegulatoryAreas } from '@features/RegulatoryArea/hooks/useGetFilteredRegulatoryAreas'
+import { RegulatoryArea } from '@features/RegulatoryArea/types'
 import { useGetFilteredVigilanceAreasQuery } from '@features/VigilanceArea/hooks/useGetFilteredVigilanceAreasQuery'
 import {
   getIsLinkingAMPToVigilanceArea,
@@ -167,14 +169,20 @@ export function ResultList({ searchedText }: ResultListProps) {
           </Header>
           {(hasTransitionReg || areRegulatoryResultsOpen) && (
             <SubList $isExpanded={areRegulatoryResultsOpen} data-cy="regulatory-result-list">
-              {groupedRegulatoryAreas?.map(({ group, regulatoryAreas }) => (
-                <RegulatoryLayerGroup
-                  key={group.id}
-                  groupName={formatLayerName(group.layerName, group.location)}
-                  layers={regulatoryAreas}
-                  searchedText={searchedText}
-                />
-              ))}
+              {[...(groupedRegulatoryAreas ?? [])]
+                .sort(
+                  (a, b) =>
+                    SCALE_ORDER.indexOf(b.group.scale ?? RegulatoryArea.Scale.CUSTOM) -
+                    SCALE_ORDER.indexOf(a.group.scale ?? RegulatoryArea.Scale.CUSTOM)
+                )
+                .map(({ group, regulatoryAreas }) => (
+                  <RegulatoryLayerGroup
+                    key={group.id}
+                    groupName={formatLayerName(group.layerName, group.location)}
+                    layers={regulatoryAreas}
+                    searchedText={searchedText}
+                  />
+                ))}
             </SubList>
           )}
         </>

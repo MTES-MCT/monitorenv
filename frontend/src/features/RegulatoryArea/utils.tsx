@@ -1,7 +1,7 @@
 import { getLocalizedDayjs } from '@mtes-mct/monitor-ui'
 
 export function formatLayerName(layerName?: string, place?: string) {
-  return [layerName, place].filter(Boolean).join(' - ')
+  return [place, layerName].filter(Boolean).join(' - ')
 }
 
 export const getPeriodText = (startDate, endDate) => {
