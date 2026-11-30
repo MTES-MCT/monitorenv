@@ -3,6 +3,7 @@ package fr.gouv.cacem.monitorenv.infrastructure.database.model
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.AdditionalRefRegEntity
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.AreaTypeEnum
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagatedFieldEnum
+import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagatedValuesEntity
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.RegulatoryAreaEntity
 import io.hypersistence.utils.hibernate.type.json.JsonBinaryType
 import jakarta.persistence.Column
@@ -98,6 +99,7 @@ data class RegulatoryAreaModel(
                 doubleArrayOf(it.minX, it.minY, it.maxX, it.maxY)
             },
         facade = facade,
+        groupValues = group?.toPropagatedValues(),
         geom = if (areaType === AreaTypeEnum.ZONE) geom else null,
         layerName = layerName,
         location = location,
@@ -127,6 +129,15 @@ data class RegulatoryAreaModel(
         propagatedFields = propagatedFields,
         inheritedFields = inheritedFields,
     )
+
+    private fun toPropagatedValues() =
+        PropagatedValuesEntity(
+            authorizationPeriods = authorizationPeriods,
+            prohibitionPeriods = prohibitionPeriods,
+            resume = resume,
+            tags = TagRegulatoryAreaModel.toTagEntities(tags),
+            themes = ThemeRegulatoryAreaModel.toThemeEntities(themes),
+        )
 
     companion object {
         fun fromRegulatoryAreaEntity(

@@ -49,7 +49,7 @@ def regulatory_areas_open_data():
                 "MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)))",
                 "MULTIPOLYGON(((120 -20,135 -20,135 -10,120 -10,120 -20)))",
             ],
-            "resume": ["resume1", "resume3"],
+            "resume": ["resume1", "resume3\n\nresume2"],
             "poly_name": ["poly_name1 qui est différent du CACEM", "poly_name2 qui est différent du CACEM"],
             "plan": ["plan1", "plan2"],
             "geometry": [
@@ -58,11 +58,11 @@ def regulatory_areas_open_data():
             ],
             "authorization_periods": [
                 "période d'autorisation1",
-                "période d'autorisation3",
+                "période d'autorisation3\n\npériode d'autorisation2",
             ],
             "prohibition_periods": [
                 "période de prohibition1",
-                "période de prohibition3",
+                "période de prohibition3\n\npériode de prohibition2",
             ],
             "additional_ref_reg": [
                 [{"id": "55a403ba-3077-40aa-8241-967be5314b8c", "refReg": "Arrêté interpréfectoral du 22 décembre..."}],
@@ -108,16 +108,16 @@ def regulatory_areas_for_csv():
                 "MULTIPOLYGON(((0 0,10 0,10 10,0 10,0 0)))",
                 "MULTIPOLYGON(((120 -20,135 -20,135 -10,120 -10,120 -20)))",
             ],
-            "resume": ["resume1", "resume3"],
+            "resume": ["resume1", "resume3\n\nresume2"],
             "poly_name": ["poly_name1 qui est différent du CACEM", "poly_name2 qui est différent du CACEM"],
             "plan": ["plan1", "plan2"],
             "authorization_periods": [
                 "période d'autorisation1",
-                "période d'autorisation3",
+                "période d'autorisation3\n\npériode d'autorisation2",
             ],
             "prohibition_periods": [
                 "période de prohibition1",
-                "période de prohibition3",
+                "période de prohibition3\n\npériode de prohibition2",
             ],
             "additional_ref_reg": [
                 [{"id": "55a403ba-3077-40aa-8241-967be5314b8c", "refReg": "Arrêté interpréfectoral du 22 décembre..."}],
@@ -158,7 +158,7 @@ def regulatory_areas_for_geopackage():
                 "2026-04-13 00:00:00",
             ],
             "type": ["type1", "type3"],
-            "resume": ["resume1", "resume3"],
+            "resume": ["resume1", "resume3\n\nresume2"],
             "poly_name": ["poly_name1 qui est différent du CACEM", "poly_name2 qui est différent du CACEM"],
             "plan": ["plan1", "plan2"],
             "geometry": [
@@ -167,11 +167,11 @@ def regulatory_areas_for_geopackage():
             ],
             "authorization_periods": [
                 "période d'autorisation1",
-                "période d'autorisation3",
+                "période d'autorisation3\n\npériode d'autorisation2",
             ],
             "prohibition_periods": [
                 "période de prohibition1",
-                "période de prohibition3",
+                "période de prohibition3\n\npériode de prohibition2",
             ],
             "additional_ref_reg": [
                 [{"id": "55a403ba-3077-40aa-8241-967be5314b8c", "refReg": "Arrêté interpréfectoral du 22 décembre..."}],

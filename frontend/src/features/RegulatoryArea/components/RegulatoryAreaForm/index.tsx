@@ -1,4 +1,8 @@
-import { useGetRegulatoryAreaByIdQuery, useGetRegulatoryAreaGroupByIdQuery } from '@api/regulatoryAreasAPI'
+import {
+  useGetLayerNamesQuery,
+  useGetRegulatoryAreaByIdQuery,
+  useGetRegulatoryAreaGroupByIdQuery
+} from '@api/regulatoryAreasAPI'
 import { CancelEditDialog } from '@components/Dialog/CancelEditDialog'
 import { Bold } from '@components/style'
 import { BACK_OFFICE_MENU_PATH, BackOfficeMenuKey } from '@features/BackOffice/components/BackofficeMenu/constants'
@@ -8,6 +12,7 @@ import { MapCoordinatesBox } from '@features/map/controls/MapCoordinatesBox'
 import { MapLayer } from '@features/map/layers/MapLayer'
 import { MapExtentController } from '@features/map/MapExtentController'
 import { ZoomListener } from '@features/map/ZoomListener'
+import { toPropagatedValues, toRegulatoryAreaToSave } from '@features/RegulatoryArea/propagatedValues'
 import { regulatoryAreaBoActions } from '@features/RegulatoryArea/slice'
 import { MapContainer, RegulatoryWrapper, StyledBackofficeWrapper } from '@features/RegulatoryArea/style'
 import { createOrUpdateRegulatoryArea } from '@features/RegulatoryArea/useCases/createOrUpdateRegulatoryArea'
@@ -60,22 +65,26 @@ export function RegulatoryAreaForm() {
     groupId && !Number.isNaN(+groupId) ? +groupId : skipToken
   )
 
-  const initialValues = useMemo(() => {
-    const group = regulatoryAreaGroup?.group
-    const propagatedFields = group?.propagatedFields ?? []
-    const shouldInherit = (field: (typeof propagatedFields)[number]) => !isEditing && propagatedFields.includes(field)
+  const { data: layerNames } = useGetLayerNamesQuery()
 
-    const propagatedFieldsFromGroup = {
-      authorizationPeriods: shouldInherit('AUTHORIZATION_PERIODS')
-        ? group?.authorizationPeriods
-        : regulatoryArea?.authorizationPeriods,
-      inheritedFields: !isEditing ? group?.propagatedFields : regulatoryArea?.inheritedFields,
-      prohibitionPeriods: shouldInherit('PROHIBITION_PERIODS')
-        ? group?.prohibitionPeriods
-        : regulatoryArea?.prohibitionPeriods,
-      resume: shouldInherit('RESUME') ? group?.resume : regulatoryArea?.resume,
-      tags: (shouldInherit('TAGS') ? group?.tags : regulatoryArea?.tags) ?? [],
-      themes: (shouldInherit('THEMES') ? group?.themes : regulatoryArea?.themes) ?? []
+  const initialValues = useMemo(() => {
+    const group = isEditing
+      ? layerNames?.find(
+          ({ group: { layerName, location: groupLocation } }) =>
+            layerName === regulatoryArea?.layerName && groupLocation === regulatoryArea?.location
+        )?.group
+      : regulatoryAreaGroup?.group
+
+    // The form edits the own values of the regulatory area: the group values are displayed next to them
+    const ownValues = toPropagatedValues(regulatoryArea?.ownValues ?? regulatoryArea)
+    const propagatedFieldsFromGroup: Pick<
+      RegulatoryArea.RegulatoryAreaFormValues,
+      keyof RegulatoryArea.PropagatedValues | 'detachedFields' | 'groupValues' | 'inheritedFields'
+    > = {
+      ...ownValues,
+      detachedFields: [],
+      groupValues: toPropagatedValues(group),
+      inheritedFields: isEditing ? regulatoryArea?.inheritedFields : group?.propagatedFields
     }
 
     return {
@@ -99,8 +108,8 @@ export function RegulatoryAreaForm() {
       type: regulatoryArea?.type,
       url: regulatoryArea?.url,
       ...propagatedFieldsFromGroup
-    } as RegulatoryArea.RegulatoryAreaFromAPI | RegulatoryArea.NewRegulatoryArea
-  }, [regulatoryArea, regulatoryAreaGroup, isEditing])
+    } as RegulatoryArea.RegulatoryAreaFormValues
+  }, [regulatoryArea, regulatoryAreaGroup, isEditing, layerNames])
 
   const backToList = () => {
     dispatch(regulatoryAreaBoActions.setNewRegulatoryAreaId(undefined))
@@ -111,8 +120,8 @@ export function RegulatoryAreaForm() {
     }
   }
 
-  const saveRegulatoryArea = async (values: RegulatoryArea.RegulatoryAreaFromAPI) => {
-    const savedRegulatoryArea = await dispatch(createOrUpdateRegulatoryArea(values))
+  const saveRegulatoryArea = async (values: RegulatoryArea.RegulatoryAreaFormValues) => {
+    const savedRegulatoryArea = await dispatch(createOrUpdateRegulatoryArea(toRegulatoryAreaToSave(values)))
     if (savedRegulatoryArea?.id && !location.pathname.includes(`${savedRegulatoryArea.id}`)) {
       navigate(
         `/backoffice${BACK_OFFICE_MENU_PATH[BackOfficeMenuKey.REGULATORY_AREA_LIST]}/${savedRegulatoryArea.id}`,

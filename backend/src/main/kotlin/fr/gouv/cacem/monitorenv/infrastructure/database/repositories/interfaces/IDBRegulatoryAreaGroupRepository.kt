@@ -12,16 +12,13 @@ interface IDBRegulatoryAreaGroupRepository : JpaRepository<RegulatoryAreaGroupMo
 
     fun deleteAllByRegulatoryAreaId(regulatoryAreaId: Int)
 
+    /** Themes and tags are filtered by the caller, as they can be inherited from the group */
     @Query(
         value =
             """
             SELECT regulatoryAreaGroup FROM RegulatoryAreaGroupModel regulatoryAreaGroup
             LEFT JOIN regulatoryAreaGroup.regulatoryArea regulatoryArea
-            LEFT JOIN regulatoryArea.themes th
-            LEFT JOIN regulatoryArea.tags tg
             WHERE (:seaFronts IS NULL OR regulatoryArea.facade IN (:seaFronts))
-            AND (:themes IS NULL OR th.theme.id IN :themes)
-            AND (:tags IS NULL OR tg.tag.id IN :tags)
             AND (:controlPlan IS NULL OR regulatoryArea.plan LIKE %:controlPlan%)
             AND regulatoryArea.creation IS NOT NULL
             AND (:onlyRecentsAreas IS FALSE OR (
@@ -40,8 +37,6 @@ interface IDBRegulatoryAreaGroupRepository : JpaRepository<RegulatoryAreaGroupMo
         lastModificationFrom: String? = null,
         lastModificationTo: String? = null,
         seaFronts: List<String>? = null,
-        tags: List<Int>? = null,
-        themes: List<Int>? = null,
         onlyRecentsAreas: Boolean? = false,
         extent: Geometry? = null,
     ): List<RegulatoryAreaGroupModel>

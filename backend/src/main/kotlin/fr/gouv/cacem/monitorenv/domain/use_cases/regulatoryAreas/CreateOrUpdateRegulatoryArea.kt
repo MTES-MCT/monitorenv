@@ -2,7 +2,6 @@ package fr.gouv.cacem.monitorenv.domain.use_cases.regulatoryAreas
 
 import fr.gouv.cacem.monitorenv.config.UseCase
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagatedFieldEnum
-import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagatedValuesEntity
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.RegulatoryAreaEntity
 import fr.gouv.cacem.monitorenv.domain.exceptions.BackendUsageErrorCode
 import fr.gouv.cacem.monitorenv.domain.exceptions.BackendUsageException
@@ -18,7 +17,8 @@ class CreateOrUpdateRegulatoryArea(
     private val logger = LoggerFactory.getLogger(CreateOrUpdateRegulatoryArea::class.java)
 
     /**
-     * @param inheritedFields fields for which the regulatory area uses the group value.
+     * @param regulatoryArea holds the own values of the regulatory area, without the values of its group
+     * @param inheritedFields fields for which the group value is displayed in addition to the own value.
      * `null` keeps the current ones. Ignored when the regulatory area joins a group: it then inherits
      * all the fields propagated by the group.
      */
@@ -30,7 +30,9 @@ class CreateOrUpdateRegulatoryArea(
 
         try {
             val savedRegulatoryArea =
-                regulatoryAreaRepository.save(withGroupInheritance(regulatoryArea, inheritedFields))
+                regulatoryAreaRepository.save(
+                    regulatoryArea.copy(inheritedFields = getInheritedFields(regulatoryArea, inheritedFields)),
+                )
             logger.info("Regulatory Area ${savedRegulatoryArea.id} created or updated")
             return savedRegulatoryArea
         } catch (e: Exception) {
@@ -40,29 +42,24 @@ class CreateOrUpdateRegulatoryArea(
         }
     }
 
-    private fun withGroupInheritance(
+    private fun getInheritedFields(
         regulatoryArea: RegulatoryAreaEntity,
         inheritedFields: List<PropagatedFieldEnum>?,
-    ): RegulatoryAreaEntity {
+    ): List<PropagatedFieldEnum> {
         val group =
             regulatoryArea.layerName?.let {
                 regulatoryAreaGroupRepository.findGroupByLayerNameAndLocation(it, regulatoryArea.location)
-            } ?: return regulatoryArea.copy(inheritedFields = listOf())
+            } ?: return listOf()
 
         val previousGroup = regulatoryAreaGroupRepository.findGroupByRegulatoryAreaId(regulatoryArea.id)
-        val nextInheritedFields =
-            if (previousGroup?.id != group.id) {
-                logger.info("Regulatory area ${regulatoryArea.id} joins group ${group.id}")
-                group.propagatedFields
-            } else {
-                (inheritedFields ?: regulatoryAreaRepository.findById(regulatoryArea.id)?.inheritedFields.orEmpty())
-                    .filter { it in group.propagatedFields }
-            }
-
-        // The inherited fields always hold the group value, whatever value was sent
-        val groupValues = PropagatedValuesEntity.fromRegulatoryArea(group)
-        return nextInheritedFields.fold(regulatoryArea.copy(inheritedFields = listOf())) { area, field ->
-            field.inherit(groupValues, area)
+        if (previousGroup?.id != group.id) {
+            logger.info("Regulatory area ${regulatoryArea.id} joins group ${group.id}")
+            return group.propagatedFields.sorted()
         }
+
+        return (inheritedFields ?: regulatoryAreaRepository.findById(regulatoryArea.id)?.inheritedFields.orEmpty())
+            .filter { it in group.propagatedFields }
+            .distinct()
+            .sorted()
     }
 }

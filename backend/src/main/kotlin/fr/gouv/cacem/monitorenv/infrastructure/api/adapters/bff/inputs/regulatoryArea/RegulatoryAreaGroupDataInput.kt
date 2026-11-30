@@ -49,7 +49,8 @@ data class RegulatoryAreaGroupDataInput(
 
 data class PropagationOptionDataInput(
     val enabled: Boolean,
-    val overwriteExisting: Boolean? = null,
+    val applyToExistingAreas: Boolean? = null,
 ) {
-    fun toPropagationOptionEntity() = PropagationOptionEntity(enabled = enabled, overwriteExisting = overwriteExisting)
+    fun toPropagationOptionEntity() =
+        PropagationOptionEntity(enabled = enabled, applyToExistingAreas = applyToExistingAreas)
 }

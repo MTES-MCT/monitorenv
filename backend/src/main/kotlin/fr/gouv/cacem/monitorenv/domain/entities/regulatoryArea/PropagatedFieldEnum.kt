@@ -1,74 +1,101 @@
 package fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea
 
+import fr.gouv.cacem.monitorenv.domain.entities.tags.TagEntity
+import fr.gouv.cacem.monitorenv.domain.entities.themes.ThemeEntity
+
 /**
  * Fields of a regulatory area group that its regulatory areas (zones) can inherit.
  *
- * A zone inherits a field when the field is in its `inheritedFields`: it then uses the value of the group.
- * The group value is also written in the zone (denormalized), so that every read keeps working on the zone columns.
- * Otherwise the zone uses its own value, possibly empty, and the group never changes it.
+ * A zone stores only its own values. When a field is in its `inheritedFields`, the value of the group is displayed
+ * in addition to its own value (see [combine]). Otherwise only its own value is displayed.
+ *
+ * The same rules are implemented in SQL by the `*_with_group_values` views (vector tiles, pipeline, open data).
  *
  * Regulatory texts are not listed here: they are always inherited from the group when reading a zone.
  */
 enum class PropagatedFieldEnum {
     THEMES {
-        override fun hasData(regulatoryArea: RegulatoryAreaEntity) = regulatoryArea.themes.isNotEmpty()
+        override fun hasData(values: PropagatedValuesEntity) = values.themes.isNotEmpty()
 
-        override fun copy(
-            from: PropagatedValuesEntity,
-            to: RegulatoryAreaEntity,
-        ) = to.copy(themes = from.themes)
+        override fun combine(
+            group: PropagatedValuesEntity,
+            own: PropagatedValuesEntity,
+        ) = own.copy(themes = mergeThemes(group.themes, own.themes))
     },
     TAGS {
-        override fun hasData(regulatoryArea: RegulatoryAreaEntity) = regulatoryArea.tags.isNotEmpty()
+        override fun hasData(values: PropagatedValuesEntity) = values.tags.isNotEmpty()
 
-        override fun copy(
-            from: PropagatedValuesEntity,
-            to: RegulatoryAreaEntity,
-        ) = to.copy(tags = from.tags)
+        override fun combine(
+            group: PropagatedValuesEntity,
+            own: PropagatedValuesEntity,
+        ) = own.copy(tags = mergeTags(group.tags, own.tags))
     },
     RESUME {
-        override fun hasData(regulatoryArea: RegulatoryAreaEntity) = !regulatoryArea.resume.isNullOrBlank()
+        override fun hasData(values: PropagatedValuesEntity) = !values.resume.isNullOrBlank()
 
-        override fun copy(
-            from: PropagatedValuesEntity,
-            to: RegulatoryAreaEntity,
-        ) = to.copy(resume = from.resume)
+        override fun combine(
+            group: PropagatedValuesEntity,
+            own: PropagatedValuesEntity,
+        ) = own.copy(resume = concatTexts(group.resume, own.resume))
     },
     AUTHORIZATION_PERIODS {
-        override fun hasData(regulatoryArea: RegulatoryAreaEntity) =
-            !regulatoryArea.authorizationPeriods.isNullOrBlank()
+        override fun hasData(values: PropagatedValuesEntity) = !values.authorizationPeriods.isNullOrBlank()
 
-        override fun copy(
-            from: PropagatedValuesEntity,
-            to: RegulatoryAreaEntity,
-        ) = to.copy(authorizationPeriods = from.authorizationPeriods)
+        override fun combine(
+            group: PropagatedValuesEntity,
+            own: PropagatedValuesEntity,
+        ) = own.copy(authorizationPeriods = concatTexts(group.authorizationPeriods, own.authorizationPeriods))
     },
     PROHIBITION_PERIODS {
-        override fun hasData(regulatoryArea: RegulatoryAreaEntity) = !regulatoryArea.prohibitionPeriods.isNullOrBlank()
+        override fun hasData(values: PropagatedValuesEntity) = !values.prohibitionPeriods.isNullOrBlank()
 
-        override fun copy(
-            from: PropagatedValuesEntity,
-            to: RegulatoryAreaEntity,
-        ) = to.copy(prohibitionPeriods = from.prohibitionPeriods)
+        override fun combine(
+            group: PropagatedValuesEntity,
+            own: PropagatedValuesEntity,
+        ) = own.copy(prohibitionPeriods = concatTexts(group.prohibitionPeriods, own.prohibitionPeriods))
     },
     ;
 
-    /** Whether the given regulatory area holds a value for this field. */
-    abstract fun hasData(regulatoryArea: RegulatoryAreaEntity): Boolean
+    /** Whether the given values hold a value for this field. */
+    abstract fun hasData(values: PropagatedValuesEntity): Boolean
 
-    /** Returns [to] with this field replaced by the value of [from]. */
-    abstract fun copy(
-        from: PropagatedValuesEntity,
-        to: RegulatoryAreaEntity,
-    ): RegulatoryAreaEntity
+    /** Returns [own] with this field holding the group value in addition to the own value. */
+    abstract fun combine(
+        group: PropagatedValuesEntity,
+        own: PropagatedValuesEntity,
+    ): PropagatedValuesEntity
 
-    /** Returns [to] inheriting this field from the group: flagged as inherited, with the group value. */
-    fun inherit(
-        from: PropagatedValuesEntity,
-        to: RegulatoryAreaEntity,
-    ): RegulatoryAreaEntity = copy(from, to).copy(inheritedFields = (to.inheritedFields + this).distinct().sorted())
+    companion object {
+        const val TEXTS_SEPARATOR = "\n\n"
 
-    /** Returns [to] no longer inheriting this field: it keeps the last group value as its own value. */
-    fun stopInheriting(to: RegulatoryAreaEntity): RegulatoryAreaEntity =
-        to.copy(inheritedFields = to.inheritedFields - this)
+        /** The group text, then the own text, separated by a blank line. Blank texts are ignored. */
+        fun concatTexts(
+            groupText: String?,
+            ownText: String?,
+        ): String? =
+            listOfNotNull(groupText, ownText)
+                .filter { it.isNotBlank() }
+                .joinToString(TEXTS_SEPARATOR)
+                .ifEmpty { null }
+
+        fun mergeThemes(
+            groupThemes: List<ThemeEntity>,
+            ownThemes: List<ThemeEntity>,
+        ): List<ThemeEntity> =
+            (groupThemes + ownThemes)
+                .groupBy { it.id }
+                .map { (_, themes) ->
+                    themes.first().copy(subThemes = themes.flatMap { it.subThemes }.distinctBy { it.id })
+                }
+
+        fun mergeTags(
+            groupTags: List<TagEntity>,
+            ownTags: List<TagEntity>,
+        ): List<TagEntity> =
+            (groupTags + ownTags)
+                .groupBy { it.id }
+                .map { (_, tags) ->
+                    tags.first().copy(subTags = tags.flatMap { it.subTags }.distinctBy { it.id })
+                }
+    }
 }

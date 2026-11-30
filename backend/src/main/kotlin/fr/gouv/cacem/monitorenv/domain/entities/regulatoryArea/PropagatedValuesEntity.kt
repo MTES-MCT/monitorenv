@@ -3,6 +3,7 @@ package fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea
 import fr.gouv.cacem.monitorenv.domain.entities.tags.TagEntity
 import fr.gouv.cacem.monitorenv.domain.entities.themes.ThemeEntity
 
+/** Values of the fields that a regulatory area can inherit from its group (see [PropagatedFieldEnum]) */
 data class PropagatedValuesEntity(
     val authorizationPeriods: String?,
     val prohibitionPeriods: String?,
@@ -18,15 +19,6 @@ data class PropagatedValuesEntity(
                 resume = group.resume,
                 tags = group.tags,
                 themes = group.themes,
-            )
-
-        fun fromRegulatoryArea(regulatoryArea: RegulatoryAreaEntity) =
-            PropagatedValuesEntity(
-                authorizationPeriods = regulatoryArea.authorizationPeriods,
-                prohibitionPeriods = regulatoryArea.prohibitionPeriods,
-                resume = regulatoryArea.resume,
-                tags = regulatoryArea.tags,
-                themes = regulatoryArea.themes,
             )
     }
 }
