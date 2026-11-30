@@ -15,8 +15,9 @@ import { useNavigate } from 'react-router'
 import styled from 'styled-components'
 
 import { FieldsListFromGroup } from './FieldsListFromGroup'
-import { InheritableTextarea, InheritableThemesOrTags } from './InheritableFields'
 import { formatLayerName } from '../../utils'
+import { InheritableTextarea } from './InheritsFields/InheritableTextarea'
+import { InheritableThemesOrTags } from './InheritsFields/InheritableThemesOrTags'
 
 export function Identification({
   isEditing,

@@ -24,7 +24,8 @@ import { useAppDispatch } from '@hooks/useAppDispatch'
 import { useAppSelector } from '@hooks/useAppSelector'
 import { Accent, Button, Checkbox, FormikTextInput, Icon, LinkButton, Select } from '@mtes-mct/monitor-ui'
 import { skipToken } from '@reduxjs/toolkit/query'
-import { Formik } from 'formik'
+import { Formik, Form } from 'formik'
+import { isEmpty, noop } from 'lodash'
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import styled from 'styled-components'
@@ -168,13 +169,18 @@ export function RegulatoryAreaGroupForm() {
     }
   }
 
-  /*   const submitForm = (handleSubmit: () => void) => {
+  const submitForm = async (values: RegulatoryArea.RegulatoryAreaGroupToApi, validateForm: () => Promise<any>) => {
+    const validateFormResult = await validateForm()
+    if (!isEmpty(validateFormResult)) {
+      return
+    }
+
     if (!isPropagationValid || isPropagationDirty) {
       setIsCancelEditDialogOpen(true)
     } else {
-      handleSubmit()
+      saveRegulatoryAreaGroup(values)
     }
-  } */
+  }
 
   useEffect(() => {
     if (!regulatoryAreaGroup?.regulatoryAreas) {
@@ -193,7 +199,7 @@ export function RegulatoryAreaGroupForm() {
     [propagation]
   )
   const cancelText = () => {
-    if (isPropagationDirty || !isPropagationValid) {
+    if (!isPropagationValid) {
       return (
         <>
           <p>
@@ -219,11 +225,11 @@ export function RegulatoryAreaGroupForm() {
       <Formik
         enableReinitialize
         initialValues={initialValues}
-        onSubmit={saveRegulatoryAreaGroup}
+        onSubmit={noop}
         validateOnChange={false}
         validationSchema={RegulatoryAreaGroupFormSchema}
       >
-        {({ dirty, handleSubmit, setFieldValue, values }) => (
+        {({ dirty, setFieldValue, validateForm, values }) => (
           <RegulatoryWrapper>
             <header>
               <StyledLinkButton Icon={Icon.Chevron} onClick={() => cancelEdition(dirty)}>
@@ -238,7 +244,7 @@ export function RegulatoryAreaGroupForm() {
                 />
               )}
             </header>
-            <StyledForm onSubmit={handleSubmit}>
+            <StyledForm>
               <FormContent>
                 <section>
                   <SubTitleWrapper>
@@ -334,7 +340,9 @@ export function RegulatoryAreaGroupForm() {
                 <Button accent={Accent.SECONDARY} onClick={() => cancelEdition(dirty)}>
                   Fermer
                 </Button>
-                <Button type="submit">{isNew ? 'Créer le groupe' : 'Enregistrer les modifications'}</Button>
+                <Button onClick={() => submitForm(values, validateForm)} type="button">
+                  {isNew ? 'Créer le groupe' : 'Enregistrer les modifications'}
+                </Button>
               </Footer>
             </StyledForm>
           </RegulatoryWrapper>
@@ -402,7 +410,7 @@ const CommonPropertiesWrapper = styled.div`
   gap: 8px;
 `
 
-const StyledForm = styled.form`
+const StyledForm = styled(Form)`
   display: flex;
   flex-direction: column;
   flex: 1;

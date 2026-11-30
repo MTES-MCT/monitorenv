@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/dot-notation */
 import { isEqual } from 'lodash'
 import { useEffect, useMemo, useState } from 'react'
 
@@ -55,7 +54,6 @@ export function usePropagation(
   const setApplyToExistingAreas = (field: RegulatoryAreaGroupFields, applyToExistingAreas: boolean) =>
     setPropagation(p => ({ ...p, [field]: { applyToExistingAreas, enabled: p[field]?.enabled ?? false } }))
 
-  /** The question is asked as soon as the field is checked, when the group has regulatory areas */
   const needsAnswer = (field: RegulatoryAreaGroupFields) =>
     regulatoryAreas.length > 0 && checkedFields.includes(field) && !!propagation[field]?.enabled
 
