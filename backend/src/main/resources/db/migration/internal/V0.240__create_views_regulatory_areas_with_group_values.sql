@@ -1,3 +1,13 @@
+-- Fields of a regulatory areas group applied by default to the regulatory areas of the group
+ALTER TABLE regulatory_areas
+    ADD COLUMN propagated_fields text[] NOT NULL DEFAULT '{}';
+
+-- Fields for which a regulatory area uses the value of its group.
+-- The group value is also written in the regulatory area columns (denormalized), so that all reads keep working.
+ALTER TABLE regulatory_areas
+    ADD COLUMN inherited_fields text[] NOT NULL DEFAULT '{}';
+
+
 -- A regulatory area stores only its own values. For each field listed in its `inherited_fields`, the value of its
 -- group is displayed in addition to its own value:
 -- - resume and periods: the group text, then the regulatory area text, separated by a blank line;
