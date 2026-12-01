@@ -19,6 +19,17 @@ export const OwnValueWrapper = styled.div`
   }
 `
 
+export const GroupValueWrapper = styled.div`
+  align-items: flex-end;
+  display: flex;
+  gap: 8px;
+`
+
+export const GroupValueField = styled.div`
+  flex: 1;
+  min-width: 0;
+`
+
 export const OwnValueField = styled.div`
   flex: 1;
   min-width: 0;

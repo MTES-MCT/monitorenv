@@ -19,8 +19,8 @@ class CreateOrUpdateRegulatoryArea(
     /**
      * @param regulatoryArea holds the own values of the regulatory area, without the values of its group
      * @param inheritedFields fields for which the group value is displayed in addition to the own value.
-     * `null` keeps the current ones. Ignored when the regulatory area joins a group: it then inherits
-     * all the fields propagated by the group.
+     * `null` keeps the current ones, or, when the regulatory area joins a group (e.g. a new regulatory area),
+     * makes it inherit all the fields propagated by the group.
      */
     fun execute(
         regulatoryArea: RegulatoryAreaEntity,
@@ -52,12 +52,20 @@ class CreateOrUpdateRegulatoryArea(
             } ?: return listOf()
 
         val previousGroup = regulatoryAreaGroupRepository.findGroupByRegulatoryAreaId(regulatoryArea.id)
-        if (previousGroup?.id != group.id) {
+        val isJoiningGroup = previousGroup?.id != group.id
+        if (isJoiningGroup) {
             logger.info("Regulatory area ${regulatoryArea.id} joins group ${group.id}")
-            return group.propagatedFields.sorted()
         }
 
-        return (inheritedFields ?: regulatoryAreaRepository.findById(regulatoryArea.id)?.inheritedFields.orEmpty())
+        val requestedInheritedFields =
+            inheritedFields
+                ?: if (isJoiningGroup) {
+                    group.propagatedFields
+                } else {
+                    regulatoryAreaRepository.findById(regulatoryArea.id)?.inheritedFields.orEmpty()
+                }
+
+        return requestedInheritedFields
             .filter { it in group.propagatedFields }
             .distinct()
             .sorted()

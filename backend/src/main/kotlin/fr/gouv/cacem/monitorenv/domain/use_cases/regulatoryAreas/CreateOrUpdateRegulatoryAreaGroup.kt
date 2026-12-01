@@ -16,8 +16,9 @@ import org.slf4j.LoggerFactory
  * Saves a group and updates the regulatory areas of the group, field by field.
  * The group value is never copied in the regulatory areas: it is read with the group (see [PropagatedFieldEnum]).
  * Only the `inheritedFields` of the regulatory areas are updated:
- * - field newly enabled on the group: the answer to "add the group value to the current regulatory areas?" decides
- *   (yes: all of them inherit it, no: none, no answer: the ones without their own value);
+ * - field newly enabled on the group: the answer to "replace the values of the current regulatory areas by the group
+ *   value?" decides (yes: all of them inherit it and their own value is removed, no: none, no answer: the ones without
+ *   their own value);
  * - field already enabled: an answer (the field was unchecked then checked again) decides, otherwise nothing changes;
  * - field disabled: the regulatory areas inheriting it stop inheriting and keep the group value
  *   in addition to their own value, as their own value.
@@ -97,6 +98,13 @@ class CreateOrUpdateRegulatoryAreaGroup(
             }
 
         return when {
+            // The group value replaces the values of the current regulatory areas
+            isEnabled && applyToExistingAreas == true -> {
+                regulatoryArea
+                    .withOwnValues(field.clear(regulatoryArea.ownValues))
+                    .copy(inheritedFields = (regulatoryArea.inheritedFields + field).distinct())
+            }
+
             shouldInherit && !isInherited -> {
                 regulatoryArea.copy(inheritedFields = regulatoryArea.inheritedFields + field)
             }

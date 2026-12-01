@@ -192,14 +192,19 @@ export function Identification({
           <Fields>
             <InheritableThemesOrTags
               addLabel="Ajouter des thématiques"
-              error={errors.themes as string | undefined}
+              error={errors.themes}
               field="THEMES"
               isRequired
               label="Thématiques et sous-thématiques"
             />
           </Fields>
           <Fields>
-            <InheritableThemesOrTags addLabel="Ajouter des tags" field="TAGS" label="Tags et sous-tags" />
+            <InheritableThemesOrTags
+              addLabel="Ajouter des tags"
+              error={errors.tags}
+              field="TAGS"
+              label="Tags et sous-tags"
+            />
           </Fields>
         </InlineFields>
         <ResumeContainer>

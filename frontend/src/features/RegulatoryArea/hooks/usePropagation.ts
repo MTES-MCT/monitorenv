@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { RegulatoryArea } from '../types'
 
 export type RegulatoryAreaGroupFields = 'THEMES' | 'TAGS' | 'RESUME' | 'AUTHORIZATION_PERIODS' | 'PROHIBITION_PERIODS'
-/** applyToExistingAreas: answer to "should the group value be added to the current regulatory areas of the group?" */
+/** applyToExistingAreas: answer to "should the group value replace the values of the current regulatory areas of the group?" */
 export type PropagationOption = { applyToExistingAreas?: boolean; enabled: boolean }
 export type Propagation = Partial<Record<RegulatoryAreaGroupFields, PropagationOption>>
 
