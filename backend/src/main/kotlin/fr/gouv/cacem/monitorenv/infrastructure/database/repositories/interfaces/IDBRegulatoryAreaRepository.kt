@@ -14,21 +14,23 @@ interface IDBRegulatoryAreaRepository : JpaRepository<RegulatoryAreaModel, Int> 
             FROM (
                 WITH filtered_regs AS (
                     SELECT reg.id, reg.geom_3857, reg.poly_name, displayed.resume, reg.plan, reg.layer_name, reg.location, reg.scale, reg.area AS "area"
-                    FROM regulatory_areas reg
+                    FROM regulatory_areas_group reg_gr 
+                    INNER JOIN regulatory_areas reg ON reg.id = reg_gr.regulatory_area_id
+                    LEFT JOIN regulatory_areas gr ON gr.id = reg_gr.group_id
                     JOIN regulatory_areas_with_group_values displayed ON displayed.id = reg.id
                     LEFT JOIN themes_regulatory_areas_with_group_values thr ON reg.id = thr.regulatory_areas_id
                     LEFT JOIN tags_regulatory_areas_with_group_values tr ON reg.id = tr.regulatory_areas_id
-                    WHERE geom_3857 && ST_TileEnvelope(:z, :x, :y)
-                     AND area_type = 'ZONE'
-                     AND (CAST(:seaFronts as text[]) IS NULL OR facade = ANY(CAST(:seaFronts as text[])))
-                     AND (:controlPlan IS NULL OR plan LIKE CONCAT('%', :controlPlan, '%'))
+                    WHERE reg.geom_3857 && ST_TileEnvelope(:z, :x, :y)
+                     AND reg.area_type = 'ZONE'
+                     AND (CAST(:seaFronts as text[]) IS NULL OR reg.facade = ANY(CAST(:seaFronts as text[])))
+                     AND (:controlPlan IS NULL OR reg.plan LIKE CONCAT('%', :controlPlan, '%'))
                      AND (CAST(:themes as int[]) IS NULL OR thr.themes_id = ANY(CAST(:themes as int[])))
                      AND (CAST(:tags as int[]) IS NULL OR tr.tags_id = ANY(CAST(:tags as int[])))
                      AND (:query IS NULL
-                        OR UNACCENT(UPPER(poly_name)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
-                        OR UNACCENT(UPPER(layer_name)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
-                        OR UNACCENT(UPPER(location)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
-                        OR UNACCENT(UPPER(ref_reg)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
+                        OR UNACCENT(UPPER(reg.poly_name)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
+                        OR UNACCENT(UPPER(reg.layer_name)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
+                        OR UNACCENT(UPPER(reg.location)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
+                        OR UNACCENT(UPPER(reg.ref_reg)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
                         OR UNACCENT(UPPER(displayed.resume)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
                         )
                     AND (:onlyRecentsAreas IS FALSE OR (
@@ -37,9 +39,9 @@ interface IDBRegulatoryAreaRepository : JpaRepository<RegulatoryAreaModel, Int> 
                         OR reg.edition_cacem >= CURRENT_TIMESTAMP - INTERVAL '30 days'
                         )
                     )
-                     AND (CAST(:scales as text[]) IS NULL OR CAST(reg.scale as text) = ANY(CAST(:scales as text[])))
+                     AND (CAST(:scales as text[]) IS NULL OR CAST(gr.scale as text) = ANY(CAST(:scales as text[])))
                     AND ((:minX IS NULL OR :minY IS NULL OR :maxX IS NULL OR :maxY IS NULL)
-                        OR ST_Intersects(geom_3857, ST_MakeEnvelope(:minX, :minY, :maxX, :maxY, 3857))
+                        OR ST_Intersects(reg.geom_3857, ST_MakeEnvelope(:minX, :minY, :maxX, :maxY, 3857))
                         )
                     )
                 SELECT
