@@ -82,8 +82,10 @@ export function GroupIdentification({
           regulatoryAreas={getRegulatoryAreasWithValue('THEMES')}
           text={
             <>
-              Les <Bold>thématiques sélectionnées</Bold> doivent-elles être ajoutées aux{' '}
-              <Bold>réglementations actuelles du groupe&nbsp;? </Bold>
+              Les <Bold>thématiques sélectionnées</Bold> doivent-elles remplacer celles des{' '}
+              <Bold>réglementations actuelles du groupe&nbsp;?</Bold> Si oui, les thématiques déjà renseignées dans ces
+              réglementations seront supprimées. Sinon, elles ne s’appliqueront qu’aux futures zones réglementaires
+              ajoutées au groupe.
             </>
           }
           title="Thématiques"
@@ -97,8 +99,10 @@ export function GroupIdentification({
           regulatoryAreas={getRegulatoryAreasWithValue('TAGS')}
           text={
             <>
-              Les <Bold>tags sélectionnés</Bold> doivent-ils être ajoutés aux{' '}
-              <Bold>réglementations actuelles du groupe&nbsp;? </Bold>
+              Les <Bold>tags sélectionnés</Bold> doivent-ils remplacer ceux des{' '}
+              <Bold>réglementations actuelles du groupe&nbsp;?</Bold> Si oui, les tags déjà renseignés dans ces
+              réglementations seront supprimés. Sinon, ils ne s’appliqueront qu’aux futures zones réglementaires
+              ajoutées au groupe.
             </>
           }
           title="Tags"
@@ -181,8 +185,10 @@ export function GroupIdentification({
               regulatoryAreas={getRegulatoryAreasWithValue('RESUME')}
               text={
                 <>
-                  Le <Bold>résumé saisi</Bold> doit-il être ajouté aux{' '}
-                  <Bold>réglementations actuelles du groupe&nbsp;? </Bold>
+                  Le <Bold>résumé saisi</Bold> doit-il remplacer celui des{' '}
+                  <Bold>réglementations actuelles du groupe&nbsp;?</Bold> Si oui, le résumé déjà renseigné dans ces
+                  réglementations sera supprimé. Sinon, il ne s’appliquera qu’aux futures zones réglementaires ajoutées
+                  au groupe.
                 </>
               }
               title="Résumé"
@@ -208,8 +214,10 @@ export function GroupIdentification({
               regulatoryAreas={getRegulatoryAreasWithValue('AUTHORIZATION_PERIODS')}
               text={
                 <>
-                  La <Bold>période d&apos;autorisation saisie</Bold> doit-elle être ajoutée aux{' '}
-                  <Bold>réglementations actuelles du groupe&nbsp;? </Bold>
+                  La <Bold>période d&apos;autorisation saisie</Bold> doit-elle remplacer celle des{' '}
+                  <Bold>réglementations actuelles du groupe&nbsp;?</Bold> Si oui, la période d&apos;autorisation déjà
+                  renseignée dans ces réglementations sera supprimée. Sinon, elle ne s’appliquera qu’aux futures zones
+                  réglementaires ajoutées au groupe.
                 </>
               }
               title="Période d'autorisation"
@@ -223,8 +231,10 @@ export function GroupIdentification({
               regulatoryAreas={getRegulatoryAreasWithValue('PROHIBITION_PERIODS')}
               text={
                 <>
-                  La <Bold>période d&apos;interdiction saisie</Bold> doit-elle être ajoutée aux{' '}
-                  <Bold>réglementations actuelles du groupe&nbsp;? </Bold>
+                  La <Bold>période d&apos;interdiction saisie</Bold> doit-elle remplacer celle des{' '}
+                  <Bold>réglementations actuelles du groupe&nbsp;?</Bold> Si oui, la période d&apos;interdiction déjà
+                  renseignée dans ces réglementations sera supprimée. Sinon, elle ne s’appliquera qu’aux futures zones
+                  réglementaires ajoutées au groupe.
                 </>
               }
               title="Période d'interdiction"

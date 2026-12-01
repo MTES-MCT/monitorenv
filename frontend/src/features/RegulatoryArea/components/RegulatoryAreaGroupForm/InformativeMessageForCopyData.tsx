@@ -26,10 +26,7 @@ export function InformativeMessageForCopyData({
     <Wrapper>
       <div>
         <MessageTitle>{title} par défaut</MessageTitle>
-        <p>
-          {text}
-          Sinon, elles ne s’appliqueront qu’aux futures zones réglementaires ajoutées au groupe.
-        </p>
+        <p>{text}</p>
         <ConflictingRegulatoryAreas field={field} regulatoryAreas={regulatoryAreas} title={title} />
       </div>
       <ButtonsWrapper>

@@ -51,6 +51,7 @@ data class RegulatoryAreaDataInput(
             editionCacem = this.editionCacem,
             facade = this.facade,
             geom = this.geom,
+            inheritedFields = this.inheritedFields ?: listOf(),
             layerName = this.layerName,
             observation = this.observation,
             additionalRefReg = this.additionalRefReg,

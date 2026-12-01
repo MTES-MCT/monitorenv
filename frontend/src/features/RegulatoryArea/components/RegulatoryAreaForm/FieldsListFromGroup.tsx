@@ -30,13 +30,25 @@ export function FieldsListFromGroup({ propagatedFields }: FieldsListFromGroupPro
       const key = PROPAGATED_FIELD_TO_VALUE_KEY[field]
       setFieldValue(`groupValues.${key}`, toPropagatedValues(group)[key])
 
+      if (field === 'TAGS') {
+        const tagsFromGroup = toPropagatedValues(group)?.tags ?? []
+        const filteredTags = values.tags?.filter(tag => !tagsFromGroup.map(t => t.id).includes(tag.id))
+        setFieldValue(`tags`, filteredTags)
+      } else if (field === 'THEMES') {
+        const themesFromGroup = toPropagatedValues(group)?.themes ?? []
+        const filteredThemes = values.themes?.filter(theme => !themesFromGroup.map(t => t.id).includes(theme.id))
+        setFieldValue(`themes`, filteredThemes)
+      } else {
+        const fieldKey = PROPAGATED_FIELD_TO_VALUE_KEY[field]
+        setFieldValue(fieldKey, undefined)
+      }
+
       return
     }
 
     setFieldValue('inheritedFields', inheritedFields)
     setFieldValue('detachedFields', [...detachedFields, field])
   }
-
   const toolTipText = (field: RegulatoryAreaGroupFields) => {
     switch (field) {
       case 'THEMES':

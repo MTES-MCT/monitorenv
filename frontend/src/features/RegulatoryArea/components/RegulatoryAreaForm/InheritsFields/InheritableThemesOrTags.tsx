@@ -1,10 +1,11 @@
 import { isGroupValueDisplayed } from '@features/RegulatoryArea/propagatedValues'
+import { Accent, Icon, IconButton } from '@mtes-mct/monitor-ui'
 import { parseOptionsToTags } from '@utils/getTagsAsOptions'
 import { parseOptionsToThemes } from '@utils/getThemesAsOptions'
 import { useFormikContext } from 'formik'
 
-import { OwnValue } from './OwnValue'
-import { StyledTagsFilter, StyledThemesFilter, Wrapper } from './style'
+import { OwnValueWithRemove, useOwnValue } from './OwnValue'
+import { GroupValueField, GroupValueWrapper, StyledTagsFilter, StyledThemesFilter, Wrapper } from './style'
 
 import type { RegulatoryArea } from '@features/RegulatoryArea/types'
 import type { TagOption } from 'domain/entities/tags'
@@ -27,6 +28,7 @@ export function InheritableThemesOrTags({
 }: InheritableThemesOrTagsProps) {
   const { setFieldValue, values } = useFormikContext<RegulatoryArea.RegulatoryAreaFormValues>()
   const key = field === 'THEMES' ? 'themes' : 'tags'
+  const ownValue = useOwnValue(field, (values[key] ?? []).length > 0)
 
   const setValue = (name: string) => (nextValue: ThemeOption[] | TagOption[] | undefined) =>
     setFieldValue(
@@ -90,15 +92,23 @@ export function InheritableThemesOrTags({
 
   return (
     <Wrapper>
-      {renderPicker({ isReadOnly: !isDetached, name: `groupValues.${key}`, value: values.groupValues?.[key] ?? [] })}
-      <OwnValue
-        addLabel={addLabel}
-        field={field}
-        hasValue={(values[key] ?? []).length > 0}
-        onRemove={() => setFieldValue(key, [])}
-      >
-        {renderPicker({ isLabelHidden: true, name: key, value: values[key] ?? [] })}
-      </OwnValue>
+      <GroupValueWrapper>
+        <GroupValueField>
+          {renderPicker({
+            isReadOnly: !isDetached,
+            name: `groupValues.${key}`,
+            value: values.groupValues?.[key] ?? []
+          })}
+        </GroupValueField>
+        {ownValue.isAddable && (
+          <IconButton accent={Accent.SECONDARY} Icon={Icon.Plus} onClick={ownValue.open} title={addLabel} />
+        )}
+      </GroupValueWrapper>
+      {ownValue.isDisplayed && (
+        <OwnValueWithRemove onRemove={() => setFieldValue(key, [])} onRemoved={ownValue.close}>
+          {renderPicker({ isLabelHidden: true, name: key, value: values[key] ?? [] })}
+        </OwnValueWithRemove>
+      )}
     </Wrapper>
   )
 }
