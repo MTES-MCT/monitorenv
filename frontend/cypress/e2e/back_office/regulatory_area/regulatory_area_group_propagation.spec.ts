@@ -130,6 +130,7 @@ context('Back Office > Regulatory Area > Group data propagation', () => {
       expect(response?.body.resume).to.equal(EDITED_GROUP_RESUME)
       expect(response?.body.authorizationPeriods).to.equal(GROUP_AUTHORIZATION_PERIODS)
     })
+    cy.wait(500)
 
     // Updating the group no longer modifies the regulatory area's own value
     cy.clickButton('Modifier info. du groupe')
