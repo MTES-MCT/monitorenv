@@ -108,66 +108,62 @@ export function GroupIdentification({
         <GenericContainer>
           <Fields $withTwoColumns={withThemesAndTags}>
             {propagation.THEMES?.enabled && (
-              <>
-                <ThemeOrTagContainer $withTwoColumns={withThemesAndTags}>
-                  <RegulatoryThemesFilter
-                    error={errors.themes}
-                    isErrorMessageHidden
-                    isLabelHidden={false}
-                    isRequired
-                    isTransparent={false}
-                    label="Thématiques et sous-thématiques"
-                    onChange={setThemes}
-                    value={values?.themes ?? []}
-                  />
-                  {allThemesAndSubthemes && (
-                    <SmallInlineFields>
-                      {allThemesAndSubthemes?.map(theme => (
-                        <SingleTag
-                          key={theme.id}
-                          onDelete={() => {
-                            const updatedTags = deleteThemeTag(values?.themes ?? [], theme)
-                            setFieldValue('themes', updatedTags)
-                          }}
-                        >
-                          {theme.name}
-                        </SingleTag>
-                      ))}
-                    </SmallInlineFields>
-                  )}
-                </ThemeOrTagContainer>
-              </>
+              <ThemeOrTagContainer $withTwoColumns={withThemesAndTags}>
+                <RegulatoryThemesFilter
+                  error={errors.themes}
+                  isErrorMessageHidden
+                  isLabelHidden={false}
+                  isRequired
+                  isTransparent={false}
+                  label="Thématiques et sous-thématiques"
+                  onChange={setThemes}
+                  value={values?.themes ?? []}
+                />
+                {allThemesAndSubthemes && (
+                  <SmallInlineFields>
+                    {allThemesAndSubthemes?.map(theme => (
+                      <SingleTag
+                        key={theme.id}
+                        onDelete={() => {
+                          const updatedTags = deleteThemeTag(values?.themes ?? [], theme)
+                          setFieldValue('themes', updatedTags)
+                        }}
+                      >
+                        {theme.name}
+                      </SingleTag>
+                    ))}
+                  </SmallInlineFields>
+                )}
+              </ThemeOrTagContainer>
             )}
             {propagation.TAGS?.enabled && (
-              <>
-                <ThemeOrTagContainer $withTwoColumns={withThemesAndTags}>
-                  <RegulatoryTagsFilter
-                    error={errors.tags}
-                    isErrorMessageHidden
-                    isLabelHidden={false}
-                    isRequired
-                    isTransparent={false}
-                    label="Tags et sous-tags"
-                    onChange={setTags}
-                    value={values?.tags ?? []}
-                  />
-                  {allTagsAndSubtags && (
-                    <SmallInlineFields>
-                      {allTagsAndSubtags?.map(tag => (
-                        <SingleTag
-                          key={tag.id}
-                          onDelete={() => {
-                            const updatedTags = deleteTagTag(values?.tags ?? [], tag)
-                            setFieldValue('tags', updatedTags)
-                          }}
-                        >
-                          {tag.name}
-                        </SingleTag>
-                      ))}
-                    </SmallInlineFields>
-                  )}
-                </ThemeOrTagContainer>
-              </>
+              <ThemeOrTagContainer $withTwoColumns={withThemesAndTags}>
+                <RegulatoryTagsFilter
+                  error={errors.tags}
+                  isErrorMessageHidden
+                  isLabelHidden={false}
+                  isRequired
+                  isTransparent={false}
+                  label="Tags et sous-tags"
+                  onChange={setTags}
+                  value={values?.tags ?? []}
+                />
+                {allTagsAndSubtags && (
+                  <SmallInlineFields>
+                    {allTagsAndSubtags?.map(tag => (
+                      <SingleTag
+                        key={tag.id}
+                        onDelete={() => {
+                          const updatedTags = deleteTagTag(values?.tags ?? [], tag)
+                          setFieldValue('tags', updatedTags)
+                        }}
+                      >
+                        {tag.name}
+                      </SingleTag>
+                    ))}
+                  </SmallInlineFields>
+                )}
+              </ThemeOrTagContainer>
             )}
           </Fields>
           {(isGroupValueOnlyMessageDisplayed('THEMES') || isGroupValueOnlyMessageDisplayed('TAGS')) && (
