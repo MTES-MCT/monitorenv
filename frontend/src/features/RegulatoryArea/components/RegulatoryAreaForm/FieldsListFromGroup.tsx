@@ -10,14 +10,9 @@ import styled from 'styled-components'
 import type { RegulatoryAreaGroupFields } from '@features/RegulatoryArea/hooks/usePropagation'
 
 type FieldsListFromGroupProps = {
-  /** Fields propagated by the group of the regulatory area */
   propagatedFields: RegulatoryAreaGroupFields[]
 }
 
-/**
- * Checked: the value of the group is displayed, read-only, in addition to the own value of the regulatory area.
- * Unchecked: the value of the group becomes editable. It is added to the own value of the regulatory area on save.
- */
 export function FieldsListFromGroup({ propagatedFields }: FieldsListFromGroupProps) {
   const { setFieldValue, values } = useFormikContext<RegulatoryArea.RegulatoryAreaFormValues>()
   const { data: layerNames } = useGetLayerNamesQuery()
@@ -29,7 +24,6 @@ export function FieldsListFromGroup({ propagatedFields }: FieldsListFromGroupPro
     if (checked) {
       setFieldValue('inheritedFields', [...inheritedFields, field])
       setFieldValue('detachedFields', detachedFields)
-      // The changes made to the group value are discarded
       const group = layerNames?.find(
         ({ group: { layerName, location } }) => layerName === values.layerName && location === values.location
       )?.group
