@@ -1,6 +1,15 @@
 package fr.gouv.cacem.monitorenv.infrastructure.database.repositories
 
+import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagatedFieldEnum
+import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagatedFieldEnum.PROHIBITION_PERIODS
+import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagatedFieldEnum.RESUME
+import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagatedFieldEnum.TAGS
+import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagatedFieldEnum.THEMES
+import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagationOptionEntity
+import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.RegulatoryAreaGroupEntity
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.SearchFilters
+import fr.gouv.cacem.monitorenv.domain.use_cases.tags.fixtures.TagFixture.Companion.aTag
+import fr.gouv.cacem.monitorenv.domain.use_cases.themes.fixtures.ThemeFixture.Companion.aTheme
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -145,4 +154,108 @@ class JpaRegulatoryAreaGroupRepositoryITest : AbstractDBTests() {
             "ZMEL - maison blanche",
         )
     }
+
+    @Test
+    @Transactional
+    fun `save should save the group values and the given regulatory areas`() {
+        // Given
+        val existingGroup = requireNotNull(jpaRegulatoryAreaGroupRepository.findGroupByRegulatoryAreaId(17))
+        val previousAreas = requireNotNull(jpaRegulatoryAreaGroupRepository.findGroupById(existingGroup.id)).areas
+        val regulatoryAreaIds = previousAreas.map { it.id }
+        val group =
+            aGroupPropagatingThemesAndResume(
+                existingGroup.id,
+                existingGroup.layerName,
+                existingGroup.location,
+                regulatoryAreaIds,
+            )
+        val previousArea = previousAreas.first { it.id == 17 }
+        val areaToUpdate = previousArea.copy(inheritedFields = listOf(RESUME, THEMES))
+
+        // When
+        val savedGroup = jpaRegulatoryAreaGroupRepository.save(group, listOf(areaToUpdate))
+
+        // Then
+        assertThat(savedGroup.group.resume).isEqualTo("Résumé du groupe")
+        assertThat(savedGroup.group.prohibitionPeriods).isEqualTo("Interdit l'hiver")
+        assertThat(savedGroup.group.themes.map { it.id }).containsExactly(9)
+        assertThat(savedGroup.group.tags.map { it.id }).containsExactly(1)
+        assertThat(savedGroup.group.propagatedFields).containsExactly(THEMES, RESUME, PROHIBITION_PERIODS)
+
+        assertThat(savedGroup.areas.map { it.id }).containsExactlyInAnyOrderElementsOf(regulatoryAreaIds)
+        val updatedArea = savedGroup.areas.first { it.id == 17 }
+        assertThat(updatedArea.inheritedFields).containsExactly(RESUME, THEMES)
+        // The own values are kept, and the group values are displayed in addition to them
+        assertThat(updatedArea.ownValues).isEqualTo(previousArea.ownValues)
+        assertThat(updatedArea.displayedValues.resume)
+            .isEqualTo(PropagatedFieldEnum.concatTexts("Résumé du groupe", previousArea.resume))
+        assertThat(updatedArea.displayedValues.themes.map { it.id })
+            .containsExactlyInAnyOrderElementsOf((previousArea.themes.map { it.id } + 9).distinct())
+        assertThat(updatedArea.displayedValues.tags).isEqualTo(previousArea.tags)
+        // The other regulatory areas are not changed
+        savedGroup.areas.filter { it.id != 17 }.forEach { area ->
+            val otherPreviousArea = previousAreas.first { it.id == area.id }
+            assertThat(area.ownValues).isEqualTo(otherPreviousArea.ownValues)
+            assertThat(area.inheritedFields).isEmpty()
+        }
+    }
+
+    @Test
+    @Transactional
+    fun `findAll should filter the regulatory areas by the themes inherited from their group`() {
+        // Given
+        val existingGroup = requireNotNull(jpaRegulatoryAreaGroupRepository.findGroupByRegulatoryAreaId(17))
+        val previousAreas = requireNotNull(jpaRegulatoryAreaGroupRepository.findGroupById(existingGroup.id)).areas
+        val themeOnlyInGroup = 1
+        val group =
+            aGroupPropagatingThemesAndResume(
+                existingGroup.id,
+                existingGroup.layerName,
+                existingGroup.location,
+                previousAreas.map { it.id },
+                themeId = themeOnlyInGroup,
+            )
+        val previousArea = previousAreas.first { it.id == 17 }
+        jpaRegulatoryAreaGroupRepository.save(group, listOf(previousArea.copy(inheritedFields = listOf(THEMES))))
+        assertThat(
+            previousAreas.flatMap { area ->
+                area.ownValues.themes.map { it.id }
+            },
+        ).doesNotContain(themeOnlyInGroup)
+
+        // When
+        val regulatoryAreas = jpaRegulatoryAreaGroupRepository.findAll(SearchFilters(themes = listOf(themeOnlyInGroup)))
+
+        // Then
+        assertThat(regulatoryAreas.flatMap { it.areas }.map { it.id }).containsExactly(17)
+    }
+
+    private fun aGroupPropagatingThemesAndResume(
+        id: Int,
+        layerName: String?,
+        location: String?,
+        regulatoryAreaIds: List<Int>,
+        themeId: Int = 9,
+    ) = RegulatoryAreaGroupEntity(
+        id = id,
+        layerName = layerName,
+        location = location,
+        date = null,
+        dateFin = null,
+        refReg = null,
+        type = null,
+        url = null,
+        regulatoryAreaIds = regulatoryAreaIds,
+        themes = listOf(aTheme(id = themeId)),
+        tags = listOf(aTag(id = 1)),
+        resume = "Résumé du groupe",
+        prohibitionPeriods = "Interdit l'hiver",
+        propagation =
+            mapOf(
+                THEMES to PropagationOptionEntity(enabled = true, applyToExistingAreas = true),
+                RESUME to PropagationOptionEntity(enabled = true),
+                PROHIBITION_PERIODS to PropagationOptionEntity(enabled = true, applyToExistingAreas = false),
+                TAGS to PropagationOptionEntity(enabled = false),
+            ),
+    )
 }

@@ -2,6 +2,8 @@ package fr.gouv.cacem.monitorenv.infrastructure.database.model
 
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.AdditionalRefRegEntity
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.AreaTypeEnum
+import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagatedFieldEnum
+import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagatedValuesEntity
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.RegulatoryAreaEntity
 import io.hypersistence.utils.hibernate.type.json.JsonBinaryType
 import jakarta.persistence.Column
@@ -73,6 +75,12 @@ data class RegulatoryAreaModel(
     val additionalRefReg: JsonNode?,
     @Column(name = "authorization_periods") val authorizationPeriods: String?,
     @Column(name = "prohibition_periods") val prohibitionPeriods: String?,
+    @Column(name = "inherited_fields", columnDefinition = "text[]")
+    @Enumerated(EnumType.STRING)
+    val inheritedFields: List<PropagatedFieldEnum> = listOf(),
+    @Column(name = "propagated_fields", columnDefinition = "text[]")
+    @Enumerated(EnumType.STRING)
+    val propagatedFields: List<PropagatedFieldEnum> = listOf(),
 ) {
     fun toRegulatoryArea(
         mapper: JsonMapper,
@@ -91,6 +99,7 @@ data class RegulatoryAreaModel(
                 doubleArrayOf(it.minX, it.minY, it.maxX, it.maxY)
             },
         facade = facade,
+        groupValues = group?.toPropagatedValues(),
         geom = if (areaType === AreaTypeEnum.ZONE) geom else null,
         layerName = layerName,
         location = location,
@@ -117,7 +126,18 @@ data class RegulatoryAreaModel(
             },
         authorizationPeriods = authorizationPeriods,
         prohibitionPeriods = prohibitionPeriods,
+        propagatedFields = propagatedFields,
+        inheritedFields = inheritedFields,
     )
+
+    private fun toPropagatedValues() =
+        PropagatedValuesEntity(
+            authorizationPeriods = authorizationPeriods,
+            prohibitionPeriods = prohibitionPeriods,
+            resume = resume,
+            tags = TagRegulatoryAreaModel.toTagEntities(tags),
+            themes = ThemeRegulatoryAreaModel.toThemeEntities(themes),
+        )
 
     companion object {
         fun fromRegulatoryAreaEntity(
@@ -150,6 +170,7 @@ data class RegulatoryAreaModel(
                 additionalRefReg = regulatoryArea.additionalRefReg.let { mapper.valueToTree(it) },
                 authorizationPeriods = regulatoryArea.authorizationPeriods,
                 prohibitionPeriods = regulatoryArea.prohibitionPeriods,
+                inheritedFields = regulatoryArea.inheritedFields,
             )
     }
 

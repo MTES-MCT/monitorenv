@@ -1,10 +1,14 @@
 package fr.gouv.cacem.monitorenv.infrastructure.api.endpoints.bff.v2
 
 import com.nhaarman.mockitokotlin2.argThat
+import com.nhaarman.mockitokotlin2.isNull
 import fr.gouv.cacem.monitorenv.config.MapperConfiguration
 import fr.gouv.cacem.monitorenv.config.SentryConfig
 import fr.gouv.cacem.monitorenv.domain.entities.AxisEnum
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.AreaTypeEnum
+import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagatedFieldEnum
+import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagatedValuesEntity
+import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagationOptionEntity
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.RegulatoryAreaEntity
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.SearchFilters
 import fr.gouv.cacem.monitorenv.domain.use_cases.regulatoryAreas.CreateOrUpdateRegulatoryArea
@@ -223,6 +227,41 @@ class RegulatoryAreasITests {
                     Matchers.equalTo("Zone de mouillage et d'équipement léger (ZMEL)"),
                 ),
             ).andExpect(MockMvcResultMatchers.jsonPath("$.plan", Matchers.equalTo("PIRC")))
+    }
+
+    @Test
+    fun `Should get a regulatory area with the values inherited from its group and its own values`() {
+        // Given
+        BDDMockito.given(getRegulatoryAreaById.execute(17)).willReturn(
+            regulatoryArea.copy(
+                resume = "Résumé de la zone",
+                prohibitionPeriods = "Interdit la nuit",
+                inheritedFields = listOf(PropagatedFieldEnum.RESUME),
+                groupValues =
+                    PropagatedValuesEntity(
+                        authorizationPeriods = null,
+                        prohibitionPeriods = "Interdit l'hiver",
+                        resume = "Résumé du groupe",
+                        tags = listOf(),
+                        themes = listOf(),
+                    ),
+            ),
+        )
+
+        // When
+        mockMvc
+            .perform(MockMvcRequestBuilders.get("/bff/v1/regulatory-areas/17"))
+            // Then
+            .andExpect(MockMvcResultMatchers.status().isOk)
+            .andExpect(
+                MockMvcResultMatchers.jsonPath("$.resume", Matchers.equalTo("Résumé du groupe\n\nRésumé de la zone")),
+            )
+            // Not inherited: only the own value is displayed
+            .andExpect(MockMvcResultMatchers.jsonPath("$.prohibitionPeriods", Matchers.equalTo("Interdit la nuit")))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.ownValues.resume", Matchers.equalTo("Résumé de la zone")))
+            .andExpect(
+                MockMvcResultMatchers.jsonPath("$.ownValues.prohibitionPeriods", Matchers.equalTo("Interdit la nuit")),
+            )
     }
 
     @Test
@@ -687,6 +726,7 @@ class RegulatoryAreasITests {
                     argThat {
                         id == 17
                     },
+                    isNull(),
                 ),
             ).willReturn(updatedRegulatoryArea)
 
@@ -770,5 +810,54 @@ class RegulatoryAreasITests {
             .andExpect(MockMvcResultMatchers.jsonPath("$[1].layerName", Matchers.equalTo("AMP_Test_Zone")))
             .andExpect(MockMvcResultMatchers.jsonPath("$[1].facade", Matchers.equalTo("MED")))
             .andExpect(MockMvcResultMatchers.jsonPath("$[1].plan", Matchers.equalTo("AMP")))
+    }
+
+    @Test
+    fun `Should save a group with its propagation options`() {
+        // Given
+        val groupDTO =
+            aRegulatoryAreaGroupDTO().let {
+                it.copy(group = it.group.copy(propagatedFields = listOf(PropagatedFieldEnum.THEMES)))
+            }
+        BDDMockito
+            .given(
+                createOrUpdateRegulatoryAreaGroup.execute(
+                    argThat {
+                        propagation ==
+                            mapOf(
+                                PropagatedFieldEnum.THEMES to PropagationOptionEntity(true, true),
+                                PropagatedFieldEnum.RESUME to PropagationOptionEntity(false, null),
+                            ) &&
+                            resume == "Résumé" &&
+                            themes.map { it.id } == listOf(9)
+                    },
+                ),
+            ).willReturn(groupDTO)
+
+        val body =
+            """
+            {
+                "id": 1, "layerName": "Layername 1", "location": null, "regulatoryAreaIds": [1],
+                "date": null, "dateFin": null, "refReg": null, "type": null, "url": null, "additionalRefReg": null,
+                "resume": "Résumé",
+                "themes": [{"id": 9, "name": "Theme", "subThemes": []}],
+                "propagation": {
+                    "THEMES": {"enabled": true, "applyToExistingAreas": true},
+                    "RESUME": {"enabled": false}
+                }
+            }
+            """.trimIndent()
+
+        // When
+        mockMvc
+            .perform(
+                MockMvcRequestBuilders
+                    .put("/bff/v1/regulatory-areas/groups")
+                    .content(body)
+                    .contentType(MediaType.APPLICATION_JSON),
+            )
+            // Then
+            .andExpect(MockMvcResultMatchers.status().isOk)
+            .andExpect(MockMvcResultMatchers.jsonPath("$.group.propagatedFields[0]", Matchers.equalTo("THEMES")))
     }
 }

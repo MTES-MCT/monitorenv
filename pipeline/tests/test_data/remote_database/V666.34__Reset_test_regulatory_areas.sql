@@ -5,6 +5,8 @@ DELETE FROM themes_regulatory_areas;
 
 DELETE FROM tags_regulatory_areas;
 
+DELETE FROM regulatory_areas_group;
+
 DELETE FROM regulatory_areas;
 
 INSERT INTO
@@ -197,3 +199,13 @@ INSERT INTO
   tags_regulatory_areas (regulatory_areas_id, tags_id)
 VALUES
   (1, 1), (1, 3), (1000000, 2);
+
+-- Zone 2 belongs to group 1000000 and displays all the group values in addition to its own values
+INSERT INTO
+  regulatory_areas_group (regulatory_area_id, group_id)
+VALUES
+  (2, 1000000);
+
+UPDATE public.regulatory_areas
+SET inherited_fields = '{AUTHORIZATION_PERIODS,PROHIBITION_PERIODS,RESUME,TAGS,THEMES}'
+WHERE id = 2;

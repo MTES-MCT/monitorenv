@@ -13,15 +13,17 @@ export const createOrUpdateRegulatoryArea =
   ): HomeAppThunk<Promise<RegulatoryArea.RegulatoryAreaFromAPI | undefined>> =>
   async dispatch => {
     const regulatoryAreaEndpoint = regulatoryAreasAPI.endpoints.saveRegulatoryArea
+
     try {
       const currentDate = customDayjs().toISOString()
       const regulatoryAreaToSave = {
         ...regulatoryArea,
-        creation: regulatoryArea.creation ? regulatoryArea.creation : currentDate,
+        creation: regulatoryArea.creation ?? currentDate,
         editionBo: currentDate
       }
 
       const response = await dispatch(regulatoryAreaEndpoint.initiate(regulatoryAreaToSave))
+
       if ('data' in response) {
         dispatch(
           addBackOfficeBanner({

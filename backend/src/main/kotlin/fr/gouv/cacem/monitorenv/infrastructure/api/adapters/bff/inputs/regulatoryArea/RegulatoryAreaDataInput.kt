@@ -2,6 +2,7 @@ package fr.gouv.cacem.monitorenv.infrastructure.api.adapters.bff.inputs.regulato
 
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.AdditionalRefRegEntity
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.AreaTypeEnum
+import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.PropagatedFieldEnum
 import fr.gouv.cacem.monitorenv.domain.entities.regulatoryArea.RegulatoryAreaEntity
 import fr.gouv.cacem.monitorenv.infrastructure.api.adapters.bff.inputs.tags.TagInput
 import fr.gouv.cacem.monitorenv.infrastructure.api.adapters.bff.inputs.themes.ThemeInput
@@ -10,6 +11,7 @@ import java.time.ZonedDateTime
 
 data class RegulatoryAreaDataInput(
     val id: Int,
+    /** Own value of the regulatory area, without the group value (same for the resume, themes and tags) */
     val authorizationPeriods: String? = null,
     val creation: ZonedDateTime? = null,
     val date: ZonedDateTime? = null,
@@ -19,6 +21,8 @@ data class RegulatoryAreaDataInput(
     val editionCacem: ZonedDateTime? = null,
     val facade: String? = null,
     val geom: MultiPolygon? = null,
+    /** Fields for which the group value is displayed in addition to the own value. `null` keeps the current ones */
+    val inheritedFields: List<PropagatedFieldEnum>? = null,
     val layerName: String? = null,
     val observation: String? = null,
     val additionalRefReg: List<AdditionalRefRegEntity>? = listOf(),
@@ -47,6 +51,7 @@ data class RegulatoryAreaDataInput(
             editionCacem = this.editionCacem,
             facade = this.facade,
             geom = this.geom,
+            inheritedFields = this.inheritedFields ?: listOf(),
             layerName = this.layerName,
             observation = this.observation,
             additionalRefReg = this.additionalRefReg,

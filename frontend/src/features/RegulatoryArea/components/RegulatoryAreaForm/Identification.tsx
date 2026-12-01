@@ -1,38 +1,23 @@
 import { useGetLayerNamesQuery } from '@api/regulatoryAreasAPI'
 import { CancelEditDialog } from '@components/Dialog/CancelEditDialog'
-import { RegulatoryTagsFilter } from '@components/RegulatoryTagsFilter'
-import { RegulatoryThemesFilter } from '@components/RegulatoryThemesFilter'
 import { Bold } from '@components/style'
 import { Tooltip } from '@components/Tooltip'
 import { BACK_OFFICE_MENU_PATH, BackOfficeMenuKey } from '@features/BackOffice/components/BackofficeMenu/constants'
 import { ResetButton } from '@features/commonComponents/ResetButton'
+import { toPropagatedValues } from '@features/RegulatoryArea/propagatedValues'
+import { SubTitle } from '@features/RegulatoryArea/style'
 import { RegulatoryArea } from '@features/RegulatoryArea/types'
-import {
-  Checkbox,
-  CustomSearch,
-  FormikTextarea,
-  FormikTextInput,
-  Icon,
-  Label,
-  Select,
-  SingleTag,
-  THEME
-} from '@mtes-mct/monitor-ui'
-import { deleteTagTag } from '@utils/deleteTagTag'
-import { deleteThemeTag } from '@utils/deleteThemeTag'
-import { parseOptionsToTags } from '@utils/getTagsAsOptions'
-import { parseOptionsToThemes } from '@utils/getThemesAsOptions'
+import { Checkbox, CustomSearch, FormikTextInput, Icon, Label, LinkButton, Select, THEME } from '@mtes-mct/monitor-ui'
 import { getTitle } from 'domain/entities/layers/utils'
 import { useFormikContext } from 'formik'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import styled from 'styled-components'
 
-import { SubTitle } from './style'
+import { FieldsListFromGroup } from './FieldsListFromGroup'
 import { formatLayerName } from '../../utils'
-
-import type { TagOption } from 'domain/entities/tags'
-import type { ThemeOption } from 'domain/entities/themes'
+import { InheritableTextarea } from './InheritsFields/InheritableTextarea'
+import { InheritableThemesOrTags } from './InheritsFields/InheritableThemesOrTags'
 
 export function Identification({
   isEditing,
@@ -42,7 +27,7 @@ export function Identification({
   onSelectGroup: (id: number | undefined) => void
 }) {
   const navigate = useNavigate()
-  const { dirty, errors, setFieldValue, values } = useFormikContext<RegulatoryArea.RegulatoryAreaFromAPI>()
+  const { dirty, errors, setFieldValue, values } = useFormikContext<RegulatoryArea.RegulatoryAreaFormValues>()
   const { data: layerNames } = useGetLayerNamesQuery()
 
   const [isModifyingLayerName, setIsModifyingLayerName] = useState(false)
@@ -76,13 +61,11 @@ export function Identification({
     onSelectGroup(selectedGroupId)
   }, [selectedGroupId, onSelectGroup])
 
-  const setThemes = (nextThemes: ThemeOption[] | undefined = []) => {
-    setFieldValue('themes', parseOptionsToThemes(nextThemes))
-  }
-
-  const setTags = (nextTags: TagOption[] | undefined = []) => {
-    setFieldValue('tags', parseOptionsToTags(nextTags))
-  }
+  /** Fields of the group that the regulatory area can display in addition to its own values */
+  const propagatedFields = useMemo(
+    () => layerNames?.find(({ group }) => group.id === selectedGroupId)?.group.propagatedFields ?? [],
+    [layerNames, selectedGroupId]
+  )
 
   const setControlPlan = (controlPlan: RegulatoryArea.RegulatoryAreaControlPlan, isChecked: boolean) => {
     const currentControlPlans = values?.plan && values.plan.length > 0 ? values.plan.split(',') : []
@@ -127,14 +110,12 @@ export function Identification({
     const groupFound = layerNames?.find(groupWithTotal => groupWithTotal.group.id === nextValue)?.group
     setFieldValue('layerName', groupFound?.layerName)
     setFieldValue('location', groupFound?.location)
+    // The regulatory area joins the group: it displays all the values propagated by the group
+    setFieldValue('inheritedFields', groupFound?.propagatedFields ?? [])
+    setFieldValue('detachedFields', [])
+    setFieldValue('groupValues', toPropagatedValues(groupFound))
     setIsModifyingLayerName(false)
   }
-
-  const allThemesAndSubthemes = useMemo(
-    () => values?.themes?.flatMap(theme => [...theme.subThemes, theme]),
-    [values?.themes]
-  )
-  const allTagsAndSubtags = useMemo(() => values?.tags?.flatMap(tag => [...tag.subTags, tag]), [values?.tags])
 
   return (
     <>
@@ -151,6 +132,7 @@ export function Identification({
         />
       )}
       <SubTitle>IDENTIFICATION DE LA ZONE RÉGLEMENTAIRE</SubTitle>
+      {propagatedFields.length > 0 && <FieldsListFromGroup propagatedFields={propagatedFields} />}
       <FieldsWrapper>
         <FieldWithTooltip>
           {values.layerName && !isModifyingLayerName ? (
@@ -161,7 +143,9 @@ export function Identification({
               </div>
               <InlineButtons>
                 <ResetButton label="Changer la zone de groupe" onClick={changeGroup} />
-                <ResetButton label="Modifier info. du groupe" onClick={modifyGroup} />
+                <LinkButton Icon={Icon.EditUnbordered} onClick={modifyGroup}>
+                  Modifier info. du groupe
+                </LinkButton>
               </InlineButtons>
             </>
           ) : (
@@ -170,6 +154,7 @@ export function Identification({
                 key={layerNameOptions.length}
                 customSearch={layerNameCustomSearch}
                 data-cy="group-select"
+                error={errors.layerName}
                 isErrorMessageHidden
                 isRequired
                 label="Groupe de réglementation"
@@ -205,72 +190,40 @@ export function Identification({
         </FieldWithTooltip>
         <InlineFields>
           <Fields>
-            <RegulatoryThemesFilter
+            <InheritableThemesOrTags
+              addLabel="Ajouter des thématiques"
               error={errors.themes}
-              isErrorMessageHidden
-              isLabelHidden={false}
+              field="THEMES"
               isRequired
-              isTransparent={false}
               label="Thématiques et sous-thématiques"
-              onChange={setThemes}
-              value={values?.themes ?? []}
             />
-            <SmallInlineFields>
-              {allThemesAndSubthemes?.map(theme => (
-                <SingleTag
-                  key={theme.id}
-                  onDelete={() => {
-                    const updatedTags = deleteThemeTag(values?.themes ?? [], theme)
-                    setFieldValue('themes', updatedTags)
-                  }}
-                >
-                  {theme.name}
-                </SingleTag>
-              ))}
-            </SmallInlineFields>
           </Fields>
           <Fields>
-            <RegulatoryTagsFilter
+            <InheritableThemesOrTags
+              addLabel="Ajouter des tags"
               error={errors.tags}
-              isErrorMessageHidden
-              isLabelHidden={false}
-              isTransparent={false}
+              field="TAGS"
               label="Tags et sous-tags"
-              onChange={setTags}
-              value={values?.tags ?? []}
             />
-            <SmallInlineFields>
-              {allTagsAndSubtags?.map(tag => (
-                <SingleTag
-                  key={tag.id}
-                  onDelete={() => {
-                    const updatedTags = deleteTagTag(values?.tags ?? [], tag)
-                    setFieldValue('tags', updatedTags)
-                  }}
-                >
-                  {tag.name}
-                </SingleTag>
-              ))}
-            </SmallInlineFields>
           </Fields>
         </InlineFields>
-        <div>
-          <FormikTextarea isErrorMessageHidden label="Résumé" name="resume" rows={4} />
+        <ResumeContainer>
+          <InheritableTextarea addLabel="Ajouter un résumé" field="RESUME" label="Résumé" name="resume" rows={4} />
           <InformationMessage>
             Le résumé concerne tout ce qui n’est pas une période. Si la réglementation ne concerne que des périodes,
             alors le résumé n’est pas nécessaire.
           </InformationMessage>
-        </div>
+        </ResumeContainer>
         <PeriodContainer>
           <Period>
             <Label>
               <StyledIcon color={THEME.color.mediumSeaGreen} size={10} />
               Période d&apos;autorisation
             </Label>
-            <FormikTextarea
-              isErrorMessageHidden
+            <InheritableTextarea
+              addLabel="Ajouter une période d’autorisation"
+              field="AUTHORIZATION_PERIODS"
               isLabelHidden
-              isRequired
               label="Période d'autorisation"
               name="authorizationPeriods"
               placeholder="Détail de la période d’autorisation"
@@ -281,10 +234,10 @@ export function Identification({
               <StyledIcon color={THEME.color.maximumRed} size={10} />
               Période d&apos;interdiction
             </Label>
-            <FormikTextarea
-              isErrorMessageHidden
+            <InheritableTextarea
+              addLabel="Ajouter une période d’interdiction"
+              field="PROHIBITION_PERIODS"
               isLabelHidden
-              isRequired
               label="Période d'interdiction"
               name="prohibitionPeriods"
               placeholder="Détail de la période d’interdiction"
@@ -341,13 +294,6 @@ const InlineButtons = styled.div`
   gap: 16px;
 `
 
-const SmallInlineFields = styled(InlineFields)`
-  gap: 4px;
-  flex-wrap: wrap;
-  flex: 0;
-  justify-content: start;
-`
-
 const FieldWithTooltip = styled(InlineFields)`
   align-items: end;
 `
@@ -386,4 +332,9 @@ const Period = styled.div`
 
 const StyledIcon = styled(Icon.CircleFilled)`
   margin-right: 8px;
+`
+const ResumeContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 `

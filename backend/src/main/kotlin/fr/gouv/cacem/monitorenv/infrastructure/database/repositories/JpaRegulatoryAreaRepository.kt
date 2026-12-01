@@ -84,6 +84,10 @@ class JpaRegulatoryAreaRepository(
     }
 
     @Transactional
+    override fun findAllByIds(ids: List<Int>): List<RegulatoryAreaEntity> =
+        dbRegulatoryAreaRepository.findAllById(ids).map { it.toRegulatoryArea(mapper) }
+
+    @Transactional
     override fun findAllToComplete(): List<RegulatoryAreaEntity> =
         dbRegulatoryAreaRepository
             .findAllByCreationIsNull()
@@ -101,42 +105,45 @@ class JpaRegulatoryAreaRepository(
 
         val savedTags = saveTags(savedModel, regulatoryArea.tags)
         val savedThemes = saveThemes(savedModel, regulatoryArea.themes)
-        saveRegulatoryAreasGroup(regulatoryArea)
+        val group = saveRegulatoryAreasGroup(regulatoryArea)
 
         return savedModel
             .copy(tags = savedTags, themes = savedThemes)
-            .toRegulatoryArea(mapper)
+            .toRegulatoryArea(mapper, group = group)
     }
 
     override fun count(): Long = dbRegulatoryAreaRepository.count()
 
-    private fun saveRegulatoryAreasGroup(regulatoryArea: RegulatoryAreaEntity) {
-        if (regulatoryArea.layerName != null) {
-            val existingRegulatoryAreaGroup =
-                dbRegulatoryAreaRepository.findAllGroupByLayerNameAndLocation(
+    /** Links the regulatory area to the group matching its layer name and location, and returns this group */
+    private fun saveRegulatoryAreasGroup(regulatoryArea: RegulatoryAreaEntity): RegulatoryAreaModel? {
+        if (regulatoryArea.layerName == null) {
+            return null
+        }
+
+        val group =
+            dbRegulatoryAreaRepository
+                .findAllGroupByLayerNameAndLocation(
                     layerName = regulatoryArea.layerName,
                     location = regulatoryArea.location,
-                )
-            if (existingRegulatoryAreaGroup.size == 1) {
-                existingRegulatoryAreaGroup.first().let { group ->
-                    dbRegulatoryAreaGroupRepository.save(
-                        RegulatoryAreaGroupModel(
-                            id =
-                                RegulatoryAreaGroupPk(
-                                    regulatoryAreaId = regulatoryArea.id,
-                                    groupId = group.id,
-                                ),
-                            regulatoryArea =
-                                RegulatoryAreaModel.fromRegulatoryAreaEntity(
-                                    regulatoryArea = regulatoryArea,
-                                    mapper = mapper,
-                                ),
-                            group = group,
-                        ),
-                    )
-                }
-            }
-        }
+                ).singleOrNull() ?: return null
+
+        dbRegulatoryAreaGroupRepository.save(
+            RegulatoryAreaGroupModel(
+                id =
+                    RegulatoryAreaGroupPk(
+                        regulatoryAreaId = regulatoryArea.id,
+                        groupId = group.id,
+                    ),
+                regulatoryArea =
+                    RegulatoryAreaModel.fromRegulatoryAreaEntity(
+                        regulatoryArea = regulatoryArea,
+                        mapper = mapper,
+                    ),
+                group = group,
+            ),
+        )
+
+        return group
     }
 
     private fun saveTags(

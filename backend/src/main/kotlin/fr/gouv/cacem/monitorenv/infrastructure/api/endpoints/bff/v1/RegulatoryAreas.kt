@@ -171,7 +171,10 @@ class RegulatoryAreas(
         @RequestBody regulatoryAreaDataInput: RegulatoryAreaDataInput,
     ): RegulatoryAreaDataOutput =
         RegulatoryAreaDataOutput.fromRegulatoryAreaEntity(
-            createOrUpdateRegulatoryArea.execute(regulatoryAreaDataInput.toRegulatoryAreaEntity()),
+            createOrUpdateRegulatoryArea.execute(
+                regulatoryArea = regulatoryAreaDataInput.toRegulatoryAreaEntity(),
+                inheritedFields = regulatoryAreaDataInput.inheritedFields,
+            ),
         )
 
     @GetMapping("/layer-names")

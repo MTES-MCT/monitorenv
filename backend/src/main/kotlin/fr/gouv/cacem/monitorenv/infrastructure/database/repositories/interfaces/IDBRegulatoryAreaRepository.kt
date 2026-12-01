@@ -37,16 +37,18 @@ interface IDBRegulatoryAreaRepository : JpaRepository<RegulatoryAreaModel, Int> 
         extent: Geometry? = null,
     ): List<RegulatoryAreaModel>
 
+    /** The resume, themes and tags are read with the values inherited from the group */
     @Query(
         value =
             """
             SELECT ST_AsMVT(tile, 'REGULATORY_ENV_PREVIEW', 4096, 'geom')
             FROM (
                 WITH filtered_regs AS (
-                    SELECT reg.id, reg.geom_3857, reg.poly_name, reg.resume, reg.plan, reg.layer_name, reg.location, reg.area AS "area"
+                    SELECT reg.id, reg.geom_3857, reg.poly_name, displayed.resume, reg.plan, reg.layer_name, reg.location, reg.area AS "area"
                     FROM regulatory_areas reg
-                    LEFT JOIN themes_regulatory_areas thr ON reg.id = thr.regulatory_areas_id
-                    LEFT JOIN tags_regulatory_areas tr ON reg.id = tr.regulatory_areas_id
+                    JOIN regulatory_areas_with_group_values displayed ON displayed.id = reg.id
+                    LEFT JOIN themes_regulatory_areas_with_group_values thr ON reg.id = thr.regulatory_areas_id
+                    LEFT JOIN tags_regulatory_areas_with_group_values tr ON reg.id = tr.regulatory_areas_id
                     WHERE geom_3857 && ST_TileEnvelope(:z, :x, :y)
                      AND area_type = 'ZONE'
                      AND (CAST(:seaFronts as text[]) IS NULL OR facade = ANY(CAST(:seaFronts as text[])))
@@ -58,7 +60,7 @@ interface IDBRegulatoryAreaRepository : JpaRepository<RegulatoryAreaModel, Int> 
                         OR UNACCENT(UPPER(layer_name)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
                         OR UNACCENT(UPPER(location)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
                         OR UNACCENT(UPPER(ref_reg)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
-                        OR UNACCENT(UPPER(resume)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
+                        OR UNACCENT(UPPER(displayed.resume)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
                         )
                     AND (:onlyRecentsAreas IS FALSE OR (
                         reg.creation >= CURRENT_TIMESTAMP - INTERVAL '30 days'
