@@ -14,7 +14,8 @@ type OtherRefRegFormProps = {
   setEditingOtherRefReg: (otherRefReg: RegulatoryArea.AdditionalRegulatoryText | undefined) => void
 }
 export function OtherRefRegForm({ editingOtherRefReg, setEditingOtherRefReg }: OtherRefRegFormProps) {
-  const { setFieldError, setFieldValue, values } = useFormikContext<RegulatoryArea.RegulatoryAreaGroupToApi>()
+  const { errors, setFieldError, setFieldValue, validateField, values } =
+    useFormikContext<RegulatoryArea.RegulatoryAreaGroupToApi>()
 
   const deleteOtherRefReg = (index: number) => {
     const updatedAdditionalRefReg = [...(values.additionalRefReg ?? [])]
@@ -27,6 +28,8 @@ export function OtherRefRegForm({ editingOtherRefReg, setEditingOtherRefReg }: O
     const updatedOtherRefReg = values.additionalRefReg ? values.additionalRefReg[index] : undefined
     if (updatedOtherRefReg?.refReg && updatedOtherRefReg?.startDate) {
       setEditingOtherRefReg(undefined)
+      validateField(`additionalRefReg[${index}].refReg`)
+      validateField(`additionalRefReg[${index}].startDate`)
 
       return
     }
@@ -70,8 +73,9 @@ export function OtherRefRegForm({ editingOtherRefReg, setEditingOtherRefReg }: O
         <OtherRefRegContainer>
           {values.additionalRefReg.map((otherRefReg, index) => {
             const refRegIndex = values.additionalRefReg?.findIndex(refReg => refReg.id === otherRefReg.id)
+            const hasError = refRegIndex && refRegIndex !== -1 && !!errors?.additionalRefReg?.[refRegIndex]
 
-            if (editingOtherRefReg?.id === otherRefReg.id) {
+            if (editingOtherRefReg?.id === otherRefReg.id || hasError) {
               return (
                 <EditingRefRegContainer key={otherRefReg.id}>
                   <FormikTextarea
