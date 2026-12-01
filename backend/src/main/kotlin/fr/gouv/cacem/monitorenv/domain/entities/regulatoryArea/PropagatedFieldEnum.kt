@@ -15,6 +15,8 @@ import fr.gouv.cacem.monitorenv.domain.entities.themes.ThemeEntity
  */
 enum class PropagatedFieldEnum {
     THEMES {
+        override fun clear(own: PropagatedValuesEntity) = own.copy(themes = listOf())
+
         override fun hasData(values: PropagatedValuesEntity) = values.themes.isNotEmpty()
 
         override fun combine(
@@ -23,6 +25,8 @@ enum class PropagatedFieldEnum {
         ) = own.copy(themes = mergeThemes(group.themes, own.themes))
     },
     TAGS {
+        override fun clear(own: PropagatedValuesEntity) = own.copy(tags = listOf())
+
         override fun hasData(values: PropagatedValuesEntity) = values.tags.isNotEmpty()
 
         override fun combine(
@@ -31,6 +35,8 @@ enum class PropagatedFieldEnum {
         ) = own.copy(tags = mergeTags(group.tags, own.tags))
     },
     RESUME {
+        override fun clear(own: PropagatedValuesEntity) = own.copy(resume = null)
+
         override fun hasData(values: PropagatedValuesEntity) = !values.resume.isNullOrBlank()
 
         override fun combine(
@@ -39,6 +45,8 @@ enum class PropagatedFieldEnum {
         ) = own.copy(resume = concatTexts(group.resume, own.resume))
     },
     AUTHORIZATION_PERIODS {
+        override fun clear(own: PropagatedValuesEntity) = own.copy(authorizationPeriods = null)
+
         override fun hasData(values: PropagatedValuesEntity) = !values.authorizationPeriods.isNullOrBlank()
 
         override fun combine(
@@ -47,6 +55,8 @@ enum class PropagatedFieldEnum {
         ) = own.copy(authorizationPeriods = concatTexts(group.authorizationPeriods, own.authorizationPeriods))
     },
     PROHIBITION_PERIODS {
+        override fun clear(own: PropagatedValuesEntity) = own.copy(prohibitionPeriods = null)
+
         override fun hasData(values: PropagatedValuesEntity) = !values.prohibitionPeriods.isNullOrBlank()
 
         override fun combine(
@@ -58,6 +68,9 @@ enum class PropagatedFieldEnum {
 
     /** Whether the given values hold a value for this field. */
     abstract fun hasData(values: PropagatedValuesEntity): Boolean
+
+    /** Returns [own] without any value for this field. */
+    abstract fun clear(own: PropagatedValuesEntity): PropagatedValuesEntity
 
     /** Returns [own] with this field holding the group value in addition to the own value. */
     abstract fun combine(

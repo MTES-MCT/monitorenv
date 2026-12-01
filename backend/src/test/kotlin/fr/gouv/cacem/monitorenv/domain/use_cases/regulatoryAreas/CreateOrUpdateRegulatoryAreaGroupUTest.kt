@@ -85,7 +85,7 @@ class CreateOrUpdateRegulatoryAreaGroupUTest {
     }
 
     @Test
-    fun `execute should make all regulatory areas inherit a newly enabled field when the user chose to apply it`() {
+    fun `execute should replace the values of all regulatory areas by a newly enabled field when the user chose to apply it`() {
         // Given
         givenSavedGroupPropagating()
         val group = aGroup(THEMES to PropagationOptionEntity(enabled = true, applyToExistingAreas = true))
@@ -97,11 +97,11 @@ class CreateOrUpdateRegulatoryAreaGroupUTest {
         createOrUpdateRegulatoryAreaGroup.execute(group)
 
         // Then
-        // The own values are kept: the group value is displayed in addition to them
+        // The group value replaces the own values
         verify(regulatoryAreaGroupRepository).save(
             group,
             listOf(
-                areaWithThemes.copy(inheritedFields = listOf(THEMES)),
+                areaWithThemes.copy(themes = listOf(), inheritedFields = listOf(THEMES)),
                 areaWithoutThemes.copy(inheritedFields = listOf(THEMES)),
             ),
         )
@@ -161,7 +161,7 @@ class CreateOrUpdateRegulatoryAreaGroupUTest {
     }
 
     @Test
-    fun `execute should make all regulatory areas inherit a re-checked field when the user chose to apply it`() {
+    fun `execute should replace the values of all regulatory areas by a re-checked field when the user chose to apply it`() {
         // Given
         givenSavedGroupPropagating(THEMES)
         val group = aGroup(THEMES to PropagationOptionEntity(enabled = true, applyToExistingAreas = true))
@@ -173,9 +173,13 @@ class CreateOrUpdateRegulatoryAreaGroupUTest {
         createOrUpdateRegulatoryAreaGroup.execute(group)
 
         // Then
+        // The group value replaces the own values
         verify(regulatoryAreaGroupRepository).save(
             group,
-            listOf(notInheritingArea.copy(inheritedFields = listOf(THEMES))),
+            listOf(
+                inheritingArea.copy(themes = listOf()),
+                notInheritingArea.copy(themes = listOf(), inheritedFields = listOf(THEMES)),
+            ),
         )
     }
 

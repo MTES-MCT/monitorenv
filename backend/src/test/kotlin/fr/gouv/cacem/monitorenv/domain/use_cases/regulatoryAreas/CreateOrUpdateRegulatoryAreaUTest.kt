@@ -70,7 +70,24 @@ class CreateOrUpdateRegulatoryAreaUTest {
     }
 
     @Test
-    fun `execute should make a regulatory area joining a group inherit all the fields propagated by the group`() {
+    fun `execute should apply the inherited fields sent for a regulatory area joining a group`() {
+        // Given
+        val regulatoryArea = RegulatoryAreaFixture.aRegulatoryArea(id = 1, tags = listOf())
+        given(regulatoryAreaGroupRepository.findGroupByLayerNameAndLocation("Layername 1", null)).willReturn(group)
+        given(regulatoryAreaGroupRepository.findGroupByRegulatoryAreaId(1)).willReturn(null)
+        val expectedRegulatoryArea = regulatoryArea.copy(inheritedFields = listOf(PropagatedFieldEnum.THEMES))
+        given(regulatoryAreaRepository.save(expectedRegulatoryArea)).willReturn(expectedRegulatoryArea)
+
+        // When
+        // The user unchecked TAGS and RESUME
+        createOrUpdateRegulatoryArea.execute(regulatoryArea, inheritedFields = listOf(PropagatedFieldEnum.THEMES))
+
+        // Then
+        verify(regulatoryAreaRepository).save(expectedRegulatoryArea)
+    }
+
+    @Test
+    fun `execute should make a regulatory area joining a group inherit all the fields propagated by the group when none are sent`() {
         // Given
         val regulatoryArea = RegulatoryAreaFixture.aRegulatoryArea(id = 1, resume = "résumé de la zone")
         given(regulatoryAreaGroupRepository.findGroupByLayerNameAndLocation("Layername 1", null)).willReturn(group)
@@ -84,7 +101,7 @@ class CreateOrUpdateRegulatoryAreaUTest {
         given(regulatoryAreaRepository.save(expectedRegulatoryArea)).willReturn(expectedRegulatoryArea)
 
         // When
-        createOrUpdateRegulatoryArea.execute(regulatoryArea, inheritedFields = listOf())
+        createOrUpdateRegulatoryArea.execute(regulatoryArea, inheritedFields = null)
 
         // Then
         // Prohibition periods are not propagated by the group
