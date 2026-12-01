@@ -18,6 +18,7 @@ interface IDBRegulatoryAreaGroupRepository : JpaRepository<RegulatoryAreaGroupMo
             """
             SELECT regulatoryAreaGroup FROM RegulatoryAreaGroupModel regulatoryAreaGroup
             LEFT JOIN regulatoryAreaGroup.regulatoryArea regulatoryArea
+            LEFT JOIN regulatoryAreaGroup.group group
             LEFT JOIN regulatoryArea.themes th
             LEFT JOIN regulatoryArea.tags tg
             WHERE (:seaFronts IS NULL OR regulatoryArea.facade IN (:seaFronts))
@@ -30,7 +31,7 @@ interface IDBRegulatoryAreaGroupRepository : JpaRepository<RegulatoryAreaGroupMo
                 OR regulatoryArea.editionBo >= DATEADD(DAY, -30, CURRENT_TIMESTAMP)
                 OR regulatoryArea.editionCacem >= DATEADD(DAY, -30, CURRENT_TIMESTAMP)
             ))
-            AND (:scales IS NULL OR regulatoryArea.scale IN (:scales))
+            AND (:scales IS NULL OR group.scale IN (:scales))
             AND (:extent IS NULL OR intersects(regulatoryArea.geom, :extent) = true)
             ORDER BY regulatoryArea.location, regulatoryArea.layerName
         """,
