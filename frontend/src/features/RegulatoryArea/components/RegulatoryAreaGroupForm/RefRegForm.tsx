@@ -25,7 +25,7 @@ import { useDebounce } from 'use-debounce'
 import type { MainRefReg } from '@features/RegulatoryArea/components/RegulatoryAreaGroupForm/RegulatoryTexts'
 
 export function RefRegForm({ isNew }: { isNew: boolean }) {
-  const { setFieldError, setFieldValue, values } = useFormikContext<
+  const { errors, setFieldError, setFieldValue, validateField, values } = useFormikContext<
     RegulatoryArea.RegulatoryAreaGroupToApi | RegulatoryArea.RegulatoryAreaFromAPI
   >()
   const mainRefReg = {
@@ -48,6 +48,10 @@ export function RefRegForm({ isNew }: { isNew: boolean }) {
 
   const validateRefReg = async () => {
     if (values.refReg && values.url && values.date) {
+      validateField('url')
+      validateField('date')
+      validateField('refReg')
+      validateField('type')
       setEditingMainRefReg(undefined)
       setIsEditing(false)
 
@@ -59,6 +63,9 @@ export function RefRegForm({ isNew }: { isNew: boolean }) {
 
     if (!values.date) {
       setFieldError('date', REQUIRED_FIELD)
+    }
+    if (!values.refReg) {
+      setFieldError('refReg', REQUIRED_FIELD)
     }
   }
 
@@ -86,7 +93,9 @@ export function RefRegForm({ isNew }: { isNew: boolean }) {
     computeDuplicateUrls()
   }, [debouncedUrl, layerNames, shouldComputeDuplicateUrls, values.id])
 
-  if (isEditing) {
+  const hasError = !!(errors.url || errors.date || errors.refReg || errors.type)
+
+  if (isEditing || hasError) {
     return (
       <EditingRefRegContainer>
         <Duplicates>
