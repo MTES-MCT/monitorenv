@@ -96,24 +96,27 @@ export function RegulatoryAreaGroupForm() {
 
   const [isCancelEditDialogOpen, setIsCancelEditDialogOpen] = useState(false)
 
-  const initialValues: RegulatoryArea.RegulatoryAreaGroupToApi = {
-    additionalRefReg: regulatoryAreaGroup?.group.additionalRefReg,
-    authorizationPeriods: regulatoryAreaGroup?.group.authorizationPeriods,
-    date: regulatoryAreaGroup?.group.date,
-    dateFin: regulatoryAreaGroup?.group.dateFin,
-    id: regulatoryAreaGroup?.group.id,
-    layerName: regulatoryAreaGroup?.group.layerName,
-    location: regulatoryAreaGroup?.group.location,
-    prohibitionPeriods: regulatoryAreaGroup?.group.prohibitionPeriods,
-    propagatedFields: regulatoryAreaGroup?.group.propagatedFields,
-    refReg: regulatoryAreaGroup?.group.refReg,
-    regulatoryAreaIds: regulatoryAreas.map(({ id }) => id),
-    resume: regulatoryAreaGroup?.group.resume,
-    tags: regulatoryAreaGroup?.group.tags,
-    themes: regulatoryAreaGroup?.group.themes,
-    type: regulatoryAreaGroup?.group.type,
-    url: regulatoryAreaGroup?.group.url
-  }
+  const initialValues: RegulatoryArea.RegulatoryAreaGroupToApi = useMemo(
+    () => ({
+      additionalRefReg: regulatoryAreaGroup?.group.additionalRefReg,
+      authorizationPeriods: regulatoryAreaGroup?.group.authorizationPeriods,
+      date: regulatoryAreaGroup?.group.date,
+      dateFin: regulatoryAreaGroup?.group.dateFin,
+      id: regulatoryAreaGroup?.group.id,
+      layerName: regulatoryAreaGroup?.group.layerName,
+      location: regulatoryAreaGroup?.group.location,
+      prohibitionPeriods: regulatoryAreaGroup?.group.prohibitionPeriods,
+      propagatedFields: regulatoryAreaGroup?.group.propagatedFields,
+      refReg: regulatoryAreaGroup?.group.refReg,
+      regulatoryAreaIds: regulatoryAreas.map(({ id }) => id),
+      resume: regulatoryAreaGroup?.group.resume,
+      tags: regulatoryAreaGroup?.group.tags,
+      themes: regulatoryAreaGroup?.group.themes,
+      type: regulatoryAreaGroup?.group.type,
+      url: regulatoryAreaGroup?.group.url
+    }),
+    [regulatoryAreaGroup, regulatoryAreas]
+  )
 
   const backToList = () => {
     navigate(`/backoffice${BACK_OFFICE_MENU_PATH[BackOfficeMenuKey.REGULATORY_AREA_LIST]}`)
@@ -133,8 +136,8 @@ export function RegulatoryAreaGroupForm() {
     }
   }
 
-  const cancelEdition = (isDirty: boolean) => {
-    if (isDirty || !isPropagationValid || isPropagationDirty) {
+  const cancelEdition = (dirty: boolean) => {
+    if (dirty || !isPropagationValid || isPropagationDirty) {
       setIsCancelEditDialogOpen(true)
       setNavigateCallback(() => backToList)
     } else {
@@ -148,24 +151,19 @@ export function RegulatoryAreaGroupForm() {
   }
 
   const createRegulatoryArea = (isDirty: boolean) => {
+    const url = `/backoffice${BACK_OFFICE_MENU_PATH[BackOfficeMenuKey.REGULATORY_AREA_LIST]}/new?groupId=${regulatoryAreaGroup?.group.id}`
     if (isDirty) {
       setIsCancelEditDialogOpen(true)
       setNavigateCallback(
         () => () =>
-          navigate(
-            `/backoffice${BACK_OFFICE_MENU_PATH[BackOfficeMenuKey.REGULATORY_AREA_LIST]}/new?groupId=${regulatoryAreaGroup?.group.id}`,
-            {
-              state: { from: location.pathname }
-            }
-          )
+          navigate(url, {
+            state: { from: location.pathname }
+          })
       )
     } else {
-      navigate(
-        `/backoffice${BACK_OFFICE_MENU_PATH[BackOfficeMenuKey.REGULATORY_AREA_LIST]}/new?groupId=${regulatoryAreaGroup?.group.id}`,
-        {
-          state: { from: location.pathname }
-        }
-      )
+      navigate(url, {
+        state: { from: location.pathname }
+      })
     }
   }
 
@@ -175,10 +173,10 @@ export function RegulatoryAreaGroupForm() {
       return
     }
 
-    if (!isPropagationValid || isPropagationDirty) {
+    if (!isPropagationValid) {
       setIsCancelEditDialogOpen(true)
     } else {
-      saveRegulatoryAreaGroup(values)
+      await saveRegulatoryAreaGroup(values)
     }
   }
 
