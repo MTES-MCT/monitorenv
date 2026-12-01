@@ -1,4 +1,4 @@
-package fr.gouv.cacem.monitorenv.infrastructure.api.adapters.bff.outputs.semaphores
+package fr.gouv.cacem.monitorenv.infrastructure.api.adapters.publicapi.outputs.semaphores
 
 import fr.gouv.cacem.monitorenv.domain.entities.semaphore.SemaphoreEntity
 import org.locationtech.jts.geom.Point
