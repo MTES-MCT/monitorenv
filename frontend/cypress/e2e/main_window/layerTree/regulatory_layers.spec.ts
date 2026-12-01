@@ -94,7 +94,7 @@ context('LayerTree > Regulatory Layers', () => {
   })
 
   it('Result list should be displayed by default but not checked and total should be visible', () => {
-    cy.getDataCy('regulatory-result-list-button').contains('13 résultats')
+    cy.getDataCy('regulatory-result-list-button').contains('15 résultats')
 
     cy.get('#isRegulatorySearchResultsVisible').should('not.be.checked')
     cy.getDataCy('regulatory-result-list-button').click()
@@ -103,7 +103,7 @@ context('LayerTree > Regulatory Layers', () => {
   })
 
   it('Should filter regulatory areas by control plan', () => {
-    cy.getDataCy('regulatory-result-list-button').contains('13 résultats')
+    cy.getDataCy('regulatory-result-list-button').contains('15 résultats')
 
     cy.fill('Plan de contrôle', 'PIRC')
     cy.getDataCy('regulatory-result-list-button').contains('9 résultats')
