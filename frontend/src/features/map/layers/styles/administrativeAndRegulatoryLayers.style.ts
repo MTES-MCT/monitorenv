@@ -248,7 +248,7 @@ const getStyle = (
         color: 'transparent'
       }),
       stroke: new Stroke({
-        color: THEME.color.yaleBlue,
+        color: strokeColor(),
         width: metadataIsShowed || asMinimap ? 3 : 2
       })
     })
