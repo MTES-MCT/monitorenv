@@ -13,11 +13,10 @@ import org.springframework.transaction.annotation.Transactional
 class JpaUserAuthorizationRepository(
     private val dbUserAuthorizationRepository: IDBUserAuthorizationRepository,
 ) : IUserAuthorizationRepository {
-    @Cacheable(value = ["user_authorization"])
+    @Cacheable(value = ["user_authorization"], key = "#hashedEmail")
     override fun findByHashedEmail(hashedEmail: String): UserAuthorization? =
         dbUserAuthorizationRepository.findByHashedEmail(hashedEmail)?.toUserAuthorization()
-
-    @CacheEvict(value = ["user_authorization"], allEntries = true)
+    @CacheEvict(value = ["user_authorization"], key = "#user.hashedEmail")
     @Modifying
     @Transactional
     override fun save(user: UserAuthorization) {
@@ -31,7 +30,7 @@ class JpaUserAuthorizationRepository(
         users.forEach { dbUserAuthorizationRepository.upsert(it.hashedEmail, it.isSuperUser) }
     }
 
-    @CacheEvict(value = ["user_authorization"], allEntries = true)
+    @CacheEvict(value = ["user_authorization"], key = "#hashedEmail")
     @Modifying
     @Transactional
     override fun delete(hashedEmail: String) {

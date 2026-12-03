@@ -6,7 +6,6 @@ import type { Reporting } from 'domain/entities/reporting'
 
 context('Reportings', () => {
   beforeEach(() => {
-    cy.viewport(1280, 1024)
     visitSideWindow()
     cy.intercept('GET', '/bff/v1/reportings*').as('getReportings')
     cy.clickButton('Signalements')

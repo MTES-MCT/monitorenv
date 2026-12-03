@@ -2,6 +2,7 @@ const totalTags = 16
 
 context('Back Office > Tag Table > Filters', () => {
   beforeEach(() => {
+    cy.login('superuser')
     cy.intercept('GET', `/bff/v1/tags*`).as('getTags')
     cy.intercept('GET', `/bff/v1/species`).as('getSpecies')
     cy.visit(`/backoffice/tags`)

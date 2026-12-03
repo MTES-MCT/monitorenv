@@ -2,6 +2,7 @@ const totalMissionTags = 5
 
 context('Back Office > Tag Table > Filters', () => {
   beforeEach(() => {
+    cy.login('superuser')
     cy.visit(`/backoffice/mission_tags`)
   })
 

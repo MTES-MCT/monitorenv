@@ -2,6 +2,7 @@ const totalThemes = 35
 
 context('Back Office > Theme Table > Filters', () => {
   beforeEach(() => {
+    cy.login('superuser')
     cy.intercept('GET', `/api/v1/themes*`).as('getThemes')
     cy.visit(`/backoffice/themes`)
     cy.wait('@getThemes')
