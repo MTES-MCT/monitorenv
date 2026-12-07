@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.client.RestClient
 import java.net.HttpURLConnection
+import java.net.URI
 import java.nio.charset.StandardCharsets
 
 /**
@@ -83,7 +84,7 @@ class KeycloakProxy(
     @GetMapping("/realms/**")
     @Throws(Exception::class)
     fun get(request: HttpServletRequest): ResponseEntity<ByteArray> {
-        val targetUri = "${oidcProperties.proxyUrl}${request.requestURI}?${request.queryString}"
+        val targetUri = buildTargetUri(request)
         logger.info("[DEV-PROXY] Forwarding ${request.requestURI} to $targetUri")
 
         return try {
@@ -125,7 +126,7 @@ class KeycloakProxy(
     @Throws(Exception::class)
     fun post(request: HttpServletRequest): ResponseEntity<ByteArray> {
         val params = request.parameterMap
-        val targetUri = "${oidcProperties.proxyUrl}${request.requestURI}?${request.queryString}"
+        val targetUri = buildTargetUri(request)
         logger.info("[DEV-PROXY] Forwarding ${request.requestURI} to $targetUri")
 
         return try {
@@ -153,6 +154,11 @@ class KeycloakProxy(
         }
     }
 
+    private fun buildTargetUri(request: HttpServletRequest): String {
+        val query = request.queryString?.let { "?$it" } ?: ""
+        return "${oidcProperties.proxyUrl}${request.requestURI}$query"
+    }
+
     private fun forwardRequest(
         method: HttpMethod,
         targetUri: String,
@@ -162,7 +168,9 @@ class KeycloakProxy(
         // TODO Use properties to pass all sensitive headers
         // @see https://docs.spring.io/spring-cloud-gateway/reference/appendix.html
         // NOTE: This is acceptable for development/testing only
-        val requestSpec = restClient.method(method).uri(targetUri)
+        // The query string is already encoded: pass a URI so that it is not encoded a second time
+        // (otherwise `openid%20email` becomes `openid%2520email` and Keycloak rejects the scopes)
+        val requestSpec = restClient.method(method).uri(URI.create(targetUri))
 
         val headerNames = request.headerNames
         while (headerNames.hasMoreElements()) {

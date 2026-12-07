@@ -16,6 +16,7 @@ class JpaUserAuthorizationRepository(
     @Cacheable(value = ["user_authorization"], key = "#hashedEmail")
     override fun findByHashedEmail(hashedEmail: String): UserAuthorization? =
         dbUserAuthorizationRepository.findByHashedEmail(hashedEmail)?.toUserAuthorization()
+
     @CacheEvict(value = ["user_authorization"], key = "#user.hashedEmail")
     @Modifying
     @Transactional
