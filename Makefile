@@ -36,7 +36,7 @@ test-front:
 # Backend
 .PHONY: dev-run-back-with-infra dev-run-back  dev-run-keycloak dev-run-infra dev-erase-db dev-clean-build-env
 
-dev-run-back-with-infra: dev-run-keycloak dev-run-infra dev-clean-build-env dev-run-back
+dev-run-back-with-infra: dev-erase-db dev-run-keycloak dev-run-infra dev-clean-build-env dev-run-back
 
 dev-run-back-debug-with-infra: dev-erase-db dev-run-keycloak dev-run-infra dev-clean-build-env dev-run-back-debug
 

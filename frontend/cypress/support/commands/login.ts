@@ -1,9 +1,3 @@
-function fillKeycloakForm({ user }: { user: string }) {
-  cy.get('[name="username"]').type(user)
-  cy.get('[name="password"]').type('monitorenv')
-  cy.get('[name="login"]').click()
-}
-
 export function login(user: string) {
   cy.session(user, () => {
     // We use a Cypress session to inject a Local Storage key
@@ -29,23 +23,14 @@ export function login(user: string) {
       cy.log(`Headers: ${JSON.stringify(interception?.response?.headers)}`)
     })
     cy.wait('@authResponse').then(interception => {
-      cy.log(`${interception.request.method} ${interception.request.url} -> ${interception.response?.statusCode}`)
+      cy.log(`Status: ${interception?.response?.statusCode}`)
       cy.log(`Headers: ${JSON.stringify(interception?.response?.headers)}`)
-      cy.log(`Location: ${interception.response?.headers?.location}`)
     })
 
     cy.wait(5000)
-
-    const keycloakUrl = Cypress.expose('KEYCLOAK_URL')
-    if (keycloakUrl) {
-      cy.origin(keycloakUrl, { args: { user } }, ({ user: username }) => {
-        cy.get('[name="username"]').type(username)
-        cy.get('[name="password"]').type('monitorenv')
-        cy.get('[name="login"]').click()
-      })
-    } else {
-      fillKeycloakForm({ user })
-    }
+    cy.get('[name="username"]').type(user)
+    cy.get('[name="password"]').type('monitorenv')
+    cy.get('[name="login"]').click()
 
     cy.wait(5000)
   })

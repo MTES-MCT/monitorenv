@@ -254,11 +254,13 @@ class KeycloakProxy(
         val referer = request.getHeader("Referer")
         if (!referer.isNullOrBlank()) {
             logger.debug("[DEV-PROXY] Detected referer: $referer")
+
+            val url = "localhost:8880"
             return when {
                 referer.contains("localhost:3000") -> "http://localhost:3000"
-                referer.contains("localhost:8880") -> "http://localhost:8880"
+                referer.contains(url) -> "http://$url"
                 referer.contains("app:8880") -> "http://app:8880"
-                else -> "http://localhost:8880" // Default
+                else -> "http://$url" // Default
             }
         }
 
