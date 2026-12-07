@@ -98,7 +98,9 @@ enum class PropagatedFieldEnum {
             (groupThemes + ownThemes)
                 .groupBy { it.id }
                 .map { (_, themes) ->
-                    themes.first().copy(subThemes = themes.flatMap { it.subThemes }.distinctBy { it.id })
+                    themes.firstOrNull()?.copy(
+                        subThemes = themes.flatMap { it.subThemes }.distinctBy { it.id },
+                    ) as ThemeEntity
                 }
 
         fun mergeTags(
@@ -108,7 +110,7 @@ enum class PropagatedFieldEnum {
             (groupTags + ownTags)
                 .groupBy { it.id }
                 .map { (_, tags) ->
-                    tags.first().copy(subTags = tags.flatMap { it.subTags }.distinctBy { it.id })
+                    tags.firstOrNull()?.copy(subTags = tags.flatMap { it.subTags }.distinctBy { it.id }) as TagEntity
                 }
     }
 }
