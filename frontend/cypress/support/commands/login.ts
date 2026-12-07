@@ -29,8 +29,9 @@ export function login(user: string) {
       cy.log(`Headers: ${JSON.stringify(interception?.response?.headers)}`)
     })
     cy.wait('@authResponse').then(interception => {
-      cy.log(`Status: ${interception?.response?.statusCode}`)
+      cy.log(`${interception.request.method} ${interception.request.url} -> ${interception.response?.statusCode}`)
       cy.log(`Headers: ${JSON.stringify(interception?.response?.headers)}`)
+      cy.log(`Location: ${interception.response?.headers?.location}`)
     })
 
     cy.wait(5000)
