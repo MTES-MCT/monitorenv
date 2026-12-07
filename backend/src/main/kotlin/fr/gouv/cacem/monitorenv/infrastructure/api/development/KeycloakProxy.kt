@@ -154,11 +154,6 @@ class KeycloakProxy(
         }
     }
 
-    private fun buildTargetUri(request: HttpServletRequest): String {
-        val query = request.queryString?.let { "?$it" } ?: ""
-        return "${oidcProperties.proxyUrl}${request.requestURI}$query"
-    }
-
     private fun forwardRequest(
         method: HttpMethod,
         targetUri: String,

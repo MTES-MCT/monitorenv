@@ -4,6 +4,7 @@ import { visitSideWindow } from './utils/visitSideWindow'
 
 context('Axe core RGAA check that ', () => {
   beforeEach(() => {
+    cy.login('superuser')
     cy.intercept('GET', 'https://api.mapbox.com/**', FAKE_MAPBOX_RESPONSE)
     cy.intercept('GET', '/bff/v1/reportings*').as('getReportings')
     cy.intercept('GET', '/bff/v1/missions*').as('getMissions')
