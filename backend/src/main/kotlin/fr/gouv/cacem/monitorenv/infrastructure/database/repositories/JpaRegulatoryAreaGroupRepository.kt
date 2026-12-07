@@ -50,12 +50,10 @@ class JpaRegulatoryAreaGroupRepository(
                     lastModificationFrom = filters.lastModificationFrom,
                     lastModificationTo = filters.lastModificationTo,
                     seaFronts = filters.seaFronts,
-                    tags = filters.tags,
-                    themes = filters.themes,
                     onlyRecentsAreas =
                         filters.onlyRecentsAreas,
                     extent = filters.extent?.let { extentToPolygon(extent = it) },
-                )
+                ).filter { hasThemesAndTags(it, filters) }
         return groups
             .groupBy { it.group }
             .map { (group, entries) ->
@@ -67,6 +65,29 @@ class JpaRegulatoryAreaGroupRepository(
                             .filter { findBySearchQuery(it, filters.query) },
                 )
             }.filter { it.areas.isNotEmpty() }
+    }
+
+
+    private fun hasThemesAndTags(
+        regulatoryAreaGroup: RegulatoryAreaGroupModel,
+        filters: SearchFilters,
+    ): Boolean {
+        val regulatoryArea = regulatoryAreaGroup.regulatoryArea
+        val group = regulatoryAreaGroup.group
+
+        val themeIds =
+            (
+                regulatoryArea.themes +
+                    if (PropagatedFieldEnum.THEMES in regulatoryArea.inheritedFields) group.themes else listOf()
+            ).map { it.theme.id }
+        val tagIds =
+            (
+                regulatoryArea.tags +
+                    if (PropagatedFieldEnum.TAGS in regulatoryArea.inheritedFields) group.tags else listOf()
+            ).map { it.tag.id }
+
+        return (filters.themes.isNullOrEmpty() || themeIds.any { it in filters.themes }) &&
+            (filters.tags.isNullOrEmpty() || tagIds.any { it in filters.tags })
     }
 
     fun extentToPolygon(extent: List<Double>): Geometry {
