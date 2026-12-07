@@ -18,7 +18,11 @@ interface IDBRegulatoryAreaGroupRepository : JpaRepository<RegulatoryAreaGroupMo
             """
             SELECT regulatoryAreaGroup FROM RegulatoryAreaGroupModel regulatoryAreaGroup
             LEFT JOIN regulatoryAreaGroup.regulatoryArea regulatoryArea
+            LEFT JOIN regulatoryArea.themes th
+            LEFT JOIN regulatoryArea.tags tg
             WHERE (:seaFronts IS NULL OR regulatoryArea.facade IN (:seaFronts))
+            AND (:themes IS NULL OR th.theme.id IN :themes)
+            AND (:tags IS NULL OR tg.tag.id IN :tags)
             AND (:controlPlan IS NULL OR regulatoryArea.plan LIKE %:controlPlan%)
             AND regulatoryArea.creation IS NOT NULL
             AND (:onlyRecentsAreas IS FALSE OR (
@@ -39,6 +43,8 @@ interface IDBRegulatoryAreaGroupRepository : JpaRepository<RegulatoryAreaGroupMo
         seaFronts: List<String>? = null,
         onlyRecentsAreas: Boolean? = false,
         extent: Geometry? = null,
+        themes: List<Int>? = null,
+        tags: List<Int>? = null,
     ): List<RegulatoryAreaGroupModel>
 
     @Query(
