@@ -1,5 +1,6 @@
 context('Back Office > Tag Table > Row actions', () => {
   beforeEach(() => {
+    cy.login('superuser')
     cy.visit(`/backoffice/mission_tags`)
     cy.intercept('GET', `/bff/v1/missions/tags`).as('getMissionTags')
     cy.wait('@getMissionTags')

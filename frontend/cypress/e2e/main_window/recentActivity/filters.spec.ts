@@ -18,6 +18,7 @@ function setDateRangeWithControlsFilter(): {
 
 context('Recent Activity -> Filters', () => {
   beforeEach(() => {
+    cy.login('superuser')
     cy.intercept('GET', '/api/v1/themes').as('getThemes')
     cy.intercept('GET', 'https://api.mapbox.com/**', FAKE_MAPBOX_RESPONSE)
     cy.intercept('POST', `/bff/v1/recent-activity/controls`).as('postRecentActivityControls')

@@ -1,5 +1,6 @@
 context('Back Office > Regulatory Area > Edit Regulatory Area', () => {
   beforeEach(() => {
+    cy.login('superuser')
     cy.intercept('GET', `bff/v1/regulatory-areas*`).as('getRegulatoryAreas')
     cy.visit('/backoffice/regulatory_areas')
     cy.wait('@getRegulatoryAreas')

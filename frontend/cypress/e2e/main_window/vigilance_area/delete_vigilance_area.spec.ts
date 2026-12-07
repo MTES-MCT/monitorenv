@@ -3,6 +3,7 @@ import { getUtcDateInMultipleFormats } from '../../utils/getUtcDateInMultipleFor
 
 describe('Create Vigilance Area', () => {
   beforeEach(() => {
+    cy.login('superuser')
     cy.intercept('GET', '/bff/v1/amps').as('getAmps')
     cy.intercept('GET', '/bff/v1/regulatory-areas').as('getRegulatoryAreas')
     cy.intercept('GET', '/bff/v1/vigilance_areas').as('getVigilanceAreas')

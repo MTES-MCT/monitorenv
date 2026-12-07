@@ -2,6 +2,7 @@ import { goToMainWindow } from './utils'
 
 context('Main Window > Station Overlay', () => {
   beforeEach(() => {
+    cy.login('superuser')
     goToMainWindow()
     cy.clickButton('Liste des unités de contrôle')
     cy.clickButton('Afficher les bases').wait(1000)

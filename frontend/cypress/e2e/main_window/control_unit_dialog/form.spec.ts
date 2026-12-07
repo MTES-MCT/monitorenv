@@ -2,6 +2,7 @@ import { goToMainWindowAndOpenControlUnit } from './utils'
 
 context('Main Window > Control Unit Dialog > Resource List', () => {
   beforeEach(() => {
+    cy.login('superuser')
     goToMainWindowAndOpenControlUnit(10000)
   })
 

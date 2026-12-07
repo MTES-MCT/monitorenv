@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.client.RestClient
 import java.net.HttpURLConnection
+import java.net.URI
 import java.nio.charset.StandardCharsets
 
 /**
@@ -83,14 +84,14 @@ class KeycloakProxy(
     @GetMapping("/realms/**")
     @Throws(Exception::class)
     fun get(request: HttpServletRequest): ResponseEntity<ByteArray> {
-        val targetUri = "${oidcProperties.proxyUrl}${request.requestURI}?${request.queryString}"
+        val targetUri = StringBuilder("${oidcProperties.proxyUrl}${request.requestURI}?${request.queryString}")
         logger.info("[DEV-PROXY] Forwarding ${request.requestURI} to $targetUri")
 
         return try {
-            val response = forwardRequest(HttpMethod.GET, targetUri, request, null)
+            val response = forwardRequest(HttpMethod.GET, targetUri.toString(), request, null)
             val cleanedResponse = removeCorsHeader(response)
 
-            if (isHtmlResponse(cleanedResponse)) rewriteHtmlResponse(cleanedResponse) else cleanedResponse
+            if (isHtmlResponse(cleanedResponse)) rewriteHtmlResponse(cleanedResponse, request) else cleanedResponse
         } catch (e: Exception) {
             logger.error("[DEV-PROXY] Error forwarding request to $targetUri", e)
             throw e
@@ -125,7 +126,7 @@ class KeycloakProxy(
     @Throws(Exception::class)
     fun post(request: HttpServletRequest): ResponseEntity<ByteArray> {
         val params = request.parameterMap
-        val targetUri = "${oidcProperties.proxyUrl}${request.requestURI}?${request.queryString}"
+        val targetUri = StringBuilder("${oidcProperties.proxyUrl}${request.requestURI}?${request.queryString}")
         logger.info("[DEV-PROXY] Forwarding ${request.requestURI} to $targetUri")
 
         return try {
@@ -143,10 +144,10 @@ class KeycloakProxy(
 
             val formDataBytes = formData.toByteArray(StandardCharsets.UTF_8)
 
-            val response = forwardRequest(HttpMethod.POST, targetUri, request, formDataBytes)
+            val response = forwardRequest(HttpMethod.POST, targetUri.toString(), request, formDataBytes)
             val cleanedResponse = removeCorsHeader(response)
 
-            if (isHtmlResponse(cleanedResponse)) rewriteHtmlResponse(cleanedResponse) else cleanedResponse
+            if (isHtmlResponse(cleanedResponse)) rewriteHtmlResponse(cleanedResponse, request) else cleanedResponse
         } catch (e: Exception) {
             logger.error("[DEV-PROXY] Error forwarding POST request to $targetUri", e)
             throw e
@@ -162,7 +163,9 @@ class KeycloakProxy(
         // TODO Use properties to pass all sensitive headers
         // @see https://docs.spring.io/spring-cloud-gateway/reference/appendix.html
         // NOTE: This is acceptable for development/testing only
-        val requestSpec = restClient.method(method).uri(targetUri)
+        // The query string is already encoded: pass a URI so that it is not encoded a second time
+        // (otherwise `openid%20email` becomes `openid%2520email` and Keycloak rejects the scopes)
+        val requestSpec = restClient.method(method).uri(URI.create(targetUri))
 
         val headerNames = request.headerNames
         while (headerNames.hasMoreElements()) {
@@ -200,18 +203,26 @@ class KeycloakProxy(
         return contentType?.toString()?.contains("text/html") == true
     }
 
-    private fun rewriteHtmlResponse(response: ResponseEntity<ByteArray>): ResponseEntity<ByteArray> {
+    private fun rewriteHtmlResponse(
+        response: ResponseEntity<ByteArray>,
+        request: HttpServletRequest,
+    ): ResponseEntity<ByteArray> {
         return try {
             val body = response.body ?: return response
             val html = String(body, StandardCharsets.UTF_8)
 
+            // Detect the origin of the request to rewrite URLs appropriately
+            // This allows Cypress tests to work in dev mode (localhost:3000) as well as in CI (localhost:8880 or app:8880)
+            val targetOrigin = detectTargetOrigin(request)
+            logger.info("[DEV-PROXY] Rewriting HTML responses to use origin: $targetOrigin")
+
             // Replace Keycloak internal URLs with proxy URLs for local development
             val rewrittenHtml =
                 html
-                    .replace("http://keycloak:8080", "http://localhost:8880")
-                    .replace("action=\"/realms/", "action=\"http://localhost:8880/realms/")
-                    .replace("href=\"/realms/", "href=\"http://localhost:8880/realms/")
-                    .replace("src=\"/realms/", "src=\"http://localhost:8880/realms/")
+                    .replace("http://keycloak:8080", targetOrigin)
+                    .replace("action=\"/realms/", "action=\"$targetOrigin/realms/")
+                    .replace("href=\"/realms/", "href=\"$targetOrigin/realms/")
+                    .replace("src=\"/realms/", "src=\"$targetOrigin/realms/")
 
             val rewrittenBody = rewrittenHtml.toByteArray(StandardCharsets.UTF_8)
 
@@ -228,5 +239,52 @@ class KeycloakProxy(
             logger.error("Error rewriting HTML response", e)
             response
         }
+    }
+
+    /**
+     * Detect the target origin for URL rewriting based on the request origin
+     *
+     * - If request comes from localhost:3000 (dev mode frontend), rewrite to localhost:3000
+     * - If request comes from localhost:8880 (dev mode or CI frontend on same port), rewrite to localhost:8880
+     * - If request comes from app:8880 (Docker CI environment), rewrite to app:8880
+     * - Default to localhost:8880
+     */
+    private fun detectTargetOrigin(request: HttpServletRequest): String {
+        // Check Referer header first (most reliable for POST requests)
+        val referer = request.getHeader("Referer")
+        if (!referer.isNullOrBlank()) {
+            logger.debug("[DEV-PROXY] Detected referer: $referer")
+
+            val url = "localhost:8880"
+            return when {
+                referer.contains("localhost:3000") -> "http://localhost:3000"
+                referer.contains(url) -> "http://$url"
+                referer.contains("app:8880") -> "http://app:8880"
+                else -> "http://$url" // Default
+            }
+        }
+
+        // Check Origin header as fallback (for CORS preflight or certain requests)
+        val origin = request.getHeader("Origin")
+        if (!origin.isNullOrBlank()) {
+            logger.debug("[DEV-PROXY] Detected origin header: $origin")
+            return origin
+        }
+
+        // Check X-Forwarded-Host for proxy scenarios
+        val forwardedHost = request.getHeader("X-Forwarded-Host")
+        if (!forwardedHost.isNullOrBlank()) {
+            logger.debug("[DEV-PROXY] Detected forwarded host: $forwardedHost")
+            return when {
+                forwardedHost.contains("localhost:3000") -> "http://localhost:3000"
+                forwardedHost.contains("localhost:8880") -> "http://localhost:8880"
+                forwardedHost.contains("app") -> "http://app:8880"
+                else -> "http://localhost:8880"
+            }
+        }
+
+        // Default fallback
+        logger.debug("[DEV-PROXY] No origin detected, defaulting to localhost:8880")
+        return "http://localhost:8880"
     }
 }

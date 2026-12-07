@@ -5,6 +5,10 @@ import { goToMainWindowAndOpenControlUnit } from './utils'
 import type { Mission } from 'domain/entities/missions'
 
 context('Main Window > Control Unit Dialog > Contact List', () => {
+  beforeEach(() => {
+    cy.login('superuser')
+  })
+
   it('Should show all contacts by default', () => {
     goToMainWindowAndOpenControlUnit(10000)
 

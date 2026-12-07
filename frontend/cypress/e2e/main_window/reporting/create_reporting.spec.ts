@@ -6,6 +6,7 @@ import { getUtcDateInMultipleFormats } from '../../utils/getUtcDateInMultipleFor
 
 context('Reporting', () => {
   beforeEach(() => {
+    cy.login('superuser')
     cy.intercept('GET', 'https://api.mapbox.com/**', FAKE_MAPBOX_RESPONSE)
     cy.intercept('GET', '/bff/v1/reportings*').as('getReportings')
     cy.intercept('GET', '/api/v1/stations').as('getStations')

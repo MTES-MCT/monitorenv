@@ -10,6 +10,9 @@ export default defineConfig({
     baseUrl: `http://${WEBAPP_HOST}:${WEBAPP_PORT}`,
     specPattern: ['cypress/e2e/**/*.spec.ts']
   },
+  expose: {
+    KEYCLOAK_URL: IS_CI ? undefined : 'http://localhost:8085'
+  },
   pageLoadTimeout: 120000,
   projectId: 's1fr1i',
   retries: {
