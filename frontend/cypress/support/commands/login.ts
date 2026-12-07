@@ -1,3 +1,9 @@
+function fillKeycloakForm({ user }: { user: string }) {
+  cy.get('[name="username"]').type(user)
+  cy.get('[name="password"]').type('monitorenv')
+  cy.get('[name="login"]').click()
+}
+
 export function login(user: string) {
   cy.session(user, () => {
     // We use a Cypress session to inject a Local Storage key
@@ -11,7 +17,7 @@ export function login(user: string) {
     cy.visit('/login')
     cy.wait(500)
 
-    cy.intercept('GET', '/realms/monitor/**').as('authRequest')
+    cy.intercept('GET', '**/realms/monitor/**').as('authRequest')
     cy.intercept('**/realms/monitor/**').as('authResponse')
 
     cy.clickButton("S'identifier avec ProConnect")
@@ -29,10 +35,16 @@ export function login(user: string) {
 
     cy.wait(5000)
 
-    // Login with Keycloak
-    cy.get('[name="username"]').type(user)
-    cy.get('[name="password"]').type('monitorenv')
-    cy.get('[name="login"]').click()
+    const keycloakUrl = Cypress.expose('KEYCLOAK_URL')
+    if (keycloakUrl) {
+      cy.origin(keycloakUrl, { args: { user } }, ({ user: username }) => {
+        cy.get('[name="username"]').type(username)
+        cy.get('[name="password"]').type('monitorenv')
+        cy.get('[name="login"]').click()
+      })
+    } else {
+      fillKeycloakForm({ user })
+    }
 
     cy.wait(5000)
   })
