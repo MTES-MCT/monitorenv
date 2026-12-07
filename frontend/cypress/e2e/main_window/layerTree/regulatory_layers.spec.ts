@@ -4,6 +4,7 @@ import { FAKE_MAPBOX_RESPONSE, PAGE_CENTER_PIXELS } from '../../constants'
 
 context('LayerTree > Regulatory Layers', () => {
   beforeEach(() => {
+    cy.login('superuser')
     cy.intercept('GET', 'https://api.mapbox.com/**', FAKE_MAPBOX_RESPONSE)
     cy.intercept('GET', '/bff/v1/amps').as('getAmps')
     cy.intercept('GET', '/bff/v1/regulatory-areas').as('getRegulatoryAreas')

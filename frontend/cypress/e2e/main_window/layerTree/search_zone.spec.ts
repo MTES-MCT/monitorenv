@@ -2,6 +2,7 @@ import { FAKE_MAPBOX_RESPONSE } from '../../constants'
 
 context('LayerTree > Search zone', () => {
   beforeEach(() => {
+    cy.login('superuser')
     cy.intercept('GET', 'https://api.mapbox.com/**', FAKE_MAPBOX_RESPONSE)
     cy.intercept('GET', '/bff/v1/amps').as('getAmps')
     cy.intercept('GET', '/bff/v1/regulatory-areas').as('getRegulatoryAreas')

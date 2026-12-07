@@ -3,6 +3,10 @@ import { faker } from '@faker-js/faker'
 import { goToMainWindowAndOpenControlUnit } from './utils'
 
 context('Main Window > Control Unit Dialog > Resource List', () => {
+  beforeEach(() => {
+    cy.login('superuser')
+  })
+
   it('Should show all resources by default', () => {
     goToMainWindowAndOpenControlUnit(10000)
 

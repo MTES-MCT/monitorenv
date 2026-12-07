@@ -3,6 +3,7 @@ import { FAKE_MAPBOX_RESPONSE, PAGE_CENTER_PIXELS } from '../../constants'
 
 context('Search Places', () => {
   beforeEach(() => {
+    cy.login('superuser')
     cy.intercept('GET', 'https://api.mapbox.com/**', FAKE_MAPBOX_RESPONSE)
     cy.visit('/#@-824534.42,6082993.21,8.70')
     cy.clickButton('Lieux')

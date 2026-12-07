@@ -126,7 +126,7 @@ class KeycloakProxy(
     @Throws(Exception::class)
     fun post(request: HttpServletRequest): ResponseEntity<ByteArray> {
         val params = request.parameterMap
-        val targetUri =  StringBuilder("${oidcProperties.proxyUrl}${request.requestURI}?${request.queryString}")
+        val targetUri = StringBuilder("${oidcProperties.proxyUrl}${request.requestURI}?${request.queryString}")
         logger.info("[DEV-PROXY] Forwarding ${request.requestURI} to $targetUri")
 
         return try {
@@ -210,7 +210,7 @@ class KeycloakProxy(
 
     private fun rewriteHtmlResponse(
         response: ResponseEntity<ByteArray>,
-        request: HttpServletRequest
+        request: HttpServletRequest,
     ): ResponseEntity<ByteArray> {
         return try {
             val body = response.body ?: return response
@@ -244,10 +244,7 @@ class KeycloakProxy(
             logger.error("Error rewriting HTML response", e)
             response
         }
-
-
     }
-
 
     /**
      * Detect the target origin for URL rewriting based on the request origin
