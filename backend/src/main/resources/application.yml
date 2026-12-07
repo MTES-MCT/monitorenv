@@ -48,6 +48,10 @@ monitorenv:
             super-user-paths: /bff/v1/missions/*,/bff/v1/reportings/*,/bff/v1/semaphores/*,/bff/v1/stations/*
             public-paths: /api/v1/authorization/management/*
             api-key: ${MONITORENV_API_KEY}
+        data:
+            paths: /api/v1/data/*
+            read-api-key: ${MONITORENV_DATA_API_READ_KEY:}
+            write-api-key: ${MONITORENV_DATA_API_WRITE_KEY:}
     brief:
         templatePath: /template_export_brief.docx
         tmpDocxPath: tmp_brief.docx
