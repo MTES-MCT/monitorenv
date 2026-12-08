@@ -12,13 +12,34 @@ interface IDBRegulatoryAreaGroupRepository : JpaRepository<RegulatoryAreaGroupMo
 
     fun deleteAllByRegulatoryAreaId(regulatoryAreaId: Int)
 
-    /** Themes and tags are filtered by the caller, as they can be inherited from the group */
     @Query(
         value =
             """
             SELECT regulatoryAreaGroup FROM RegulatoryAreaGroupModel regulatoryAreaGroup
             LEFT JOIN regulatoryAreaGroup.regulatoryArea regulatoryArea
             WHERE (:seaFronts IS NULL OR regulatoryArea.facade IN (:seaFronts))
+            AND (:themes IS NULL OR EXISTS (
+                SELECT 1 FROM ThemeRegulatoryAreaModel themeRegulatoryArea
+                WHERE themeRegulatoryArea.theme.id IN (:themes)
+                AND (
+                    themeRegulatoryArea.regulatoryArea = regulatoryArea
+                    OR (
+                        themeRegulatoryArea.regulatoryArea = regulatoryAreaGroup.group
+                        AND array_position(regulatoryArea.inheritedFields, 'THEMES') > 0
+                    )
+                )
+            ))
+            AND (:tags IS NULL OR EXISTS (
+                SELECT 1 FROM TagRegulatoryAreaModel tagRegulatoryArea
+                WHERE tagRegulatoryArea.tag.id IN (:tags)
+                AND (
+                    tagRegulatoryArea.regulatoryArea = regulatoryArea
+                    OR (
+                        tagRegulatoryArea.regulatoryArea = regulatoryAreaGroup.group
+                        AND array_position(regulatoryArea.inheritedFields, 'TAGS') > 0
+                    )
+                )
+            ))
             AND (:controlPlan IS NULL OR regulatoryArea.plan LIKE %:controlPlan%)
             AND regulatoryArea.creation IS NOT NULL
             AND (:onlyRecentsAreas IS FALSE OR (
@@ -39,6 +60,8 @@ interface IDBRegulatoryAreaGroupRepository : JpaRepository<RegulatoryAreaGroupMo
         seaFronts: List<String>? = null,
         onlyRecentsAreas: Boolean? = false,
         extent: Geometry? = null,
+        themes: List<Int>? = null,
+        tags: List<Int>? = null,
     ): List<RegulatoryAreaGroupModel>
 
     @Query(

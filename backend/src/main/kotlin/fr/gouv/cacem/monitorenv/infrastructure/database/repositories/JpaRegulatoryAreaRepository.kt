@@ -114,7 +114,6 @@ class JpaRegulatoryAreaRepository(
 
     override fun count(): Long = dbRegulatoryAreaRepository.count()
 
-    /** Links the regulatory area to the group matching its layer name and location, and returns this group */
     private fun saveRegulatoryAreasGroup(regulatoryArea: RegulatoryAreaEntity): RegulatoryAreaModel? {
         if (regulatoryArea.layerName == null) {
             return null
