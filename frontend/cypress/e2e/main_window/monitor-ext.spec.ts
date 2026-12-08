@@ -4,7 +4,7 @@ context('MonitorExt', () => {
   beforeEach(() => {
     cy.intercept('GET', 'https://api.mapbox.com/**', FAKE_MAPBOX_RESPONSE)
 
-    cy.intercept('GET', '/bff/v1/semaphores').as('getSemaphores')
+    cy.intercept('GET', '/api/v1/semaphores').as('getSemaphores')
     cy.intercept('GET', '/bff/v1/vigilance_areas').as('getVigilanceAreas')
     cy.intercept('GET', '/bff/v1/reportings?*').as('getReportings')
     cy.visit('/ext#@-195375.91,6028315.57,7.57')
