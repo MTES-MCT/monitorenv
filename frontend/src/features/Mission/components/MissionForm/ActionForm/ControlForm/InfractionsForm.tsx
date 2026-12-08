@@ -1,99 +1,129 @@
+import { InfractionSchema } from '@features/Mission/components/MissionForm/Schemas/Infraction'
+import { infractionFactory } from '@features/Mission/Missions.helpers'
 import { useAppDispatch } from '@hooks/useAppDispatch'
 import { useAppSelector } from '@hooks/useAppSelector'
-import { Accent, Button } from '@mtes-mct/monitor-ui'
-import { useState } from 'react'
+import { Accent, Button, Icon } from '@mtes-mct/monitor-ui'
+import { Formik } from 'formik'
+import { useMemo, useState } from 'react'
 import styled from 'styled-components'
 
-import { InfractionCard } from './InfractionCard'
-import { InfractionForm } from './InfractionForm/InfractionForm'
-import { infractionFactory } from '../../../../Missions.helpers'
+import { InfractionForm, type InfractionFormMode } from './InfractionForm/InfractionForm'
+import { TargetTypeEnum } from '../../../../../../domain/entities/targetType'
 import { getActiveMission, missionFormsActions } from '../../slice'
 
-import type { Infraction } from '../../../../../../domain/entities/missions'
+import type { EnvActionControl, NewInfraction } from '../../../../../../domain/entities/missions'
 
-export function InfractionsForm({ canAddInfraction, envActionIndex, form, push, remove }) {
+type InfractionFormProps = {
+  control: EnvActionControl | undefined
+  onRemove: (index: number) => void
+  onValidate: (index: number, infraction: NewInfraction) => void
+}
+export function InfractionsForm({ control, onRemove, onValidate }: InfractionFormProps) {
   const dispatch = useAppDispatch()
 
-  const infractions: Array<Infraction> = form?.values.envActions[envActionIndex]?.infractions ?? []
-
   const selectedMission = useAppSelector(state => getActiveMission(state.missionForms))
-
   const activeInfractionId = selectedMission?.activeAction?.activeInfractionId
+
+  const [draft, setDraft] = useState<NewInfraction>()
+  const [mode, setMode] = useState<InfractionFormMode>('ALL')
+
+  const infractions = useMemo(
+    () => (draft ? [...(control?.infractions ?? []), draft] : (control?.infractions ?? [])),
+    [control?.infractions, draft]
+  )
 
   const infractionIndex = infractions.findIndex(infraction => infraction.id === activeInfractionId)
 
-  const [currentInfractionIndex, setCurrentInfractionIndex] = useState<number | undefined>(infractionIndex)
+  const numberOfInfractionTarget =
+    infractions.reduce((sumNbTarget, infraction) => sumNbTarget + (infraction?.nbTarget ?? 0), 0) ?? 0
 
-  const handleAddInfraction = () => {
-    const numberOfInfractions = infractions?.length || 0
-    const newInfraction = infractionFactory()
-    push(newInfraction)
-    setCurrentInfractionIndex(numberOfInfractions)
+  const canAddInfraction =
+    (control?.actionNumberOfControls ?? 0) > numberOfInfractionTarget &&
+    ((control?.actionTargetType === TargetTypeEnum.VEHICLE && control?.vehicleType !== undefined) ||
+      (control?.actionTargetType !== undefined && control?.actionTargetType !== TargetTypeEnum.VEHICLE))
+
+  const handleAddInfraction = (base?: NewInfraction) => {
+    const newInfraction = infractionFactory(base)
+    setDraft(newInfraction)
+    setMode('ALL')
     dispatch(missionFormsActions.setActiveInfractionId(newInfraction.id))
   }
 
-  const handleValidate = () => {
-    setCurrentInfractionIndex(undefined)
+  const closeForm = () => {
+    setDraft(undefined)
     dispatch(missionFormsActions.setActiveInfractionId(undefined))
   }
 
-  const handleEditInfraction = (index, id: string) => () => {
-    setCurrentInfractionIndex(index)
+  const handleEditInfraction = (id: string, formMode: InfractionFormMode) => {
+    setDraft(undefined)
+    setMode(formMode)
     dispatch(missionFormsActions.setActiveInfractionId(id))
   }
 
-  const handleRemoveInfraction = index => () => {
-    setCurrentInfractionIndex(undefined)
-    dispatch(missionFormsActions.setActiveInfractionId(undefined))
-    remove(index)
-  }
-
-  const handleDuplicateInfraction = (index, id: string) => () => {
-    const numberOfInfractions = infractions.length || 0
-    const selectedInfraction = infractions[index]
-
-    push(infractionFactory(selectedInfraction))
-    setCurrentInfractionIndex(numberOfInfractions)
-    dispatch(missionFormsActions.setActiveInfractionId(id))
+  if (!control) {
+    return null
   }
 
   return (
     <div>
       <Header>
-        <Title>Détails de la cible en infraction</Title>
-        <Button accent={Accent.SECONDARY} disabled={!canAddInfraction} onClick={handleAddInfraction}>
-          + Ajouter un contrôle avec infraction
-        </Button>
+        <Title>Conclusion</Title>
       </Header>
+      {infractions.length === 0 && (
+        <AddInfraction
+          $isLarge
+          accent={Accent.SECONDARY}
+          disabled={!canAddInfraction}
+          Icon={Icon.Plus}
+          onClick={() => handleAddInfraction()}
+        >
+          Ajouter une ou plusieurs cibles en infraction
+        </AddInfraction>
+      )}
 
-      {form?.values.envActions?.length > 0 && infractions.length > 0 ? (
+      {infractions.length > 0 && (
         <InfractionsWrapper>
-          {infractions.map(({ id }, index) =>
-            currentInfractionIndex !== undefined && index === currentInfractionIndex ? (
-              <InfractionForm
-                key={id}
-                currentInfractionIndex={currentInfractionIndex}
-                envActionIndex={envActionIndex}
-                removeInfraction={handleRemoveInfraction(index)}
-                validateInfraction={handleValidate}
-              />
-            ) : (
-              <InfractionCard
-                key={id}
-                canAddInfraction={canAddInfraction}
-                currentInfractionIndex={index}
-                duplicateInfraction={handleDuplicateInfraction(index, id)}
-                envActionIndex={envActionIndex}
-                removeInfraction={handleRemoveInfraction(index)}
-                setCurrentInfractionIndex={handleEditInfraction(index, id)}
-              />
-            )
-          )}
+          {infractions.map((infraction, index) => (
+            <Formik
+              key={infraction.id}
+              enableReinitialize
+              initialValues={infraction}
+              onSubmit={item => {
+                onValidate(index, item)
+                closeForm()
+              }}
+              validationSchema={InfractionSchema}
+            >
+              {({ handleSubmit, resetForm }) => (
+                <InfractionForm
+                  canAddInfraction={canAddInfraction}
+                  control={control}
+                  isEditing={index === infractionIndex}
+                  mode={mode}
+                  onCancel={() => {
+                    closeForm()
+                    resetForm()
+                  }}
+                  onDuplicate={duplicateInfraction => handleAddInfraction(duplicateInfraction)}
+                  onEdit={formMode => handleEditInfraction(infraction.id, formMode)}
+                  onRemove={() => {
+                    onRemove(index)
+                    closeForm()
+                  }}
+                  onValidate={handleSubmit}
+                />
+              )}
+            </Formik>
+          ))}
+          <AddInfraction
+            accent={Accent.SECONDARY}
+            disabled={!canAddInfraction}
+            Icon={Icon.Plus}
+            onClick={() => handleAddInfraction()}
+          >
+            Ajouter une ou plusieurs cibles en infraction
+          </AddInfraction>
         </InfractionsWrapper>
-      ) : (
-        <NoActionWrapper>
-          <NoAction>Aucun contrôle avec infraction enregistré pour le moment</NoAction>
-        </NoActionWrapper>
       )}
     </div>
   )
@@ -102,8 +132,8 @@ export function InfractionsForm({ canAddInfraction, envActionIndex, form, push, 
 const Header = styled.div`
   align-items: end;
   display: flex;
-  margin-bottom: 8px;
   justify-content: space-between;
+  margin-bottom: 4px;
 `
 const Title = styled.span`
   font-size: 13px;
@@ -112,20 +142,14 @@ const Title = styled.span`
   color: ${p => p.theme.color.slateGray};
 `
 const InfractionsWrapper = styled.div`
-  flex: 1;
-`
-const NoActionWrapper = styled.div`
-  background: ${p => p.theme.color.white};
-  flex: 1;
+  background-color: ${p => p.theme.color.white};
   display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 200px;
+  flex-direction: column;
+  flex: 1;
+  gap: 8px;
+  padding: 16px;
 `
-
-const NoAction = styled.div`
-  color: ${p => p.theme.color.slateGray};
-  font-size: 13px;
-  font-style: italic;
-  text-align: center;
+const AddInfraction = styled(Button)<{ $isLarge?: boolean }>`
+  ${({ $isLarge }) => $isLarge && 'height: 96px;'}
+  width: 100%;
 `

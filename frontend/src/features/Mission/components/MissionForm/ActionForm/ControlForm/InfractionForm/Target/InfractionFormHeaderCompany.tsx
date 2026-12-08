@@ -1,10 +1,9 @@
 import { FormikTextInput } from '@mtes-mct/monitor-ui'
 
 type InfractionHeaderType = {
-  infractionPath: string
   isDisabled: boolean
 }
-export function InfractionFormHeaderCompany({ infractionPath, isDisabled }: InfractionHeaderType) {
+export function InfractionFormHeaderCompany({ isDisabled }: InfractionHeaderType) {
   return (
     <>
       <FormikTextInput
@@ -12,7 +11,7 @@ export function InfractionFormHeaderCompany({ infractionPath, isDisabled }: Infr
         isErrorMessageHidden
         isUndefinedWhenDisabled
         label="Nom de la personne morale"
-        name={`${infractionPath}.companyName`}
+        name="companyName"
       />
 
       <FormikTextInput
@@ -21,7 +20,7 @@ export function InfractionFormHeaderCompany({ infractionPath, isDisabled }: Infr
         isErrorMessageHidden
         isUndefinedWhenDisabled
         label="Identité de la personne contrôlée"
-        name={`${infractionPath}.controlledPersonIdentity`}
+        name="controlledPersonIdentity"
       />
     </>
   )

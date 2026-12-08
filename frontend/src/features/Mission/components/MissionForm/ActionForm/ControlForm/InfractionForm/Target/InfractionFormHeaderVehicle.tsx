@@ -1,24 +1,19 @@
-import { InfractionVesselForm } from '@features/Mission/components/MissionForm/ActionForm/ControlForm/InfractionForm/InfractionVesselForm'
+import { InfractionVesselForm } from '@features/Mission/components/MissionForm/ActionForm/ControlForm/InfractionForm/Target/InfractionVesselForm'
 import { FormikTextInput, LinkButton } from '@mtes-mct/monitor-ui'
-import { useField } from 'formik'
 import styled from 'styled-components'
 
-import { VehicleTypeEnum } from '../../../../../../../domain/entities/vehicleType'
-
-import type { EnvActionControl } from '../../../../../../../domain/entities/missions'
+import { VehicleTypeEnum } from '../../../../../../../../domain/entities/vehicleType'
 
 type InfractionHeaderType = {
-  envActionIndex: number
-  infractionPath: string
+  envActionId: string | undefined
   isDisabled: boolean
+  vehiculeType: string | undefined
 }
 
-export function InfractionFormHeaderVehicle({ envActionIndex, infractionPath, isDisabled }: InfractionHeaderType) {
-  const [vehicleTypeField] = useField<EnvActionControl['vehicleType']>(`envActions.${envActionIndex}.vehicleType`)
-
+export function InfractionFormHeaderVehicle({ envActionId, isDisabled, vehiculeType }: InfractionHeaderType) {
   return (
     <FormGroup>
-      {vehicleTypeField?.value !== VehicleTypeEnum.VESSEL && (
+      {vehiculeType !== VehicleTypeEnum.VESSEL && (
         <>
           <FormikTextInput
             data-cy="infraction-form-registrationNumber"
@@ -26,7 +21,7 @@ export function InfractionFormHeaderVehicle({ envActionIndex, infractionPath, is
             isErrorMessageHidden
             isUndefinedWhenDisabled
             label="Immatriculation"
-            name={`${infractionPath}.registrationNumber`}
+            name="registrationNumber"
           />
 
           <FormikTextInput
@@ -35,13 +30,13 @@ export function InfractionFormHeaderVehicle({ envActionIndex, infractionPath, is
             isErrorMessageHidden
             isUndefinedWhenDisabled
             label="Identité de la personne contrôlée"
-            name={`${infractionPath}.controlledPersonIdentity`}
+            name="controlledPersonIdentity"
           />
         </>
       )}
 
-      {vehicleTypeField?.value === VehicleTypeEnum.VESSEL && (
-        <InfractionVesselForm envActionIndex={envActionIndex} isDisabled={isDisabled} path={infractionPath} />
+      {vehiculeType === VehicleTypeEnum.VESSEL && (
+        <InfractionVesselForm envActionId={envActionId} isDisabled={isDisabled} />
       )}
     </FormGroup>
   )

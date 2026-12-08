@@ -1,6 +1,7 @@
 import { attachReportingToMissionSliceActions } from '@features/Mission/components/MissionForm/AttachReporting/slice'
 import { getFormattedReportingId } from '@features/Reportings/utils'
 
+import { addResult } from '../../utils/createInfraction'
 import { createMissionWithAttachedReportingAndAttachedAction } from '../../utils/createMissionWithAttachedReportingAndAttachedAction'
 import { createReportingOnSideWindow } from '../../utils/createReportingOnSideWindow'
 
@@ -181,7 +182,7 @@ context('Side Window > Mission Form > Attach action to reporting', () => {
       createMissionWithAttachedReportingAndAttachedAction().then(missionResponse => {
         const missionId = missionResponse.body.id
         cy.intercept('PUT', `/bff/v1/missions/${missionId}`).as('updateMission')
-        cy.clickButton("Modifier l'infraction")
+        cy.clickButton('Modifier la cible')
         cy.getDataCy('infraction-form').should('be.visible')
 
         cy.getDataCy('envaction-theme-element').contains('Carénage sauvage')
@@ -190,10 +191,10 @@ context('Side Window > Mission Form > Attach action to reporting', () => {
         cy.getDataCy('infraction-form-vesselName').should('have.value', 'Le Bateau 2000')
         cy.getDataCy('infraction-form-vessel-size').should('have.value', 13)
         cy.getDataCy('infraction-form-nbTarget').should('have.value', 1)
-        cy.fill("Type d'infraction", 'Avec PV')
-        cy.fill('Réponse administrative', 'Sanction')
-        cy.fill('Mise en demeure', 'En attente')
-        cy.fill('NATINF', ["1508 Execution d'un travail dissimule"])
+        cy.clickButton('Valider la cible')
+        cy.clickButton("Modifier l'infraction")
+        addResult()
+        cy.clickButton("Valider l'infraction")
 
         return cy.waitForLastRequest(
           '@updateMission',
@@ -225,18 +226,7 @@ context('Side Window > Mission Form > Attach action to reporting', () => {
             cy.wait(500)
 
             cy.getDataCy('envaction-theme-element').contains('Remise en état après occupation du DPM')
-            cy.getDataCy('infraction-form-nbTarget').should('have.value', 1)
-            cy.getDataCy('infraction-form-registrationNumber').should('have.value', '987654321')
-            cy.getDataCy('infraction-form-vesselName').should('have.value', 'The Boat')
-            cy.get('input[name="envActions[0].infractions[0].infractionType"][value="WITH_REPORT"]').should(
-              'be.checked'
-            )
-            cy.get('input[name="envActions[0].infractions[0].administrativeResponse"][value="SANCTION"]').should(
-              'be.checked'
-            )
-            cy.get('input[name="envActions[0].infractions[0].formalNotice"][value="PENDING"]').should('be.checked')
-            cy.get('[name="infraction-natinf"]').should('have.value', 1508)
-            cy.getDataCy('infraction-form-nbTarget').should('have.value', 1)
+            cy.getDataCy('infraction-identification').contains('1 véhicule - The Boat - 987654321 - 54')
 
             cy.wait(250)
 

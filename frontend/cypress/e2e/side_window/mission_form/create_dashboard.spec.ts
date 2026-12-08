@@ -13,7 +13,7 @@ context('Side Window > Mission Form > Create dashboard from mission', () => {
     cy.clickButton('Afficher les filtres')
     cy.fill('Période', 'Année en cours')
     cy.get('[data-cy="edit-mission-38"]').click({ force: true })
-    cy.clickButton('Créer un tableau de bord')
+    cy.clickButton('Créer tableau de bord')
 
     cy.getDataCy('create-dashboard-modal').within(() => {
       cy.contains('DDTM')

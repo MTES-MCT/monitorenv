@@ -2,7 +2,6 @@ package fr.gouv.cacem.monitorenv.infrastructure.api.adapters.bff.outputs.actions
 
 import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.ActionTypeEnum
 import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.EnvActionControlWithInfractionsEntity
-import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.infraction.InfractionEntity
 import java.time.ZonedDateTime
 import java.util.UUID
 
@@ -11,7 +10,7 @@ data class EnvActionControlWithInfractionsDataOutput(
     val actionType: ActionTypeEnum = ActionTypeEnum.CONTROL,
     val controlUnits: List<String>? = listOf(),
     val id: UUID?,
-    val infractions: List<InfractionEntity>? = listOf(),
+    val infractions: List<InfractionDataOutput>? = listOf(),
     val missionId: Int? = null,
     val themes: List<String>? = listOf(),
 ) {
@@ -22,7 +21,12 @@ data class EnvActionControlWithInfractionsDataOutput(
             id = envActionControlWithInfractionsEntity.id,
             actionStartDateTimeUtc = envActionControlWithInfractionsEntity.actionStartDateTimeUtc,
             missionId = envActionControlWithInfractionsEntity.missionId,
-            infractions = envActionControlWithInfractionsEntity.infractions,
+            infractions =
+                envActionControlWithInfractionsEntity.infractions?.map {
+                    InfractionDataOutput.fromInfractionEntity(
+                        it,
+                    )
+                },
             themes = envActionControlWithInfractionsEntity.themes,
             controlUnits = envActionControlWithInfractionsEntity.controlUnits,
         )
