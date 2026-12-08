@@ -22,7 +22,7 @@ context('Back Office > Regulatory Area > Create Regulatory Area Group', () => {
       cy.getDataCy('back-office-banner-stack').contains(
         'Le groupe de réglementations "Nouveau groupe - Quelque part" a bien été enregistré.'
       )
-      cy.url().should('include', `/regulatory_area_group/1000010`)
+      cy.url().should('include', `/regulatory_area_group/${response.body.id}`)
       cy.contains('button', 'Ajouter une réglementation').should('not.be.disabled')
     })
   })
