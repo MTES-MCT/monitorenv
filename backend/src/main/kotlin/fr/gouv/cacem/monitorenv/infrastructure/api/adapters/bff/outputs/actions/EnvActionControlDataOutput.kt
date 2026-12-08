@@ -5,7 +5,6 @@ import fr.gouv.cacem.monitorenv.domain.entities.mission.ActionCompletionEnum
 import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.ActionTypeEnum
 import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.ActionTargetTypeEnum
 import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.EnvActionControlEntity
-import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.infraction.InfractionEntity
 import fr.gouv.cacem.monitorenv.infrastructure.api.adapters.bff.outputs.missions.MissionEnvActionControlPlanDataOutput
 import fr.gouv.cacem.monitorenv.infrastructure.api.adapters.bff.outputs.tags.TagOutput
 import fr.gouv.cacem.monitorenv.infrastructure.api.adapters.bff.outputs.tags.TagOutput.Companion.fromTagEntity
@@ -28,7 +27,7 @@ data class EnvActionControlDataOutput(
     val department: String? = null,
     val facade: String? = null,
     val geom: Geometry? = null,
-    val infractions: List<InfractionEntity>? = listOf(),
+    val infractions: List<InfractionDataOutput>? = listOf(),
     val isAdministrativeControl: Boolean? = null,
     val isComplianceWithWaterRegulationsControl: Boolean? = null,
     val isSafetyEquipmentAndStandardsComplianceControl: Boolean? = null,
@@ -77,7 +76,7 @@ data class EnvActionControlDataOutput(
             department = envActionControlEntity.department,
             facade = envActionControlEntity.facade,
             geom = envActionControlEntity.geom,
-            infractions = envActionControlEntity.infractions,
+            infractions = envActionControlEntity.infractions?.map { InfractionDataOutput.fromInfractionEntity(it) },
             isAdministrativeControl = envActionControlEntity.isAdministrativeControl,
             isComplianceWithWaterRegulationsControl =
                 envActionControlEntity.isComplianceWithWaterRegulationsControl,

@@ -1,3 +1,4 @@
+import { createInfraction } from '../../utils/createInfraction'
 import { createPendingMission } from '../../utils/createPendingMission'
 import { createReporting } from '../../utils/createReporting'
 import { visitSideWindow } from '../../utils/visitSideWindow'
@@ -121,15 +122,8 @@ context('Reportings', () => {
       cy.fill('Type de cible', 'Véhicule')
       cy.fill('Type de véhicule', 'Navire')
 
-      cy.clickButton('+ Ajouter un contrôle avec infraction')
-      cy.fill('Navire absent de la base de données', true)
-      cy.fill('MMSI', '987654321')
-      cy.fill("Type d'infraction", 'Avec PV')
-      cy.fill('Réponse administrative', 'Sanction')
-      cy.fill('Appréhension/saisie', 'Oui')
-      cy.fill('Mise en demeure', 'Oui')
-      cy.fill('NATINF', ["1508 Execution d'un travail dissimule"])
-      cy.fill('Nb de cibles avec cette infraction', 1)
+      cy.clickButton('Ajouter une ou plusieurs cibles en infraction')
+      createInfraction({ mmsi: '987654321' })
       cy.clickButton("Valider l'infraction")
       cy.getDataCy('control-open-by').type('ABC')
 

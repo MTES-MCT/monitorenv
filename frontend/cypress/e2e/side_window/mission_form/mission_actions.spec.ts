@@ -2,6 +2,8 @@
 
 import { setGeometry } from 'domain/shared_slices/Draw'
 
+import { TargetTypeEnum } from '../../../../src/domain/entities/targetType'
+import { createInfraction } from '../../utils/createInfraction'
 import { createPendingMission } from '../../utils/createPendingMission'
 import { getFutureDate } from '../../utils/getFutureDate'
 
@@ -64,8 +66,9 @@ context('Side Window > Mission Form > Mission actions', () => {
       const duplicatedInfraction = infractions[1]
 
       expect(duplicatedInfraction?.controlledPersonIdentity).equal('John Doe')
-      expect(duplicatedInfraction?.formalNotice).equal('PENDING')
-      expect(duplicatedInfraction?.administrativeResponse).equal('PENDING')
+      expect(duplicatedInfraction?.formalNotice).equal(false)
+      expect(duplicatedInfraction?.administrativeSanction).equal(false)
+      expect(duplicatedInfraction?.administrativeReport).equal(false)
       expect(duplicatedInfraction?.infractionType).equal('WITH_REPORT')
       expect(duplicatedInfraction?.natinf?.length).equal(2)
       expect(duplicatedInfraction?.observations).equal("Pas d'observations")
@@ -246,7 +249,7 @@ context('Side Window > Mission Form > Mission actions', () => {
 
     // When
     const endDate = getFutureDate(7, 'day')
-    cy.fill('Date de fin (UTC)', endDate)
+    cy.fill('Fin de mission', endDate)
     cy.get('[name="missionTypes0"]').click({ force: true })
 
     cy.fill('Unité 1', 'Brigade fluviale de Rouen')
@@ -283,7 +286,7 @@ context('Side Window > Mission Form > Mission actions', () => {
 
     // When
     const endDate = getFutureDate(7, 'day')
-    cy.fill('Date de fin (UTC)', endDate)
+    cy.fill('Fin de mission', endDate)
     cy.get('[name="missionTypes0"]').click({ force: true })
 
     cy.fill('Unité 1', 'Brigade fluviale de Rouen')
@@ -328,7 +331,7 @@ context('Side Window > Mission Form > Mission actions', () => {
 
     // When
     const endDate = getFutureDate(7, 'day')
-    cy.fill('Date de fin (UTC)', endDate)
+    cy.fill('Fin de mission', endDate)
 
     cy.get('[name="missionTypes0"]').click({ force: true })
     cy.fill('Unité 1', 'Brigade fluviale de Rouen')
@@ -406,9 +409,9 @@ context('Side Window > Mission Form > Mission actions', () => {
 
       const id = response && response.body.id
       // update mission date to 2023
-      cy.fill('Date de début (UTC)', [2023, 5, 26, 12, 0], { delay: 400 })
+      cy.fill('Début de mission', [2023, 5, 26, 12, 0], { delay: 400 })
       cy.intercept('PUT', `/bff/v1/missions/${id}`).as('updateMissionTwo')
-      cy.fill('Date de fin (UTC)', [2023, 5, 28, 14, 15])
+      cy.fill('Fin de mission', [2023, 5, 28, 14, 15])
 
       cy.getDataCy('completion-mission-status-tag-to-completed-mission-ended').should('exist')
 
@@ -519,24 +522,11 @@ context('Side Window > Mission Form > Mission actions', () => {
       cy.fill('Type de cible', 'Véhicule')
       cy.fill('Type de véhicule', 'Navire')
 
-      cy.clickButton('+ Ajouter un contrôle avec infraction')
-      cy.fill('Navire absent de la base de données', true)
-      cy.fill('MMSI', '123456789')
+      createInfraction()
       cy.contains("Pas d'antécédent")
-      cy.fill('Nom du navire', 'BALTIK')
-      cy.fill('IMO', 'IMO123')
-      cy.fill('Nom du capitaine', 'John Doe')
-      cy.fill('Immatriculation', 'ABC123')
-      cy.fill('Taille', 45)
-      cy.fill('Type de navire', 'Commerce')
-      cy.fill("Type d'infraction", 'Avec PV')
-      cy.fill('Réponse administrative', 'Sanction')
-      cy.fill('Appréhension/saisie', 'Oui')
-      cy.fill('Mise en demeure', 'Oui')
-      cy.fill('NATINF', ["1508 Execution d'un travail dissimule"])
-      cy.fill('Nb de cibles avec cette infraction', 1)
+      cy.clickButton("Valider l'infraction")
 
-      cy.getDataCy('control-open-by').type('ABC')
+      cy.getDataCy('control-open-by').scrollIntoView().type('ABC', { force: true })
       cy.wait(250)
 
       cy.wait('@updateMission').then(({ request, response }) => {
@@ -550,9 +540,10 @@ context('Side Window > Mission Form > Mission actions', () => {
         expect(requestInfraction.vesselSize).equal(45)
         expect(requestInfraction.vesselType).equal('COMMERCIAL')
         expect(requestInfraction.infractionType).equal('WITH_REPORT')
-        expect(requestInfraction.administrativeResponse).equal('SANCTION')
-        expect(requestInfraction.seizure).equal('YES')
-        expect(requestInfraction.formalNotice).equal('YES')
+        expect(requestInfraction.offenseReport).equal(true)
+        expect(requestInfraction.formalNotice).equal(true)
+        expect(requestInfraction.administrativeBreachReport).equal(true)
+        expect(requestInfraction.seizure).equal(true)
         expect(requestInfraction.natinf).to.deep.equal(['1508'])
         expect(requestInfraction.nbTarget).equal(1)
 
@@ -567,8 +558,10 @@ context('Side Window > Mission Form > Mission actions', () => {
         expect(responseInfraction.vesselSize).equal(45)
         expect(responseInfraction.vesselType).equal('COMMERCIAL')
         expect(responseInfraction.infractionType).equal('WITH_REPORT')
-        expect(responseInfraction.administrativeResponse).equal('SANCTION')
-        expect(responseInfraction.formalNotice).equal('YES')
+        expect(responseInfraction.offenseReport).equal(true)
+        expect(responseInfraction.formalNotice).equal(true)
+        expect(responseInfraction.administrativeBreachReport).equal(true)
+        expect(requestInfraction.seizure).equal(true)
         expect(responseInfraction.natinf).to.deep.equal(['1508'])
         expect(responseInfraction.nbTarget).equal(1)
 
@@ -597,18 +590,15 @@ context('Side Window > Mission Form > Mission actions', () => {
       cy.fill('Type de cible', 'Véhicule')
       cy.fill('Type de véhicule', 'Navire')
 
-      cy.clickButton('+ Ajouter un contrôle avec infraction')
+      createInfraction()
+      cy.fill('Navire absent de la base de données', false)
       cy.fill('Rechercher un navire', '123456789')
       cy.contains("Pas d'antécédent")
 
-      cy.fill("Type d'infraction", 'Avec PV')
-      cy.fill('Réponse administrative', 'Sanction')
-      cy.fill('Appréhension/saisie', 'Oui')
-      cy.fill('Mise en demeure', 'Oui')
-      cy.fill('NATINF', ["1508 Execution d'un travail dissimule"])
       cy.fill('Nb de cibles avec cette infraction', 1)
+      cy.clickButton("Valider l'infraction")
 
-      cy.getDataCy('control-open-by').type('ABC')
+      cy.getDataCy('control-open-by').scrollIntoView().type('ABC', { force: true })
       cy.wait(250)
 
       cy.wait('@updateMission').then(({ request, response }) => {
@@ -625,9 +615,9 @@ context('Side Window > Mission Form > Mission actions', () => {
         expect(requestInfraction.vesselSize).equal(12.12)
         expect(requestInfraction.vesselType).equal('Porte-conteneur')
         expect(requestInfraction.infractionType).equal('WITH_REPORT')
-        expect(requestInfraction.administrativeResponse).equal('SANCTION')
-        expect(requestInfraction.seizure).equal('YES')
-        expect(requestInfraction.formalNotice).equal('YES')
+        expect(requestInfraction.offenseReport).equal(true)
+        expect(requestInfraction.seizure).equal(true)
+        expect(requestInfraction.formalNotice).equal(true)
         expect(requestInfraction.natinf).to.deep.equal(['1508'])
         expect(requestInfraction.nbTarget).equal(1)
 
@@ -644,9 +634,9 @@ context('Side Window > Mission Form > Mission actions', () => {
         expect(responseInfraction.vesselSize).equal(12.12)
         expect(responseInfraction.vesselType).equal('Porte-conteneur')
         expect(responseInfraction.infractionType).equal('WITH_REPORT')
-        expect(responseInfraction.administrativeResponse).equal('SANCTION')
-        expect(responseInfraction.seizure).equal('YES')
-        expect(responseInfraction.formalNotice).equal('YES')
+        expect(responseInfraction.offenseReport).equal(true)
+        expect(responseInfraction.seizure).equal(true)
+        expect(responseInfraction.formalNotice).equal(true)
         expect(responseInfraction.natinf).to.deep.equal(['1508'])
         expect(responseInfraction.nbTarget).equal(1)
 
@@ -662,9 +652,7 @@ context('Side Window > Mission Form > Mission actions', () => {
 
   it('Should display target type if there are no identity informations when adding an infraction', () => {
     createPendingMission().then(({ body }) => {
-      const mission = body
-
-      cy.intercept('PUT', `/bff/v1/missions/${mission.id}`).as('updateMission')
+      cy.intercept('PUT', `/bff/v1/missions/${body.id}`).as('updateMission')
 
       // Add a control
       cy.clickButton('Ajouter')
@@ -673,70 +661,65 @@ context('Side Window > Mission Form > Mission actions', () => {
 
       cy.fill('Nb total de contrôles', 1)
       cy.fill('Type de cible', 'Personne morale')
-      cy.clickButton('+ Ajouter un contrôle avec infraction')
-      // Fill mandatory fields
-      cy.fill("Type d'infraction", 'Avec PV')
-      cy.fill('Réponse administrative', 'Sanction')
-      cy.fill('Mise en demeure', 'Oui')
-      cy.fill('NATINF', ["1508 Execution d'un travail dissimule"])
+      createInfraction({ targetType: TargetTypeEnum.COMPANY })
       cy.clickButton("Valider l'infraction")
 
       // cases without identification
-      cy.getDataCy('infraction-0-identification').contains('1 personne morale')
+      cy.getDataCy('infraction-identification').contains('1 personne morale')
 
       cy.fill('Type de cible', 'Personne physique')
-      cy.getDataCy('infraction-0-identification').contains('1 personne physique')
+      cy.getDataCy('infraction-identification').contains('1 personne physique')
 
       cy.fill('Type de cible', 'Véhicule')
-      cy.getDataCy('infraction-0-identification').contains('1 véhicule - Type non renseigné')
+      cy.getDataCy('infraction-identification').contains('1 véhicule - Type non renseigné')
 
       cy.fill('Type de véhicule', 'Navire')
-      cy.getDataCy('infraction-0-identification').contains('1 véhicule - Navire')
+      cy.getDataCy('infraction-identification').contains('1 véhicule - Navire')
 
       // cases with identification
       // Company
       cy.fill('Type de cible', 'Personne morale')
-      cy.clickButton("Modifier l'infraction")
+      cy.clickButton('Modifier la cible')
       cy.fill('Identité de la personne contrôlée', 'John Doe')
-      cy.clickButton("Valider l'infraction")
-      cy.getDataCy('infraction-0-identification').contains('John Doe')
+      cy.clickButton('Valider la cible')
+      cy.getDataCy('infraction-identification').contains('John Doe')
 
-      cy.clickButton("Modifier l'infraction")
+      cy.clickButton('Modifier la cible')
       cy.fill('Nom de la personne morale', 'World company')
-      cy.clickButton("Valider l'infraction")
-      cy.getDataCy('infraction-0-identification').contains('World company - John Doe')
+      cy.clickButton('Valider la cible')
+      cy.getDataCy('infraction-identification').contains('World company - John Doe')
 
       // Individual
       cy.fill('Type de cible', 'Personne physique')
-      cy.getDataCy('infraction-0-identification').contains('John Doe')
+      cy.getDataCy('infraction-identification').contains('John Doe')
 
       // Vehicle
       cy.fill('Type de cible', 'Véhicule')
       cy.fill('Type de véhicule', 'Navire')
 
-      cy.clickButton("Modifier l'infraction")
+      cy.clickButton('Modifier la cible')
       cy.fill('Immatriculation', 'ABC123')
-      cy.clickButton("Valider l'infraction")
-      cy.getDataCy('infraction-0-identification').contains('ABC123')
+      cy.clickButton('Valider la cible')
+      cy.getDataCy('infraction-identification').contains('ABC123')
 
-      cy.clickButton("Modifier l'infraction")
+      cy.clickButton('Modifier la cible')
       cy.fill('IMO', 'IMO123')
-      cy.clickButton("Valider l'infraction")
-      cy.getDataCy('infraction-0-identification').contains('IMO123')
+      cy.clickButton('Valider la cible')
+      cy.getDataCy('infraction-identification').contains('IMO123')
 
-      cy.clickButton("Modifier l'infraction")
+      cy.clickButton('Modifier la cible')
       cy.fill('MMSI', '123456789')
-      cy.clickButton("Valider l'infraction")
-      cy.getDataCy('infraction-0-identification').contains('123456789')
+      cy.clickButton('Valider la cible')
+      cy.getDataCy('infraction-identification').contains('123456789')
 
-      cy.clickButton("Modifier l'infraction")
+      cy.clickButton('Modifier la cible')
       cy.fill('Nom du navire', 'Le hollandais volant')
       cy.fill('Taille', 16)
-      cy.clickButton("Valider l'infraction")
-      cy.getDataCy('infraction-0-identification').contains('Le hollandais volant - 123456789 - 16')
+      cy.clickButton('Valider la cible')
+      cy.getDataCy('infraction-identification').contains('Le hollandais volant - 123456789 - 16')
 
       cy.fill('Type de véhicule', 'Autre véhicule marin')
-      cy.getDataCy('infraction-0-identification').contains('ABC123')
+      cy.getDataCy('infraction-identification').contains('ABC123')
 
       // delete created mission
       cy.clickButton('Supprimer la mission')
@@ -746,9 +729,7 @@ context('Side Window > Mission Form > Mission actions', () => {
 
   it('Should display number of infraction target and target type', () => {
     createPendingMission().then(({ body }) => {
-      const mission = body
-
-      cy.intercept('PUT', `/bff/v1/missions/${mission.id}`).as('updateMission')
+      cy.intercept('PUT', `/bff/v1/missions/${body.id}`).as('updateMission')
 
       // Add a control
       cy.clickButton('Ajouter')
@@ -757,14 +738,7 @@ context('Side Window > Mission Form > Mission actions', () => {
 
       cy.fill('Nb total de contrôles', 10)
       cy.fill('Type de cible', 'Personne morale')
-      cy.clickButton('+ Ajouter un contrôle avec infraction')
-      // Fill mandatory fields
-      cy.fill("Type d'infraction", 'Avec PV')
-      cy.fill('Mise en demeure', 'Oui')
-      cy.fill('Appréhension/saisie', 'Oui')
-      cy.fill('NATINF', ["1508 Execution d'un travail dissimule"])
-      cy.fill('Réponse administrative', 'Régularisation')
-      cy.fill('Nb de cibles avec cette infraction', 2)
+      createInfraction({ nbTarget: 2, targetType: TargetTypeEnum.COMPANY })
       cy.clickButton("Valider l'infraction")
 
       cy.getDataCy('mission-timeline-infractions-tags')
@@ -778,16 +752,10 @@ context('Side Window > Mission Form > Mission actions', () => {
                   expect(text).to.equal('8 RAS')
                   break
                 case 1:
-                  expect(text).to.equal('2 PV')
+                  expect(text).to.equal('2 RMA')
                   break
                 case 2:
-                  expect(text).to.equal('2 MED')
-                  break
-                case 3:
-                  expect(text).to.equal('2 RÉGUL. ADMIN')
-                  break
-                case 4:
-                  expect(text).to.equal('2 APPR./SAISIE')
+                  expect(text).to.equal('2 PV')
                   break
                 default:
                   break
@@ -796,13 +764,13 @@ context('Side Window > Mission Form > Mission actions', () => {
         })
 
       // cases without identification
-      cy.getDataCy('infraction-0-identification').contains('2 personnes morales')
+      cy.getDataCy('infraction-identification').contains('2 personnes morales')
 
       cy.fill('Type de cible', 'Personne physique')
-      cy.getDataCy('infraction-0-identification').contains('2 personnes physiques')
+      cy.getDataCy('infraction-identification').contains('2 personnes physiques')
 
       cy.fill('Type de cible', 'Véhicule')
-      cy.getDataCy('infraction-0-identification').contains('2 véhicules')
+      cy.getDataCy('infraction-identification').contains('2 véhicules')
 
       // delete created mission
       cy.clickButton('Supprimer la mission')
@@ -830,20 +798,13 @@ context('Side Window > Mission Form > Mission actions', () => {
       cy.fill('Type de cible', 'Véhicule')
       cy.fill('Type de véhicule', 'Navire')
 
-      cy.clickButton('+ Ajouter un contrôle avec infraction')
-      cy.fill('Navire absent de la base de données', true)
-      cy.fill('MMSI', '123456789')
-      cy.fill('Nom du navire', 'BALTIK')
-      cy.fill('IMO', 'IMO123')
-      cy.fill('Nom du capitaine', 'John Doe')
-      cy.clickOutside()
+      createInfraction()
+      cy.clickButton("Valider l'infraction")
+      cy.wait(250)
 
       cy.getDataCy('mission-0').first().click({ force: true })
       cy.getDataCy('mission-1').first().click({ force: true })
-      cy.get('input[name="envActions[0].infractions[0].mmsi"]').should('have.value', '123456789')
-      cy.get('input[name="envActions[0].infractions[0].vesselName"]').should('have.value', 'BALTIK')
-      cy.get('input[name="envActions[0].infractions[0].imo"]').should('have.value', 'IMO123')
-      cy.get('input[name="envActions[0].infractions[0].controlledPersonIdentity"]').should('have.value', 'John Doe')
+      cy.getDataCy('infraction-identification').contains('1 véhicule - BALTIK - 123456789 - 45')
 
       // delete created mission
       cy.clickButton('Supprimer la mission')
@@ -867,10 +828,10 @@ context('Side Window > Mission Form > Mission actions', () => {
       cy.fill('Type de cible', 'Véhicule')
       cy.fill('Type de véhicule', 'Navire')
 
-      cy.clickButton('+ Ajouter un contrôle avec infraction')
-
-      cy.fill("Type d'infraction", 'Avec PV')
-      cy.fill('Mise en demeure', 'Oui')
+      cy.clickButton('Ajouter une ou plusieurs cibles en infraction')
+      cy.clickButton('Procédire')
+      cy.fill("PV de constatation d'infraction", true)
+      cy.fill('Mise en demeure', true)
       // select suggested natinfs
       cy.getDataCy('natinf-selector-envActions[0].infractions[0]').click({ force: true })
       cy.contains('Suggestions par rapport aux sous-thématiques sélectionnées')
@@ -880,9 +841,10 @@ context('Side Window > Mission Form > Mission actions', () => {
       cy.wait(250)
 
       // Type to retrieve all natinfs
-      cy.fill('NATINF', ["1508 Execution d'un travail dissimule"])
+      cy.fill("Qualification d'infraction (obligatoire sauf si en attente)", ["1508 Execution d'un travail dissimule"])
+      cy.clickButton("Valider l'infraction")
 
-      cy.getDataCy('control-open-by').type('ABC', { force: true })
+      cy.getDataCy('control-open-by').scrollIntoView().type('ABC', { force: true })
       cy.wait(250)
 
       cy.wait('@updateMission').then(({ request, response }) => {

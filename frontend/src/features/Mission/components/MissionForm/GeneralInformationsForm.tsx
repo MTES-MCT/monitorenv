@@ -28,9 +28,6 @@ import {
   MissionSourceEnum,
   missionTypeEnum
 } from '../../../../domain/entities/missions'
-import { useAppSelector } from '../../../../hooks/useAppSelector'
-import { getMissionPageRoute } from '../../../../utils/routes'
-import { getMissionTitle, getNewMissionTitle, isMissionNew } from '../../utils'
 import { MissionStatusTag } from '../MissionStatusTag'
 import { HIDDEN_ERROR } from './constants'
 import { ControlUnitsForm } from './ControlUnitsForm'
@@ -45,21 +42,11 @@ export function GeneralInformationsForm({
   onCreateDashboard: () => void
 }) {
   const { newWindowContainerRef } = useNewWindow()
-
-  const currentPath = useAppSelector(state => state.sideWindow.currentPath)
-
   const { errors, setFieldValue, values } = useFormikContext<Mission>()
+
   const missionTypeOptions = Object.entries(missionTypeEnum).map(([key, val]) => ({ label: val.libelle, value: key }))
 
   const hasMissionOrderOptions = Object.values(hasMissionOrderLabels)
-
-  const routeParams = getMissionPageRoute(currentPath)
-  const missionIsNewMission = useMemo(() => isMissionNew(routeParams?.params?.id), [routeParams?.params?.id])
-
-  const title = useMemo(
-    () => (missionIsNewMission ? getNewMissionTitle(values) : getMissionTitle(values)),
-    [missionIsNewMission, values]
-  )
 
   const missionIsFromMonitorFish =
     values.missionSource === MissionSourceEnum.MONITORFISH || values.missionSource === MissionSourceEnum.POSEIDON_CNSP
@@ -85,12 +72,16 @@ export function GeneralInformationsForm({
   return (
     <StyledContainer>
       <StyledHeader>
-        <FormTitle>{title}</FormTitle>
+        <FormTitle>Info. générales</FormTitle>
         <Button accent={Accent.SECONDARY} onClick={() => onCreateDashboard()}>
-          Créer un tableau de bord
+          Créer tableau de bord
         </Button>
       </StyledHeader>
       <Separator />
+      <StyledTagsContainer>
+        <MissionStatusTag status={missionStatus} />
+        <CompletionStatusTag completion={missionCompletion} />
+      </StyledTagsContainer>
 
       <StyledFormWrapper>
         <div>
@@ -105,7 +96,7 @@ export function GeneralInformationsForm({
                   isErrorMessageHidden
                   isRequired
                   isStringDate
-                  label="Date de début (UTC)"
+                  label="Début de mission"
                   name="startDateTimeUtc"
                   onChange={updateMissionDateTime}
                   withTime
@@ -119,7 +110,7 @@ export function GeneralInformationsForm({
                   isErrorMessageHidden
                   isRequired
                   isStringDate
-                  label="Date de fin (UTC)"
+                  label="Fin de mission"
                   name="endDateTimeUtc"
                   withTime
                 />
@@ -132,10 +123,6 @@ export function GeneralInformationsForm({
                 <FieldError>{errors.endDateTimeUtc}</FieldError>
               )}
             </div>
-            <StyledTagsContainer>
-              <MissionStatusTag status={missionStatus} />
-              <CompletionStatusTag completion={missionCompletion} />
-            </StyledTagsContainer>
           </DatesAndTagsContainer>
           <NoteworthyCheckbox label="Opération marquante" name="isNoteworthy" />
         </div>
@@ -223,12 +210,7 @@ const StyledHeader = styled.div`
 `
 const StyledTagsContainer = styled.div`
   display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
   gap: 8px;
-  > span {
-    align-self: end;
-  }
 `
 const DatesAndTagsContainer = styled.div`
   align-items: start;

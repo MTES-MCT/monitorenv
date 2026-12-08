@@ -1,15 +1,14 @@
 import { useGetNatinfsQuery, useLazyGetThemesNatinfsQuery } from '@api/natinfsAPI'
-import { NatinfSelectedOption } from '@features/Mission/components/MissionForm/ActionForm/ControlForm/InfractionForm/NatinfSelectedOption'
+import { NatinfSelectedOption } from '@features/Mission/components/MissionForm/ActionForm/ControlForm/InfractionForm/Result/NatinfSelectedOption'
 import { CustomSearch, MultiSelect } from '@mtes-mct/monitor-ui'
 import { useField } from 'formik'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import styled from 'styled-components'
 
-import type { Infraction } from '../../../../../../../domain/entities/missions'
-import type { NatinfType } from 'domain/entities/natinfs'
+import type { Infraction } from '../../../../../../../../domain/entities/missions'
+import type { NatinfType } from '../../../../../../../../domain/entities/natinfs'
 
 type NatinfSelectorProps = {
-  infractionPath: string
   themesIds?: number[]
 }
 
@@ -24,8 +23,8 @@ const sortNatinf = (a: NatinfType, b: NatinfType) => {
   return 0
 }
 
-export function NatinfSelector({ infractionPath, themesIds }: NatinfSelectorProps) {
-  const [natinfField, meta, natinfHelpers] = useField<Infraction['natinf']>(`${infractionPath}.natinf`)
+export function NatinfSelector({ themesIds }: NatinfSelectorProps) {
+  const [natinfField, meta, natinfHelpers] = useField<Infraction['natinf']>(`natinf`)
   const [themesNatinfs, setThemesNatinfs] = useState<NatinfType[]>()
   const [isSearching, setIsSearching] = useState<boolean>(false)
   const { data: allNatinfs, isError, isLoading } = useGetNatinfsQuery()
@@ -92,12 +91,12 @@ export function NatinfSelector({ infractionPath, themesIds }: NatinfSelectorProp
       block
       customRenderMenuItem={customRenderMenuItem}
       customSearch={customSearch}
-      data-cy={`natinf-selector-${infractionPath}`}
+      data-cy="natinf-selector"
       error={meta.error}
       groupBy={hasSuggestedNatinfs ? 'title' : undefined}
       isErrorMessageHidden
       isRequired
-      label="NATINF"
+      label="Qualification d'infraction (obligatoire sauf si en attente)"
       name="infraction-natinf"
       onChange={setValue}
       onSearch={onSearch}

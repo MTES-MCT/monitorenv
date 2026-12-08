@@ -17,11 +17,8 @@ import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.EnvActionContr
 import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.EnvActionNoteEntity
 import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.ActionTargetTypeEnum
 import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.EnvActionControlEntity
-import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.infraction.AdministrativeResponseEnum
-import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.infraction.FormalNoticeEnum
 import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.infraction.InfractionEntity
 import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.infraction.InfractionTypeEnum
-import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.infraction.SeizureTypeEnum
 import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionSurveillance.EnvActionSurveillanceEntity
 import fr.gouv.cacem.monitorenv.domain.use_cases.missionTag.fixtures.MissionTagFixture.Companion.aMissionTagEntity
 import fr.gouv.cacem.monitorenv.domain.use_cases.missions.dtos.MissionDetailsDTO
@@ -1124,20 +1121,20 @@ class JpaMissionRepositoryITests : AbstractDBTests() {
         val infraction =
             InfractionEntity(
                 id = "a4d8cd64-ee6e-4dba-ae5d-f6a41395b52a",
-                administrativeResponse = AdministrativeResponseEnum.SANCTION,
+                administrativeSanction = true,
                 natinf = listOf("53432"),
                 observations = "This is an infraction",
                 registrationNumber = "REGISTRATION NUM",
                 companyName = "ACME inc.",
                 infractionType = InfractionTypeEnum.WITHOUT_REPORT,
-                formalNotice = FormalNoticeEnum.NO,
+                formalNotice = false,
                 controlledPersonIdentity = "Dick Hoover",
                 vesselType = VesselTypeEnum.FISHING.name,
                 vesselSize = 23,
                 vesselName = "Vessel Name",
                 mmsi = "123456789",
                 imo = "987654321",
-                seizure = SeizureTypeEnum.NO,
+                seizure = false,
             )
         val controlAction =
             EnvActionControlEntity(

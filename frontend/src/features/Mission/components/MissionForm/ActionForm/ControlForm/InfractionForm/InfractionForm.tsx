@@ -1,167 +1,107 @@
-import { Tooltip } from '@components/Tooltip'
-import { NewInfractionSchema } from '@features/Mission/components/MissionForm/Schemas/Infraction'
-import { Accent, Button, FormikMultiRadio, FormikNumberInput, FormikTextarea, Icon } from '@mtes-mct/monitor-ui'
-import { getThemeAndSubthemeIds } from '@utils/getThemesAsOptions'
-import {
-  administrativeResponseOptions,
-  formalNoticeLabels,
-  type Infraction,
-  infractionSeizureLabels,
-  infractionTypeLabels
-} from 'domain/entities/missions'
-import { TargetTypeEnum } from 'domain/entities/targetType'
-import { useField } from 'formik'
-import { type MouseEventHandler } from 'react'
+import { InfractionCard } from '@features/Mission/components/MissionForm/ActionForm/ControlForm/InfractionCard'
+import { Identification } from '@features/Mission/components/MissionForm/ActionForm/ControlForm/InfractionCard/Identification'
+import { Infractions } from '@features/Mission/components/MissionForm/ActionForm/ControlForm/InfractionCard/Infractions'
+import { FormButtons } from '@features/Mission/components/MissionForm/ActionForm/ControlForm/InfractionForm/FormButtons'
+import { Title } from '@features/Mission/components/MissionForm/ActionForm/ControlForm/InfractionForm/Title'
+import { type EnvActionControl, type NewInfraction } from 'domain/entities/missions'
+import { useFormikContext } from 'formik'
 import styled from 'styled-components'
 
-import { InfractionFormHeaderCompany } from './InfractionFormHeaderCompany'
-import { InfractionFormHeaderIndividual } from './InfractionFormHeaderIndividual'
-import { InfractionFormHeaderVehicle } from './InfractionFormHeaderVehicle'
-import { NatinfSelector } from './NatinfSelector'
+import { Result } from './Result'
+import { Target } from './Target'
 
-import type { ThemeFromAPI } from '../../../../../../../domain/entities/themes'
-
-const infractionTypeOptions = Object.values(infractionTypeLabels).map(o => ({ label: o.libelle, value: o.code }))
-const formalNoticeOptions = Object.values(formalNoticeLabels).map(o => ({ label: o.libelle, value: o.code }))
-const infractionSeizureOptions = Object.values(infractionSeizureLabels).map(o => ({ label: o.libelle, value: o.code }))
+export type InfractionFormMode = 'ALL' | 'TARGET_ONLY' | 'INFRACTION_ONLY'
 
 type InfractionFormProps = {
-  currentInfractionIndex: number
-  envActionIndex: number
-  removeInfraction: MouseEventHandler
-  validateInfraction: MouseEventHandler
+  canAddInfraction: boolean
+  control: EnvActionControl | undefined
+  isEditing: boolean
+  mode: InfractionFormMode
+  onCancel: () => void
+  onDuplicate: (infraction: NewInfraction) => void
+  onEdit: (mode: InfractionFormMode) => void
+  onRemove: () => void
+  onValidate: () => void
 }
 
 export function InfractionForm({
-  currentInfractionIndex,
-  envActionIndex,
-  removeInfraction,
-  validateInfraction
+  canAddInfraction,
+  control,
+  isEditing,
+  mode,
+  onCancel,
+  onDuplicate,
+  onEdit,
+  onRemove,
+  onValidate
 }: InfractionFormProps) {
-  const infractionPath = `envActions[${envActionIndex}].infractions[${currentInfractionIndex}]`
-  const [infraction] = useField<Infraction>(infractionPath)
-  const [actionTargetField] = useField<string>(`envActions.${envActionIndex}.actionTargetType`)
-  const [themesField] = useField<ThemeFromAPI[]>(`envActions.${envActionIndex}.themes`)
-  const [nbTarget] = useField<number>(`${infractionPath}.nbTarget`)
-
-  const isValid = () => {
-    try {
-      NewInfractionSchema.validateSync(infraction.value)
-
-      return true
-    } catch (error) {
-      return false
-    }
-  }
-
-  const disableIdentificationFields = nbTarget.value > 1
+  const { values: draftInfraction } = useFormikContext<NewInfraction>()
 
   return (
-    <FormWrapper data-cy="infraction-form">
-      {actionTargetField.value === TargetTypeEnum.VEHICLE && (
-        <InfractionFormHeaderVehicle
-          envActionIndex={envActionIndex}
-          infractionPath={infractionPath}
-          isDisabled={disableIdentificationFields}
+    <>
+      <Title isEditing={isEditing} />
+      {isEditing ? (
+        <>
+          {mode === 'TARGET_ONLY' && (
+            <>
+              <FormWrapper data-cy="infraction-form">
+                <Target control={control} nbTarget={draftInfraction.nbTarget} />
+                <FormButtons mode={mode} onCancel={onCancel} onValidate={onValidate} />
+              </FormWrapper>
+              <Infractions infraction={draftInfraction} onEdit={onEdit} onRemove={onRemove} />
+            </>
+          )}
+
+          {mode === 'INFRACTION_ONLY' && (
+            <>
+              <Identification
+                canAddInfraction={canAddInfraction}
+                control={control}
+                infraction={draftInfraction}
+                onDuplicate={onDuplicate}
+                onEdit={onEdit}
+                onRemove={onRemove}
+              />
+              <FormWrapper data-cy="infraction-form">
+                <Result themes={control?.themes} />
+                <FormButtons mode={mode} onCancel={onCancel} onValidate={onValidate} />
+              </FormWrapper>
+            </>
+          )}
+
+          {mode === 'ALL' && (
+            <FormWrapper>
+              <Target control={control} nbTarget={draftInfraction.nbTarget} />
+              <Separator />
+              <Result themes={control?.themes} />
+              <FormButtons mode={mode} onCancel={onCancel} onValidate={onValidate} />
+            </FormWrapper>
+          )}
+        </>
+      ) : (
+        <InfractionCard
+          key={draftInfraction.id}
+          canAddInfraction={canAddInfraction}
+          control={control}
+          infraction={draftInfraction}
+          onDuplicate={duplicateInfraction => onDuplicate(duplicateInfraction)}
+          onEdit={formMode => onEdit(formMode)}
+          onRemove={onRemove}
         />
       )}
-
-      {actionTargetField.value === TargetTypeEnum.COMPANY && (
-        <InfractionFormHeaderCompany infractionPath={infractionPath} isDisabled={disableIdentificationFields} />
-      )}
-
-      {actionTargetField.value === TargetTypeEnum.INDIVIDUAL && (
-        <InfractionFormHeaderIndividual infractionPath={infractionPath} isDisabled={disableIdentificationFields} />
-      )}
-
-      <FormikMultiRadio
-        isErrorMessageHidden
-        isInline
-        isRequired
-        label="Type d'infraction"
-        name={`${infractionPath}.infractionType`}
-        options={infractionTypeOptions}
-      />
-
-      <FormikMultiRadio
-        isErrorMessageHidden
-        isInline
-        isRequired
-        label="Réponse administrative"
-        name={`${infractionPath}.administrativeResponse`}
-        options={administrativeResponseOptions}
-      />
-
-      <FormikMultiRadio
-        isErrorMessageHidden
-        isInline
-        isRequired
-        label="Appréhension/saisie"
-        name={`${infractionPath}.seizure`}
-        options={infractionSeizureOptions}
-      />
-
-      <FormikMultiRadio
-        isErrorMessageHidden
-        isInline
-        isRequired
-        label="Mise en demeure"
-        name={`${infractionPath}.formalNotice`}
-        options={formalNoticeOptions}
-      />
-
-      <NatinfSelector infractionPath={infractionPath} themesIds={getThemeAndSubthemeIds(themesField.value)} />
-
-      <FormikTextarea label="Observations" name={`${infractionPath}.observations`} />
-
-      <NbTargetWrapper>
-        <NbTargetInput
-          data-cy="infraction-form-nbTarget"
-          isRequired
-          label="Nb de cibles avec cette infraction"
-          min={1}
-          name={`${infractionPath}.nbTarget`}
-        />
-        <StyledTooltip Icon={Icon.AttentionFilled} isSideWindow orientation="TOP_LEFT">
-          Ne déclarez plusieurs cibles dans une infraction que dans le cas où les unités n&apos;ont pas transmis de
-          données permettant de les identifier (nom, immatriculation…)
-        </StyledTooltip>
-      </NbTargetWrapper>
-
-      <ButtonContainer>
-        <Button accent={Accent.TERTIARY} onClick={removeInfraction}>
-          Supprimer l&apos;infraction
-        </Button>
-        <Button data-cy="infraction-form-validate" disabled={!isValid()} onClick={validateInfraction}>
-          Valider l&apos;infraction
-        </Button>
-      </ButtonContainer>
-    </FormWrapper>
+    </>
   )
 }
 
 const FormWrapper = styled.div`
-  background: ${p => p.theme.color.white};
+  background-color: ${p => p.theme.color.cultured};
+  border: 1px solid ${p => p.theme.color.gainsboro};
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding: 32px;
+  gap: 16px;
+  padding: 16px;
 `
 
-const ButtonContainer = styled.div`
-  display: flex;
-  gap: 16px;
-  justify-content: flex-end;
-`
-const NbTargetWrapper = styled.div`
-  display: flex;
-  gap: 8px;
-  align-items: end;
-`
-const StyledTooltip = styled(Tooltip)`
-  display: flex;
-  width: 50%;
-`
-const NbTargetInput = styled(FormikNumberInput)`
-  width: 48.5%;
+export const Separator = styled.div`
+  border-bottom: 2px solid ${p => p.theme.color.gainsboro};
 `

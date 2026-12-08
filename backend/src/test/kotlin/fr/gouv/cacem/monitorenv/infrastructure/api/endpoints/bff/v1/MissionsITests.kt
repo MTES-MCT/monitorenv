@@ -17,7 +17,6 @@ import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.ActionTypeEnum
 import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.EnvActionControlPlanEntity
 import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.ActionTargetTypeEnum
 import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.EnvActionControlEntity
-import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.infraction.FormalNoticeEnum
 import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.infraction.InfractionTypeEnum
 import fr.gouv.cacem.monitorenv.domain.entities.reporting.ReportingEntity
 import fr.gouv.cacem.monitorenv.domain.entities.reporting.ReportingTypeEnum
@@ -425,7 +424,7 @@ class MissionsITests {
             ).andExpect(
                 jsonPath(
                     "$[0].envActions[0].infractions[0].formalNotice",
-                    equalTo(FormalNoticeEnum.NO.toString()),
+                    equalTo(false),
                 ),
             ).andExpect(
                 jsonPath(
@@ -700,7 +699,7 @@ class MissionsITests {
             ).andExpect(
                 jsonPath(
                     "$.envActions[0].infractions[0].formalNotice",
-                    equalTo(FormalNoticeEnum.NO.toString()),
+                    equalTo(false),
                 ),
             ).andExpect(
                 jsonPath(

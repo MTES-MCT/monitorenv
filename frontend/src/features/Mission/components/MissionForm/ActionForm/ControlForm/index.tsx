@@ -1,6 +1,5 @@
 import { actionFactory } from '@features/Mission/Missions.helpers'
 import { useAppDispatch } from '@hooks/useAppDispatch'
-import { useAppSelector } from '@hooks/useAppSelector'
 import {
   Accent,
   Button,
@@ -42,7 +41,7 @@ import { VehicleTypeSelector } from '../../../../../commonComponents/VehicleType
 import { getFormattedReportingId } from '../../../../../Reportings/utils'
 import { HIDDEN_ERROR } from '../../constants'
 import { useMissionAndActionsCompletion } from '../../hooks/useMissionAndActionsCompletion'
-import { getNumberOfInfractionTarget, missionFormsActions } from '../../slice'
+import { missionFormsActions } from '../../slice'
 import { Separator } from '../../style'
 import { MissingFieldsText } from '../MissingFieldsText'
 import {
@@ -87,13 +86,6 @@ export function ControlForm({
 
   const currentActionErrors = (errors.envActions?.[envActionIndex] ?? undefined) as
     FormikErrors<EnvActionControl> | undefined
-
-  const numberOfInfractionTarget = useAppSelector(state => getNumberOfInfractionTarget(state.missionForms))
-
-  const canAddInfraction =
-    (actionNumberOfControls ?? 0) > numberOfInfractionTarget &&
-    ((actionTargetType === TargetTypeEnum.VEHICLE && vehicleType !== undefined) ||
-      (actionTargetType !== undefined && actionTargetType !== TargetTypeEnum.VEHICLE))
 
   const reportingAsOptions = useMemo(
     () =>
@@ -446,16 +438,19 @@ export function ControlForm({
             value={vehicleType}
           />
         </ActionSummary>
-
         <FieldArray
           name={`envActions[${envActionIndex}].infractions`}
-          render={({ form, push, remove }) => (
+          render={({ push, remove, replace }) => (
             <InfractionsForm
-              canAddInfraction={canAddInfraction}
-              envActionIndex={envActionIndex}
-              form={form}
-              push={push}
-              remove={remove}
+              control={currentAction}
+              onRemove={index => remove(index)}
+              onValidate={(index, infraction) => {
+                if (index < (currentAction?.infractions ?? []).length) {
+                  replace(index, infraction)
+                } else {
+                  push(infraction)
+                }
+              }}
             />
           )}
           validateOnChange={false}
