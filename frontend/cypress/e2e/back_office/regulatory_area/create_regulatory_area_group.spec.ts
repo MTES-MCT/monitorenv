@@ -17,12 +17,13 @@ context('Back Office > Regulatory Area > Create Regulatory Area Group', () => {
       if (!response) {
         assert.fail('response is undefined.')
       }
+
       assert.equal(response.statusCode, 200)
       cy.getDataCy('back-office-banner-stack').should('be.visible')
       cy.getDataCy('back-office-banner-stack').contains(
         'Le groupe de réglementations "Nouveau groupe - Quelque part" a bien été enregistré.'
       )
-      cy.url().should('include', `/regulatory_area_group/${response.body.id}`)
+      cy.url().should('include', `/regulatory_area_group/${response.body.group.id}`)
       cy.contains('button', 'Ajouter une réglementation').should('not.be.disabled')
     })
   })
