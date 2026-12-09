@@ -29,6 +29,8 @@ export function Tooltip({
   const ref = useRef<HTMLDivElement>(null)
   const refLeftPosition = ref.current?.getBoundingClientRect().left ?? 0
   const refTopPosition = ref.current?.getBoundingClientRect().top ?? 0
+  const linkTextRef = useRef<HTMLSpanElement>(null)
+  const linkTextRect = linkTextRef.current?.getBoundingClientRect()
   const [isVisible, setIsVisible] = useState<boolean>(false)
   const id = useId()
 
@@ -39,6 +41,7 @@ export function Tooltip({
       <Wrapper ref={ref}>
         {linkText ? (
           <LinkText
+            ref={linkTextRef}
             aria-describedby={id}
             color={color}
             onBlur={() => setIsVisible(false)}
@@ -69,6 +72,7 @@ export function Tooltip({
         createPortal(
           <StyledTooltip
             $left={refLeftPosition}
+            $linkTextRect={linkTextRect}
             $orientation={orientation}
             $top={refTopPosition}
             className={className}
@@ -85,6 +89,7 @@ export function Tooltip({
 
 const StyledTooltip = styled.div<{
   $left: number
+  $linkTextRect: DOMRect | undefined
   $orientation: 'BOTTOM_RIGHT' | 'TOP_LEFT' | 'BOTTOM_LEFT'
   $top: number
 }>`
@@ -95,7 +100,12 @@ const StyledTooltip = styled.div<{
   font-weight: normal;
   padding: 4px 8px;
   position: fixed;
+  top: ${p => p.$top}px;
   ${p => {
+    if (p.$linkTextRect && p.$orientation === 'BOTTOM_RIGHT') {
+      return `top: ${p.$linkTextRect.bottom + 4}px; left: ${p.$linkTextRect.right}px;`
+    }
+
     switch (p.$orientation) {
       case 'BOTTOM_RIGHT':
         return `transform: translate(-100%, 24px); left: calc(${p.$left}px + 24px);`
@@ -107,7 +117,6 @@ const StyledTooltip = styled.div<{
         return `transform: translate(-100%, 24px); left: calc(${p.$left}px + 24px);`
     }
   }}
-  top: ${p => p.$top}px;
   max-width: 310px;
   pointer-events: none;
   z-index: 5;

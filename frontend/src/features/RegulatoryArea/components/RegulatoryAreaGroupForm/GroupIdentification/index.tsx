@@ -37,8 +37,7 @@ export function GroupIdentification({
   const { errors, initialValues, setFieldValue, values } = useFormikContext<RegulatoryArea.RegulatoryAreaGroupToApi>()
   const changedFields = getChangedPropagatedFields(values, initialValues)
 
-  const isQuestionDisplayed = (field: RegulatoryAreaGroupFields) =>
-    !isNew && needsAnswer(field) && propagation[field]?.applyToExistingAreas === undefined
+  const isQuestionDisplayed = (field: RegulatoryAreaGroupFields) => !isNew && needsAnswer(field)
 
   const isGroupValueOnlyMessageDisplayed = (field: RegulatoryAreaGroupFields) =>
     !isNew &&
@@ -76,6 +75,7 @@ export function GroupIdentification({
 
       {isQuestionDisplayed('THEMES') && (
         <InformativeMessageForCopyData
+          activeButton={propagation.THEMES?.applyToExistingAreas}
           field="THEMES"
           onConfirm={() => setApplyToExistingAreas('THEMES', true)}
           onReject={() => setApplyToExistingAreas('THEMES', false)}
@@ -93,6 +93,7 @@ export function GroupIdentification({
       )}
       {isQuestionDisplayed('TAGS') && (
         <InformativeMessageForCopyData
+          activeButton={propagation.TAGS?.applyToExistingAreas}
           field="TAGS"
           onConfirm={() => setApplyToExistingAreas('TAGS', true)}
           onReject={() => setApplyToExistingAreas('TAGS', false)}
@@ -179,6 +180,7 @@ export function GroupIdentification({
         <>
           {isQuestionDisplayed('RESUME') && (
             <InformativeMessageForCopyData
+              activeButton={propagation.RESUME?.applyToExistingAreas}
               field="RESUME"
               onConfirm={() => setApplyToExistingAreas('RESUME', true)}
               onReject={() => setApplyToExistingAreas('RESUME', false)}
@@ -225,6 +227,7 @@ export function GroupIdentification({
           )}
           {isQuestionDisplayed('PROHIBITION_PERIODS') && (
             <InformativeMessageForCopyData
+              activeButton={propagation.PROHIBITION_PERIODS?.applyToExistingAreas}
               field="PROHIBITION_PERIODS"
               onConfirm={() => setApplyToExistingAreas('PROHIBITION_PERIODS', true)}
               onReject={() => setApplyToExistingAreas('PROHIBITION_PERIODS', false)}
