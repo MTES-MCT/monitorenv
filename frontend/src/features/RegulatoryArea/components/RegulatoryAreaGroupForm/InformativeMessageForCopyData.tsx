@@ -7,6 +7,7 @@ import type { RegulatoryAreaGroupFields } from '@features/RegulatoryArea/hooks/u
 import type { RegulatoryArea } from '@features/RegulatoryArea/types'
 
 type InformativeMessageForCopyDataProps = {
+  activeButton?: boolean
   field: RegulatoryAreaGroupFields
   onConfirm: () => void
   onReject: () => void
@@ -15,6 +16,7 @@ type InformativeMessageForCopyDataProps = {
   title: string
 }
 export function InformativeMessageForCopyData({
+  activeButton,
   field,
   onConfirm,
   onReject,
@@ -30,12 +32,12 @@ export function InformativeMessageForCopyData({
         <ConflictingRegulatoryAreas field={field} regulatoryAreas={regulatoryAreas} title={title} />
       </div>
       <ButtonsWrapper>
-        <Button accent={Accent.TERTIARY} className="_active" Icon={Icon.Confirm} onClick={onConfirm}>
+        <StyledButton $isActive={activeButton} accent={Accent.TERTIARY} Icon={Icon.Confirm} onClick={onConfirm}>
           Oui
-        </Button>
-        <Button accent={Accent.TERTIARY} className="_active" Icon={Icon.Reject} onClick={onReject}>
+        </StyledButton>
+        <StyledButton $isActive={activeButton === false} accent={Accent.TERTIARY} Icon={Icon.Reject} onClick={onReject}>
           Non
-        </Button>
+        </StyledButton>
       </ButtonsWrapper>
     </Wrapper>
   )
@@ -52,12 +54,17 @@ const ButtonsWrapper = styled.div`
   align-self: flex-end;
   display: flex;
   margin-top: 16px;
-  > button > * {
-    color: ${p => p.theme.color.gunMetal};
-  }
 `
 const MessageTitle = styled.p`
   color: #45688a;
   font-weight: bold;
   margin-bottom: 8px;
+`
+
+const StyledButton = styled(Button)<{ $isActive?: boolean }>`
+  background-color: ${p => (p.$isActive ? p.theme.color.blueGray : 'transparent')};
+  border: 1px solid ${p => p.theme.color.blueGray};
+  > span {
+    color: ${p => (p.$isActive ? p.theme.color.white : p.theme.color.gunMetal)};
+  }
 `
