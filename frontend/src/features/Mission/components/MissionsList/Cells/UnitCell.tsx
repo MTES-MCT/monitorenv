@@ -2,7 +2,6 @@ import { ExpandedRowLabel, ExpandedRowList, ExpandedRowValue } from '@components
 import { getIconFromControlUnitResourceType } from '@features/ControlUnit/components/ControlUnitDialog/ControlUnitResourceList/utils'
 import { THEME } from '@mtes-mct/monitor-ui'
 import { type LegacyControlUnit } from 'domain/entities/legacyControlUnit'
-import { Fragment } from 'react'
 import styled from 'styled-components'
 
 export function UnitCell({ controlUnits }: { controlUnits: LegacyControlUnit[] }) {
@@ -24,7 +23,7 @@ export function UnitCell({ controlUnits }: { controlUnits: LegacyControlUnit[] }
         <li key={administration}>
           <ExpandedRowLabel>{administration}</ExpandedRowLabel>
           {units.map(unit => (
-            <Fragment key={unit.id}>
+            <Container key={unit.id}>
               <ExpandedRowValue>{unit.name}</ExpandedRowValue>
               {unit.resources.map(resource => {
                 const Icon = getIconFromControlUnitResourceType(resource.type)
@@ -37,7 +36,7 @@ export function UnitCell({ controlUnits }: { controlUnits: LegacyControlUnit[] }
                   </ExpandedRowValue>
                 )
               })}
-            </Fragment>
+            </Container>
           ))}
         </li>
       ))}
@@ -48,4 +47,7 @@ export function UnitCell({ controlUnits }: { controlUnits: LegacyControlUnit[] }
 const HAlign = styled.div`
   display: flex;
   align-items: center;
+`
+const Container = styled.div`
+  margin-top: 4px;
 `
