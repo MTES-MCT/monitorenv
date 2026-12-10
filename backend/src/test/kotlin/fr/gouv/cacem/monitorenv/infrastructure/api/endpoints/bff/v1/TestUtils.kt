@@ -24,6 +24,7 @@ class TestUtils {
                     mmsi = "123456789",
                     imo = "987654321",
                     seizure = false,
+                    nbTarget = 1,
                 ),
             )
     }

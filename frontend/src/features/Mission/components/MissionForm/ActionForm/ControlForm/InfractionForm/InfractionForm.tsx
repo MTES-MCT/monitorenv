@@ -35,7 +35,29 @@ export function InfractionForm({
   onRemove,
   onValidate
 }: InfractionFormProps) {
-  const { values: draftInfraction } = useFormikContext<NewInfraction>()
+  const { setValues, values: draftInfraction } = useFormikContext<NewInfraction>()
+
+  const handleRemoveResult = () => {
+    setValues({
+      ...draftInfraction,
+      administrativeBreachReport: false,
+      administrativeReport: false,
+      administrativeSanction: false,
+      alternativeToProsecution: false,
+      fixedFine: false,
+      formalNotice: false,
+      judgment: false,
+      natinf: [],
+      nbTarget: 1,
+      observations: undefined,
+      offenseReport: false,
+      otherAdministrativeReport: false,
+      otherReport: false,
+      regularization: false,
+      seizure: false
+    })
+    onEdit('INFRACTION_ONLY')
+  }
 
   return (
     <>
@@ -87,6 +109,7 @@ export function InfractionForm({
           onDuplicate={duplicateInfraction => onDuplicate(duplicateInfraction)}
           onEdit={formMode => onEdit(formMode)}
           onRemove={onRemove}
+          onRemoveResult={handleRemoveResult}
         />
       )}
     </>

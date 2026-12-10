@@ -418,6 +418,7 @@ export function ControlForm({
             label="Nb total de contrôles"
             min={1}
             name={`envActions.${envActionIndex}.actionNumberOfControls`}
+            style={{ flex: 1 }}
           />
 
           <TargetSelector

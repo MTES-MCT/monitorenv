@@ -43,5 +43,5 @@ export function TargetSelector({
 }
 
 const SelectorWrapper = styled.div`
-  width: 176px;
+  flex: 1;
 `

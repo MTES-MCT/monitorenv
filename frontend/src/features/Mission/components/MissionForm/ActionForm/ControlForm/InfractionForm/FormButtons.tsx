@@ -1,5 +1,5 @@
 import { NewInfractionSchema } from '@features/Mission/components/MissionForm/Schemas/Infraction'
-import { infractionWithoutReport, pendingInfraction } from '@features/Mission/Missions.helpers'
+import { infractionWithoutResult } from '@features/Mission/Missions.helpers'
 import { Accent, Button } from '@mtes-mct/monitor-ui'
 import { InfractionTypeEnum, type NewInfraction } from 'domain/entities/missions'
 import { useFormikContext } from 'formik'
@@ -27,17 +27,11 @@ export function FormButtons({ mode, onCancel, onValidate }: FormButtonsProps) {
   }
 
   const handleValidate = () => {
-    if (draftInfraction.infractionType === InfractionTypeEnum.WAITING) {
-      setValues(pendingInfraction(draftInfraction))
-      onValidate()
-
-      return
-    }
-    if (draftInfraction.infractionType === InfractionTypeEnum.WITHOUT_REPORT) {
-      setValues(infractionWithoutReport(draftInfraction))
-      onValidate()
-
-      return
+    if (
+      draftInfraction.infractionType === InfractionTypeEnum.WAITING ||
+      draftInfraction.infractionType === InfractionTypeEnum.WITHOUT_REPORT
+    ) {
+      setValues(infractionWithoutResult(draftInfraction))
     }
     onValidate()
   }
