@@ -250,9 +250,10 @@ context('Side Window > Mission List > Filter Bar', () => {
     cy.getDataCy('edit-mission-34').click({ force: true })
 
     cy.getDataCy('action-card').eq(3).click()
-    cy.clickButton("Modifier l'infraction")
+    cy.clickButton('Modifier la cible')
     cy.getDataCy('infraction-form-registrationNumber').should('have.value', 'BALTIK')
-    cy.getDataCy('quit-edit-mission').click()
+    cy.clickButton('Fermer')
+    cy.clickButton('Quitter sans enregistrer')
   })
 
   it('Should filter missions by mission tag', () => {

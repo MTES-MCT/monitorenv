@@ -2,9 +2,9 @@ import { getMissionCompletionFrontStatus, hasAtLeastOnUncompletedEnvAction } fro
 import {
   ActionTypeEnum,
   CompletionStatus,
-  getMissionStatus,
   type EnvActionControl,
   type EnvActionSurveillance,
+  getMissionStatus,
   type Mission
 } from 'domain/entities/missions'
 import { useFormikContext } from 'formik'
@@ -51,8 +51,6 @@ export function useMissionAndActionsCompletion() {
           [action.id]: 0
         }
       } catch (e: any) {
-        // if schema has errors
-
         return {
           ...actionsMissingFieldsCollection,
           [action.id]: e.errors?.length

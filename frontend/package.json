@@ -27,7 +27,7 @@
   },
   "dependencies": {
     "@gouvfr/dsfr": "1.15.4",
-    "@mtes-mct/monitor-ui": "24.64.0",
+    "@mtes-mct/monitor-ui": "24.67.0",
     "@react-pdf/renderer": "4.5.1",
     "@reduxjs/toolkit": "2.12.0",
     "@sentry/browser": "10.64.0",

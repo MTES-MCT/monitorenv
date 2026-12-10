@@ -1,22 +1,21 @@
 import { VesselTypeSelector } from '@features/commonComponents/VesselTypeSelector'
-import { StyledVesselForm } from '@features/Mission/components/MissionForm/ActionForm/ControlForm/InfractionForm/InfractionFormHeaderVehicle'
 import { VesselSearchForm } from '@features/Vessel/components/VesselSearchForm'
 import { isVesselsEnabled } from '@features/Vessel/utils'
 import { FormikNumberInput, FormikTextInput } from '@mtes-mct/monitor-ui'
-import { useField } from 'formik'
+import { useFormikContext } from 'formik'
 import { useState } from 'react'
 
-import type { Infraction } from '../../../../../../../domain/entities/missions'
+import { StyledVesselForm } from './InfractionFormHeaderVehicle'
+
+import type { Infraction } from '../../../../../../../../domain/entities/missions'
 
 type VesselFormProps = {
-  envActionIndex: number
+  envActionId: string | undefined
   isDisabled: boolean
-  path: string
 }
 
-export function InfractionVesselForm({ envActionIndex, isDisabled, path }: VesselFormProps) {
-  const [envActionId] = useField(`envActions.${envActionIndex}.id`)
-  const [{ value: infraction }] = useField<Infraction>(path)
+export function InfractionVesselForm({ envActionId, isDisabled }: VesselFormProps) {
+  const { values: infraction } = useFormikContext<Infraction>()
   const isUnknown =
     !infraction.vesselShipId &&
     !!(
@@ -34,12 +33,11 @@ export function InfractionVesselForm({ envActionIndex, isDisabled, path }: Vesse
     <>
       <VesselSearchForm
         batchId={infraction.vesselBatchId}
-        envActionId={envActionId.value}
+        envActionId={envActionId}
         isHistoryReadOnly
         isLight={false}
         isUnknown={isUnknownVessel}
         onIsUnknown={isChecked => setIsUnknownVessel(!!isChecked)}
-        path={path}
         rowNumber={infraction.vesselRowNumber}
         shipId={infraction.vesselShipId}
       />
@@ -51,7 +49,7 @@ export function InfractionVesselForm({ envActionIndex, isDisabled, path }: Vesse
               isErrorMessageHidden
               isUndefinedWhenDisabled
               label="MMSI"
-              name={`${path}.mmsi`}
+              name="mmsi"
             />
             <FormikTextInput
               data-cy="infraction-form-vesselName"
@@ -59,7 +57,7 @@ export function InfractionVesselForm({ envActionIndex, isDisabled, path }: Vesse
               isErrorMessageHidden
               isUndefinedWhenDisabled
               label="Nom du navire"
-              name={`${path}.vesselName`}
+              name="vesselName"
             />
           </StyledVesselForm>
           <StyledVesselForm>
@@ -68,7 +66,7 @@ export function InfractionVesselForm({ envActionIndex, isDisabled, path }: Vesse
               isErrorMessageHidden
               isUndefinedWhenDisabled
               label="IMO"
-              name={`${path}.imo`}
+              name="imo"
             />
             <FormikTextInput
               data-cy="infraction-form-controlledPersonIdentity"
@@ -76,7 +74,7 @@ export function InfractionVesselForm({ envActionIndex, isDisabled, path }: Vesse
               isErrorMessageHidden
               isUndefinedWhenDisabled
               label="Nom du capitaine"
-              name={`${path}.controlledPersonIdentity`}
+              name="controlledPersonIdentity"
             />
           </StyledVesselForm>
           <StyledVesselForm>
@@ -86,7 +84,7 @@ export function InfractionVesselForm({ envActionIndex, isDisabled, path }: Vesse
               isErrorMessageHidden
               isUndefinedWhenDisabled
               label="Immatriculation"
-              name={`${path}.registrationNumber`}
+              name="registrationNumber"
             />
             <FormikNumberInput
               data-cy="infraction-form-vessel-size"
@@ -94,11 +92,11 @@ export function InfractionVesselForm({ envActionIndex, isDisabled, path }: Vesse
               isErrorMessageHidden
               isUndefinedWhenDisabled
               label="Taille"
-              name={`${path}.vesselSize`}
+              name="vesselSize"
             />
           </StyledVesselForm>
           <StyledVesselForm>
-            <VesselTypeSelector disabled={isDisabled} name={`${path}.vesselType`} style={{ flex: '0 1 48.5%' }} />
+            <VesselTypeSelector disabled={isDisabled} name="vesselType" style={{ flex: '0 1 48.5%' }} />
           </StyledVesselForm>
         </>
       )}

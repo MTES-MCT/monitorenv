@@ -1,6 +1,5 @@
 /* eslint-disable react/jsx-props-no-spreading */
 import { Select } from '@mtes-mct/monitor-ui'
-import { type MutableRefObject, useRef } from 'react'
 import styled from 'styled-components'
 
 import { vehicleTypeLabels } from '../../../domain/entities/vehicleType'
@@ -27,11 +26,10 @@ export function VehicleTypeSelector({
   onChange,
   value
 }: VehicleTypeSelectorProps) {
-  const vehicleTypeSelectorRef = useRef() as MutableRefObject<HTMLDivElement>
   const vehicleTypeFieldList = Object.values(vehicleTypeLabels)
 
   return (
-    <SelectorWrapper ref={vehicleTypeSelectorRef}>
+    <SelectorWrapper>
       <Select
         data-cy={dataCy}
         disabled={disabled}
@@ -51,5 +49,5 @@ export function VehicleTypeSelector({
 }
 
 const SelectorWrapper = styled.div`
-  width: 176px;
+  flex: 1;
 `

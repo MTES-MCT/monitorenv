@@ -13,15 +13,15 @@ import {
   Icon,
   Label,
   MultiCheckbox,
+  type OptionValueType,
   pluralize,
   Size,
   THEME,
   Toggle,
-  useNewWindow,
-  type OptionValueType
+  useNewWindow
 } from '@mtes-mct/monitor-ui'
 import { displayThemes, getThemesAsOptions } from '@utils/getThemesAsOptions'
-import { useField, useFormikContext, type FormikErrors } from 'formik'
+import { type FormikErrors, useField, useFormikContext } from 'formik'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import styled from 'styled-components'
 
@@ -196,7 +196,6 @@ export function SurveillanceForm({ currentActionId, remove }) {
 
       return
     }
-
     if (actionsMissingFields[currentActionId] > 0 && currentAction?.completion === CompletionStatus.COMPLETED) {
       setFieldValue(`envActions[${envActionIndex}].completion`, CompletionStatus.TO_COMPLETE)
     }

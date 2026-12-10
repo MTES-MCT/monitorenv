@@ -98,10 +98,12 @@ context('Side Window > Mission Form > Delete Mission', () => {
       cy.intercept('PUT', `/bff/v1/missions/${missionId}`).as('updateMission')
 
       cy.clickButton("Modifier l'infraction")
-      cy.fill("Type d'infraction", 'Avec PV')
-      cy.fill('Réponse administrative', 'Sanction')
-      cy.fill('Mise en demeure', 'Oui')
-      cy.fill('NATINF', ["1508 Execution d'un travail dissimule"])
+      cy.clickButton('Procédure')
+      cy.fill("PV de constatation d'infraction", true)
+      cy.fill('Appréhension ou saisie', true)
+      cy.fill('Mise en demeure', true)
+      cy.fill("Qualification d'infraction (obligatoire sauf si en attente)", ["1508 Execution d'un travail dissimule"])
+      cy.clickButton("Valider l'infraction")
 
       cy.wait(500)
       cy.waitForLastRequest('@updateMission', {}, 5, 0, missionResponse => {

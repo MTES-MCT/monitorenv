@@ -2,14 +2,14 @@ import { DeleteDialog } from '@components/Dialog/DeleteDialog'
 import { addSideWindowBanner } from '@features/SideWindow/useCases/addSideWindowBanner'
 import {
   Banner,
+  type ControlUnit,
+  customDayjs,
   FormikEffect,
   Icon,
+  isDefined,
   Level,
   THEME,
-  customDayjs,
-  isDefined,
-  usePrevious,
-  type ControlUnit
+  usePrevious
 } from '@mtes-mct/monitor-ui'
 import { useMissionEventContext } from 'context/mission/useMissionEventContext'
 import { useFormikContext } from 'formik'
@@ -35,8 +35,8 @@ import { getIsMissionFormValid, isMissionAutoSaveEnabled, shouldSaveMission } fr
 import { missionsAPI } from '../../../../api/missionsAPI'
 import {
   FrontCompletionStatus,
-  MissionSourceEnum,
   type Mission,
+  MissionSourceEnum,
   type NewMission
 } from '../../../../domain/entities/missions'
 import { sideWindowPaths } from '../../../../domain/entities/sideWindow'
@@ -329,16 +329,17 @@ const Wrapper = styled.div`
 `
 const FirstColumn = styled.div`
   background: ${p => p.theme.color.white};
-  flex: 1;
+  flex: 0 0 22%;
   overflow-y: auto;
 `
 
 const SecondColumn = styled.div`
   background: ${p => p.theme.color.cultured};
+  flex: 0 0 33%;
   overflow-y: auto;
-  flex: 1;
 `
+
 const ThirdColumn = styled.div`
-  flex: 1;
-  max-width: 33%;
+  flex: 1 1 44%;
+  min-width: 0;
 `
