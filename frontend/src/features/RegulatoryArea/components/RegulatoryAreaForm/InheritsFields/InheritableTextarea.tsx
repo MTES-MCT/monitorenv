@@ -47,7 +47,7 @@ export function InheritableTextarea({ addLabel, field, label, name, placeholder 
           value={values.groupValues?.[name]}
         />
       ) : (
-        <ReadOnlyWrapper>
+        <ReadOnlyWrapper data-cy={`read-only-field-${name}`}>
           <RichTextValue value={values.groupValues?.[name]} />
         </ReadOnlyWrapper>
       )}

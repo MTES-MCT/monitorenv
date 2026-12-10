@@ -14,8 +14,8 @@ function createGroupWithPropagatedFieldsAndOpenNewArea(layerName: string, locati
 
   cy.get('#RESUME').click()
   cy.get('#AUTHORIZATION_PERIODS').click()
-  cy.get('textarea[name="resume"]').type(GROUP_RESUME)
-  cy.get('textarea[name="authorizationPeriods"]').type(GROUP_AUTHORIZATION_PERIODS, { force: true })
+  cy.get('div[data-name="resume"]').scrollIntoView().type(GROUP_RESUME, { delay: 100 })
+  cy.get('div[data-name="authorizationPeriods"]').type(GROUP_AUTHORIZATION_PERIODS, { delay: 100 })
 
   cy.clickButton('Créer le groupe')
   cy.wait('@createRegulatoryAreaGroup').then(({ request, response }) => {
@@ -23,8 +23,8 @@ function createGroupWithPropagatedFieldsAndOpenNewArea(layerName: string, locati
 
     expect(request.body.propagation.RESUME.enabled).to.equal(true)
     expect(request.body.propagation.AUTHORIZATION_PERIODS.enabled).to.equal(true)
-    expect(request.body.resume).to.equal(GROUP_RESUME)
-    expect(request.body.authorizationPeriods).to.equal(GROUP_AUTHORIZATION_PERIODS)
+    expect(request.body.resume).to.equal(`<p>${GROUP_RESUME}</p>`)
+    expect(request.body.authorizationPeriods).to.equal(`<p>${GROUP_AUTHORIZATION_PERIODS}</p>`)
 
     expect(response?.body.group.propagatedFields).to.have.members(['RESUME', 'AUTHORIZATION_PERIODS'])
   })
@@ -59,17 +59,18 @@ context('Back Office > Regulatory Area > Group data propagation', () => {
     cy.get('#AUTHORIZATION_PERIODS').should('be.checked')
     cy.get('#PROHIBITION_PERIODS').should('not.exist')
 
-    cy.get('textarea[name="groupValues.resume"]').should('have.value', GROUP_RESUME).and('have.attr', 'readonly')
-    cy.get('textarea[name="groupValues.authorizationPeriods"]')
-      .should('have.value', GROUP_AUTHORIZATION_PERIODS)
-      .and('have.attr', 'readonly')
+    cy.getDataCy('read-only-field-resume').find('div').find('p').should('have.text', GROUP_RESUME)
+    cy.getDataCy('read-only-field-authorizationPeriods')
+      .find('div')
+      .find('p')
+      .should('have.text', GROUP_AUTHORIZATION_PERIODS)
 
-    cy.get('textarea[name="groupValues.prohibitionPeriods"]').should('not.exist')
-    cy.get('textarea[name="prohibitionPeriods"]').should('not.have.attr', 'readonly')
+    cy.get('div[data-name="groupValues.prohibitionPeriods"]').should('not.exist')
+    cy.get('div[data-name="prohibitionPeriods"]').should('not.have.attr', 'readonly')
 
-    cy.get('textarea[name="resume"]').should('not.exist')
+    cy.get('div[data-name="resume"]').should('not.exist')
     cy.clickButton('Ajouter un résumé')
-    cy.get('textarea[name="resume"]').type(AREA_RESUME)
+    cy.get('div[data-name="resume"]').type(AREA_RESUME, { delay: 100 })
 
     fillRequiredAreaFields('456', 'Zone héritant du groupe')
 
@@ -80,14 +81,14 @@ context('Back Office > Regulatory Area > Group data propagation', () => {
 
       // Only the own values are sent
       expect(request.body.inheritedFields).to.have.members(['RESUME', 'AUTHORIZATION_PERIODS'])
-      expect(request.body.resume).to.equal(AREA_RESUME)
+      expect(request.body.resume).to.equal(`<p>${AREA_RESUME}</p>`)
       expect(request.body.authorizationPeriods).to.equal(null)
       expect(request.body).not.to.have.property('groupValues')
 
       expect(response?.body.inheritedFields).to.have.members(['RESUME', 'AUTHORIZATION_PERIODS'])
-      expect(response?.body.resume).to.equal(`${GROUP_RESUME}\n\n${AREA_RESUME}`)
-      expect(response?.body.authorizationPeriods).to.equal(GROUP_AUTHORIZATION_PERIODS)
-      expect(response?.body.ownValues.resume).to.equal(AREA_RESUME)
+      expect(response?.body.resume).to.equal(`<p>${GROUP_RESUME}</p>\n\n<p>${AREA_RESUME}</p>`)
+      expect(response?.body.authorizationPeriods).to.equal(`<p>${GROUP_AUTHORIZATION_PERIODS}</p>`)
+      expect(response?.body.ownValues.resume).to.equal(`<p>${AREA_RESUME}</p>`)
     })
 
     cy.getDataCy('back-office-banner-stack').contains(
@@ -96,7 +97,7 @@ context('Back Office > Regulatory Area > Group data propagation', () => {
   })
 
   it('should add the edited group value to its own value when a group field is unchecked on the regulatory area', () => {
-    createGroupWithPropagatedFieldsAndOpenNewArea('Groupe décochage1', 'Baie de test')
+    createGroupWithPropagatedFieldsAndOpenNewArea('Groupe décochage4', 'Baie de test')
     fillRequiredAreaFields('789', 'Zone avec résumé propre')
 
     cy.intercept('PUT', '/bff/v1/regulatory-areas').as('saveRegulatoryArea')
@@ -110,33 +111,34 @@ context('Back Office > Regulatory Area > Group data propagation', () => {
     cy.contains('button', 'Enregistrer les modifications').should('be.visible')
 
     cy.get('#RESUME').should('be.checked')
-    cy.get('textarea[name="groupValues.resume"]').should('have.attr', 'readonly')
+    cy.getDataCy('read-only-field-resume').should('be.visible')
     cy.get('#RESUME').click()
-    cy.get('textarea[name="groupValues.resume"]').should('not.have.attr', 'readonly')
-    cy.get('textarea[name="groupValues.resume"]').clear().type(EDITED_GROUP_RESUME)
+    cy.getDataCy('read-only-field-resume').should('not.exist')
+    cy.get('div[data-name="groupValues.resume"]').clear().type(EDITED_GROUP_RESUME, { delay: 100 })
 
     // Other inherited fields are untouched
     cy.get('#AUTHORIZATION_PERIODS').should('be.checked')
-    cy.get('textarea[name="groupValues.authorizationPeriods"]').should('have.attr', 'readonly')
+    cy.getDataCy('read-only-field-authorizationPeriods').should('be.visible')
 
     cy.clickButton('Enregistrer les modifications')
     cy.wait('@saveRegulatoryArea').then(({ request, response }) => {
       assert.equal(response?.statusCode, 200)
 
       expect(request.body.inheritedFields).to.deep.equal(['AUTHORIZATION_PERIODS'])
-      expect(request.body.resume).to.equal(EDITED_GROUP_RESUME)
+      expect(request.body.resume).to.equal(`<p>${EDITED_GROUP_RESUME}</p>`)
 
       expect(response?.body.inheritedFields).to.deep.equal(['AUTHORIZATION_PERIODS'])
-      expect(response?.body.resume).to.equal(EDITED_GROUP_RESUME)
-      expect(response?.body.authorizationPeriods).to.equal(GROUP_AUTHORIZATION_PERIODS)
+      expect(response?.body.resume).to.equal(`<p>${EDITED_GROUP_RESUME}</p>`)
+      expect(response?.body.authorizationPeriods).to.equal(`<p>${GROUP_AUTHORIZATION_PERIODS}</p>`)
     })
     cy.wait(500)
 
     // Updating the group no longer modifies the regulatory area's own value
     cy.clickButton('Modifier info. du groupe')
     cy.url().should('match', /\/regulatory_area_group\/\d+$/)
-    cy.get('textarea[name="resume"]').should('have.value', GROUP_RESUME)
-    cy.get('textarea[name="resume"]').clear().type('Nouveau résumé du groupe')
+    cy.get('div[data-name="resume"]').find('div').find('p').should('have.text', GROUP_RESUME)
+    cy.get('div[data-name="resume"]').find('div').find('p').clear()
+    cy.get('div[data-name="resume"]').type('Nouveau résumé du groupe', { delay: 100 })
     cy.contains('Les modifications impacteront uniquement les réglementations').should('exist')
 
     cy.intercept('PUT', '/bff/v1/regulatory-areas/groups').as('updateRegulatoryAreaGroup')
@@ -145,7 +147,7 @@ context('Back Office > Regulatory Area > Group data propagation', () => {
       assert.equal(response?.statusCode, 200)
 
       const area = response?.body.regulatoryAreas.find(({ polyName }) => polyName === 'Zone avec résumé propre')
-      expect(area.resume).to.equal(EDITED_GROUP_RESUME)
+      expect(area.resume).to.equal(`<p>${EDITED_GROUP_RESUME}</p>`)
       expect(area.inheritedFields).to.deep.equal(['AUTHORIZATION_PERIODS'])
     })
   })

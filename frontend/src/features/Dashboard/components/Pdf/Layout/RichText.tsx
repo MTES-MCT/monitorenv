@@ -31,7 +31,7 @@ function renderInline(node: ChildNode, key: number): ReactNode {
     return node.textContent
   }
 
-  const children = Array.from(node.childNodes).map(renderInline)
+  const children = Array.from(node.childNodes).map((child, index) => renderInline(child, index))
 
   switch (node.tagName) {
     case 'STRONG':
@@ -62,21 +62,23 @@ function renderBlock(node: ChildNode, key: number): ReactNode {
 
   switch (node.tagName) {
     case 'P':
-      return <Text key={key}>{children.length > 0 ? children.map(renderInline) : ' '}</Text>
+      return (
+        <Text key={key}>{children.length > 0 ? children.map((child, index) => renderInline(child, index)) : ' '}</Text>
+      )
     case 'UL':
     case 'OL':
-      return <View key={key}>{children.map(renderBlock)}</View>
+      return <View key={key}>{children.map((child, index) => renderBlock(child, index))}</View>
     case 'LI':
       return (
         <View key={key} style={styles.listItem}>
           <View style={styles.listItemDot}>
             <Dot color={THEME.color.gunMetal} size={3} />
           </View>
-          <View style={styles.listItemContent}>{children.map(renderBlock)}</View>
+          <View style={styles.listItemContent}>{children.map((child, index) => renderBlock(child, index))}</View>
         </View>
       )
     default:
-      return <Fragment key={key}>{children.map(renderBlock)}</Fragment>
+      return <Fragment key={key}>{children.map((child, index) => renderBlock(child, index))}</Fragment>
   }
 }
 
@@ -96,5 +98,5 @@ export function RichText({ fallback, value }: { fallback?: string; value?: strin
 
   const { body } = new window.DOMParser().parseFromString(html, 'text/html')
 
-  return <View>{Array.from(body.childNodes).map(renderBlock)}</View>
+  return <View>{Array.from(body.childNodes).map((child, index) => renderBlock(child, index))}</View>
 }
