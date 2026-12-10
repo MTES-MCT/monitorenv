@@ -200,6 +200,7 @@ export function GroupIdentification({
           <div>
             <WysiwygField
               error={errors.resume}
+              label="Résumé"
               name="resume"
               onChange={value => setFieldValue('resume', value)}
               placeholder="Résumé"

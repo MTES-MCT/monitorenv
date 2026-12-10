@@ -1,4 +1,4 @@
-import { FieldError, Icon, THEME } from '@mtes-mct/monitor-ui'
+import { Icon, Label, THEME } from '@mtes-mct/monitor-ui'
 import { baseKeymap, toggleMark } from 'prosemirror-commands'
 import { history, redo, undo } from 'prosemirror-history'
 import { keymap } from 'prosemirror-keymap'
@@ -102,6 +102,8 @@ export type WysiwygFieldProps = {
   className?: string
   disabled?: boolean
   error?: string
+  isRequired?: boolean
+  label?: string
   name: string
   onChange?: (nextValue: string | undefined) => void
   placeholder?: string
@@ -112,6 +114,8 @@ export function WysiwygField({
   className,
   disabled = false,
   error,
+  isRequired = false,
+  label = undefined,
   name,
   onChange,
   placeholder,
@@ -158,7 +162,7 @@ export function WysiwygField({
 
     const view = new EditorView(editorRef.current, {
       attributes: {
-        'aria-labelledby': id,
+        ...(label ? { 'aria-labelledby': id } : { 'aria-label': placeholder ?? name }),
         'aria-multiline': 'true',
         role: 'textbox'
       },
@@ -214,6 +218,11 @@ export function WysiwygField({
 
   return (
     <Wrapper className={className}>
+      {label && (
+        <Label $hasError={!!error} $isDisabled={disabled} $isRequired={isRequired} id={id}>
+          {label}
+        </Label>
+      )}
       <EditorBox $hasError={!!error} $isDisabled={disabled}>
         <Toolbar aria-label="Mise en forme" role="toolbar">
           <ToolbarButton
@@ -252,7 +261,6 @@ export function WysiwygField({
         </Toolbar>
         <Editor ref={editorRef} $isEmpty={isEmpty} $placeholder={placeholder} data-name={name} />
       </EditorBox>
-      {error && <FieldError>{error}</FieldError>}
     </Wrapper>
   )
 }

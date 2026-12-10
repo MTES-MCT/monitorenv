@@ -14,16 +14,18 @@ type TextKey = 'authorizationPeriods' | 'prohibitionPeriods' | 'resume'
 type InheritableTextareaProps = {
   addLabel: string
   field: RegulatoryAreaGroupFields
+  label?: string
   name: TextKey
   placeholder?: string
 }
 
-export function InheritableTextarea({ addLabel, field, name, placeholder }: InheritableTextareaProps) {
+export function InheritableTextarea({ addLabel, field, label, name, placeholder }: InheritableTextareaProps) {
   const { errors, setFieldValue, values } = useFormikContext<RegulatoryArea.RegulatoryAreaFormValues>()
 
   if (!isGroupValueDisplayed(values, field)) {
     return (
       <WysiwygField
+        label={label}
         name={name}
         onChange={value => setFieldValue(name, value)}
         placeholder={placeholder}
@@ -38,6 +40,7 @@ export function InheritableTextarea({ addLabel, field, name, placeholder }: Inhe
     <Wrapper>
       {isDetached ? (
         <WysiwygField
+          label={label}
           name={`groupValues.${name}`}
           onChange={value => setFieldValue(`groupValues.${name}`, value)}
           placeholder={placeholder}
@@ -56,6 +59,7 @@ export function InheritableTextarea({ addLabel, field, name, placeholder }: Inhe
       >
         <WysiwygField
           error={errors.groupValues?.[name]}
+          label={label}
           name={name}
           onChange={value => setFieldValue(name, value)}
           placeholder={placeholder}

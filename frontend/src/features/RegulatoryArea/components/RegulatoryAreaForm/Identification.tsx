@@ -208,8 +208,7 @@ export function Identification({
           </Fields>
         </InlineFields>
         <ResumeContainer>
-          <Label>Résumé</Label>
-          <InheritableTextarea addLabel="Ajouter un résumé" field="RESUME" name="resume" />
+          <InheritableTextarea addLabel="Ajouter un résumé" field="RESUME" label="Résumé" name="resume" />
           <InformationMessage>
             Le résumé concerne tout ce qui n’est pas une période. Si la réglementation ne concerne que des périodes,
             alors le résumé n’est pas nécessaire.
