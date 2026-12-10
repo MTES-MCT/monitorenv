@@ -138,19 +138,20 @@ export function GeneralInformationsForm({
               name="missionTypes"
               options={missionTypeOptions}
             />
-
-            {missionIsFromMonitorFish && <FormikCheckbox disabled label="Mission sous JDP" name="isUnderJdp" />}
           </StyledMissionType>
         </div>
         {missionIsFromMonitorFish && (
-          <MultiRadio
-            disabled
-            isInline
-            label="Ordre de mission"
-            name="hasMissionOrder"
-            options={hasMissionOrderOptions}
-            value={values.hasMissionOrder}
-          />
+          <FromMonitorFishFields>
+            <FormikCheckbox disabled label="Mission sous JDP" name="isUnderJdp" />
+            <MultiRadio
+              disabled
+              isInline
+              label="Ordre de mission"
+              name="hasMissionOrder"
+              options={hasMissionOrderOptions}
+              value={values.hasMissionOrder}
+            />
+          </FromMonitorFishFields>
         )}
 
         <StyledUnitsContainer>
@@ -264,4 +265,10 @@ const StyledAuthorContainer = styled.div`
 
 const NoteworthyCheckbox = styled(FormikCheckbox)`
   margin-top: 12px;
+`
+
+const FromMonitorFishFields = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 `
