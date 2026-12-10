@@ -83,6 +83,16 @@ export function Result({ themes }: ResultProps) {
                     label="Autre procédure administrative"
                     name="otherAdministrativeReport"
                   />
+                  {draftInfraction.otherAdministrativeReport && (
+                    <FormikTextInput
+                      isErrorMessageHidden
+                      isLabelHidden
+                      isRequired
+                      label="Nom de la procédure administrative"
+                      name="otherAdministrativeReportName"
+                      placeholder="Nom de la procédure"
+                    />
+                  )}
                 </CheckboxesWrapper>
               </SubContainer>
               <SubContainer>
@@ -90,6 +100,17 @@ export function Result({ themes }: ResultProps) {
                 <CheckboxesWrapper style={{ gridTemplateColumns: '1fr' }}>
                   <FormikCheckbox isErrorMessageHidden label="PV de constatation d'infraction" name="offenseReport" />
                   <FormikCheckbox isErrorMessageHidden label="Autre PV (type article 40)" name="otherReport" />
+                  {draftInfraction.otherReport && (
+                    <FormikTextInput
+                      isErrorMessageHidden
+                      isLabelHidden
+                      isRequired
+                      label="Nom de la procédure judiciaire"
+                      name="otherReportName"
+                      placeholder="Nom de la procédure"
+                    />
+                  )}
+
                   <Separator />
                   <FormikCheckbox
                     disabled={!draftInfraction.offenseReport && !draftInfraction.otherReport}
@@ -137,7 +158,10 @@ export function Result({ themes }: ResultProps) {
         )}
       </Container>
       <Separator />
-      <NatinfSelector themesIds={getThemeAndSubthemeIds(themes)} />
+      <NatinfSelector
+        isRequired={draftInfraction.infractionType !== InfractionTypeEnum.WAITING}
+        themesIds={getThemeAndSubthemeIds(themes)}
+      />
       <Separator />
       <FormikTextarea label="Observations" name="observations" />
     </>
@@ -156,6 +180,9 @@ const BigStyledButton = styled(Button)<{ $hasError: boolean }>`
     color: ${p => p.theme.color.gunMetal} !important;
   }
   ${p => p.$hasError && `border: 1px solid ${p.theme.color.maximumRed};`}
+  > .Element-IconBox {
+    margin: 0;
+  }
   display: flex;
   flex-direction: column;
   flex: 1;

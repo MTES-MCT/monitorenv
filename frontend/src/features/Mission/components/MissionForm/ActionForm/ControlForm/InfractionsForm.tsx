@@ -1,4 +1,4 @@
-import { InfractionSchema } from '@features/Mission/components/MissionForm/Schemas/Infraction'
+import { getInfractionSchema } from '@features/Mission/components/MissionForm/Schemas/Infraction'
 import { infractionFactory } from '@features/Mission/Missions.helpers'
 import { useAppDispatch } from '@hooks/useAppDispatch'
 import { useAppSelector } from '@hooks/useAppSelector'
@@ -15,10 +15,11 @@ import type { EnvActionControl, NewInfraction } from '../../../../../../domain/e
 
 type InfractionFormProps = {
   control: EnvActionControl | undefined
+  endDateTimeUtc: string | undefined
   onRemove: (index: number) => void
   onValidate: (index: number, infraction: NewInfraction) => void
 }
-export function InfractionsForm({ control, onRemove, onValidate }: InfractionFormProps) {
+export function InfractionsForm({ control, endDateTimeUtc, onRemove, onValidate }: InfractionFormProps) {
   const dispatch = useAppDispatch()
 
   const selectedMission = useAppSelector(state => getActiveMission(state.missionForms))
@@ -60,6 +61,20 @@ export function InfractionsForm({ control, onRemove, onValidate }: InfractionFor
     dispatch(missionFormsActions.setActiveInfractionId(id))
   }
 
+  function getNbTargetMax(actionNumberOfControls: number | undefined, currentInfractionId: string | undefined): number {
+    const otherTargets = infractions
+      .filter(infraction => infraction.id !== currentInfractionId)
+      .reduce((sum, infraction) => sum + (infraction.nbTarget ?? 0), 0)
+
+    return Math.max((actionNumberOfControls ?? 0) - otherTargets, 0)
+  }
+
+  const nbTargetMax = control?.actionNumberOfControls
+    ? getNbTargetMax(control?.actionNumberOfControls, activeInfractionId)
+    : undefined
+
+  const schema = useMemo(() => getInfractionSchema(endDateTimeUtc, { nbTargetMax }), [endDateTimeUtc, nbTargetMax])
+
   if (!control) {
     return null
   }
@@ -83,6 +98,11 @@ export function InfractionsForm({ control, onRemove, onValidate }: InfractionFor
 
       {infractions.length > 0 && (
         <InfractionsWrapper>
+          <Wrapper>
+            <Circle />
+            <span>Contrôle(s) en infraction</span>
+          </Wrapper>
+
           {infractions.map((infraction, index) => (
             <Formik
               key={infraction.id}
@@ -92,12 +112,13 @@ export function InfractionsForm({ control, onRemove, onValidate }: InfractionFor
                 onValidate(index, item)
                 closeForm()
               }}
-              validationSchema={InfractionSchema}
+              validationSchema={schema}
             >
               {({ handleSubmit, resetForm }) => (
                 <InfractionForm
                   canAddInfraction={canAddInfraction}
                   control={control}
+                  endDateTimeUtc={endDateTimeUtc}
                   isEditing={index === infractionIndex}
                   mode={mode}
                   onCancel={() => {
@@ -152,4 +173,16 @@ const InfractionsWrapper = styled.div`
 const AddInfraction = styled(Button)<{ $isLarge?: boolean }>`
   ${({ $isLarge }) => $isLarge && 'height: 96px;'}
   width: 100%;
+`
+const Wrapper = styled.span`
+  align-items: center;
+  display: flex;
+  gap: 4px;
+`
+const Circle = styled.div`
+  background-color: ${p => p.theme.color.maximumRed};
+  border-radius: 50%;
+  display: inline-block;
+  height: 10px;
+  width: 10px;
 `

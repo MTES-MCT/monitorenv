@@ -9,6 +9,7 @@ import type { Infraction } from '../../../../../../../../domain/entities/mission
 import type { NatinfType } from '../../../../../../../../domain/entities/natinfs'
 
 type NatinfSelectorProps = {
+  isRequired?: boolean
   themesIds?: number[]
 }
 
@@ -23,7 +24,7 @@ const sortNatinf = (a: NatinfType, b: NatinfType) => {
   return 0
 }
 
-export function NatinfSelector({ themesIds }: NatinfSelectorProps) {
+export function NatinfSelector({ isRequired = true, themesIds }: NatinfSelectorProps) {
   const [natinfField, meta, natinfHelpers] = useField<Infraction['natinf']>(`natinf`)
   const [themesNatinfs, setThemesNatinfs] = useState<NatinfType[]>()
   const [isSearching, setIsSearching] = useState<boolean>(false)
@@ -95,7 +96,7 @@ export function NatinfSelector({ themesIds }: NatinfSelectorProps) {
       error={meta.error}
       groupBy={hasSuggestedNatinfs ? 'title' : undefined}
       isErrorMessageHidden
-      isRequired
+      isRequired={isRequired}
       label="Qualification d'infraction (obligatoire sauf si en attente)"
       name="infraction-natinf"
       onChange={setValue}

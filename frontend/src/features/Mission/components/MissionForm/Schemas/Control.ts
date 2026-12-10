@@ -1,3 +1,7 @@
+import {
+  getCompletionInfractionSchema,
+  getNewInfractionSchema
+} from '@features/Mission/components/MissionForm/Schemas/Infraction'
 import * as Yup from 'yup'
 
 import { type EnvActionControl, type NewEnvActionControl } from '../../../../../domain/entities/missions'
@@ -5,7 +9,6 @@ import { TargetTypeEnum } from '../../../../../domain/entities/targetType'
 import { isCypress } from '../../../../../utils/isCypress'
 import { HIDDEN_ERROR } from '../constants'
 import { actionStartDateValidation } from './ActionDates'
-import { CompletionInfractionSchema, NewInfractionSchema } from './Infraction'
 
 import type { GeoJSON } from 'domain/types/GeoJSON'
 
@@ -22,7 +25,7 @@ export const getNewEnvActionControlSchema = (
       completedBy: Yup.string().optional(),
       geom: Yup.mixed<GeoJSON.MultiPolygon | GeoJSON.MultiPoint>().optional(),
       id: Yup.string().required(),
-      infractions: Yup.array().of(NewInfractionSchema).ensure().default([]),
+      infractions: Yup.array().of(getNewInfractionSchema()).ensure().default([]),
       isAdministrativeControl: Yup.boolean().optional(),
       isComplianceWithWaterRegulationsControl: Yup.boolean().optional(),
       isSafetyEquipmentAndStandardsComplianceControl: Yup.boolean().optional(),
@@ -53,7 +56,7 @@ export const getCompletionEnvActionControlSchema = (
         ? Yup.mixed<GeoJSON.MultiPolygon>().optional()
         : Yup.mixed<GeoJSON.MultiPolygon>().required('Requis'),
       id: Yup.string().required(),
-      infractions: Yup.array().of(CompletionInfractionSchema).ensure().required(),
+      infractions: Yup.array().of(getCompletionInfractionSchema()).ensure().required(),
       isAdministrativeControl: Yup.boolean().optional(),
       isComplianceWithWaterRegulationsControl: Yup.boolean().optional(),
       isSafetyEquipmentAndStandardsComplianceControl: Yup.boolean().optional(),

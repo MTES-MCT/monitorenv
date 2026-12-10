@@ -28,6 +28,7 @@ export function Tags({ infraction }: TagsProps) {
       {infraction.administrativeSanction && <Tag borderColor={THEME.color.lightGray}>SANCTION ADMIN.</Tag>}
       {infraction.alternativeToProsecution && <Tag borderColor={THEME.color.lightGray}>ALT. POURSUITES</Tag>}
       {infraction.judgment && <Tag borderColor={THEME.color.lightGray}>JUGEMENT</Tag>}
+      {infraction.regularization && <Tag borderColor={THEME.color.lightGray}>RÉGUL.</Tag>}
 
       {(infraction.natinf ?? []).length > 0 && (
         <Tag accent={Accent.PRIMARY}>NATINF {infraction.natinf?.length && `: ${infraction.natinf?.join(', ')}`}</Tag>
