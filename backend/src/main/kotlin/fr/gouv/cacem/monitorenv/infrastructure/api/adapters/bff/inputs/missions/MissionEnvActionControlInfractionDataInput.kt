@@ -12,7 +12,7 @@ data class MissionEnvActionControlInfractionDataInput(
     val infractionType: InfractionTypeEnum,
     val mmsi: String? = null,
     val natinf: List<String>? = listOf(),
-    val nbTarget: Int = 1,
+    val nbTarget: Int,
     val observations: String? = null,
     val registrationNumber: String? = null,
     val vesselBatchId: Int? = null,

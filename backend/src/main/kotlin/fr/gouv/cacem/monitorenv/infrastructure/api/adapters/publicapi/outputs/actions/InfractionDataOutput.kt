@@ -17,7 +17,7 @@ data class InfractionDataOutput(
     val infractionType: InfractionTypeEnum,
     val formalNotice: FormalNoticeEnum,
     val mmsi: String? = null,
-    val nbTarget: Int = 1,
+    val nbTarget: Int,
     val controlledPersonIdentity: String? = null,
     val seizure: SeizureTypeEnum,
     val vesselBatchId: Int? = null,

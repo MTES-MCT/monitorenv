@@ -51,39 +51,15 @@ export const infractionFactory = (infraction?: Partial<Infraction>): NewInfracti
   id: uuidv4()
 })
 
-export const pendingInfraction = (infraction: NewInfraction): NewInfraction => ({
+export const infractionWithoutResult = (infraction: NewInfraction): NewInfraction => ({
+  ...infraction,
   administrativeBreachReport: false,
   administrativeReport: false,
   administrativeSanction: false,
   alternativeToProsecution: false,
   fixedFine: false,
   formalNotice: false,
-  id: infraction.id,
-  infractionType: InfractionTypeEnum.WAITING,
   judgment: false,
-  natinf: infraction.natinf,
-  nbTarget: infraction.nbTarget,
-  observations: infraction.observations,
-  offenseReport: false,
-  otherAdministrativeReport: false,
-  otherReport: false,
-  regularization: false,
-  seizure: false
-})
-
-export const infractionWithoutReport = (infraction: NewInfraction): NewInfraction => ({
-  administrativeBreachReport: false,
-  administrativeReport: false,
-  administrativeSanction: false,
-  alternativeToProsecution: false,
-  fixedFine: false,
-  formalNotice: false,
-  id: infraction.id,
-  infractionType: InfractionTypeEnum.WITHOUT_REPORT,
-  judgment: false,
-  natinf: infraction.natinf,
-  nbTarget: infraction.nbTarget,
-  observations: infraction.observations,
   offenseReport: false,
   otherAdministrativeReport: false,
   otherReport: false,

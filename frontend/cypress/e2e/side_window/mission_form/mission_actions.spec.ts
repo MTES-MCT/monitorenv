@@ -829,11 +829,11 @@ context('Side Window > Mission Form > Mission actions', () => {
       cy.fill('Type de véhicule', 'Navire')
 
       cy.clickButton('Ajouter une ou plusieurs cibles en infraction')
-      cy.clickButton('Procédire')
+      cy.clickButton('Procédure')
       cy.fill("PV de constatation d'infraction", true)
       cy.fill('Mise en demeure', true)
       // select suggested natinfs
-      cy.getDataCy('natinf-selector-envActions[0].infractions[0]').click({ force: true })
+      cy.getDataCy('natinf-selector').click({ force: true })
       cy.contains('Suggestions par rapport aux sous-thématiques sélectionnées')
       cy.get('.rs-picker-list-item').should('have.length', 3)
       cy.contains("12920 Exploitation d'etablissement de cultures marines en infraction a la reglementation").click()

@@ -12,6 +12,7 @@ type InfractionCardProps = {
   onDuplicate: (infraction: NewInfraction) => void
   onEdit: (mode: InfractionFormMode) => void
   onRemove: () => void
+  onRemoveResult: () => void
 }
 export function InfractionCard({
   canAddInfraction,
@@ -19,21 +20,20 @@ export function InfractionCard({
   infraction,
   onDuplicate,
   onEdit,
-  onRemove
+  onRemove,
+  onRemoveResult
 }: InfractionCardProps) {
   return (
     <Wrapper>
-      <Summary>
-        <Identification
-          canAddInfraction={canAddInfraction}
-          control={control}
-          infraction={infraction}
-          onDuplicate={onDuplicate}
-          onEdit={onEdit}
-          onRemove={onRemove}
-        />
-        <Infractions infraction={infraction} onEdit={onEdit} onRemove={onRemove} />
-      </Summary>
+      <Identification
+        canAddInfraction={canAddInfraction}
+        control={control}
+        infraction={infraction}
+        onDuplicate={onDuplicate}
+        onEdit={onEdit}
+        onRemove={onRemove}
+      />
+      <Infractions infraction={infraction} onEdit={onEdit} onRemove={onRemoveResult} />
     </Wrapper>
   )
 }
@@ -42,10 +42,8 @@ const Wrapper = styled.div`
   background: ${p => p.theme.color.white};
   border: 1px solid ${p => p.theme.color.gainsboro};
   display: flex;
+  flex-direction: column;
   justify-content: space-between;
-`
-
-const Summary = styled.div`
   width: 100%;
   padding: 0 16px;
 `

@@ -29,9 +29,9 @@ export function Tags({ infraction }: TagsProps) {
       {infraction.alternativeToProsecution && <Tag borderColor={THEME.color.lightGray}>ALT. POURSUITES</Tag>}
       {infraction.judgment && <Tag borderColor={THEME.color.lightGray}>JUGEMENT</Tag>}
 
-      <Tag accent={Accent.PRIMARY}>
-        {infraction.natinf?.length ?? '0'} NATINF {infraction.natinf?.length && `: ${infraction.natinf?.join(', ')}`}
-      </Tag>
+      {(infraction.natinf ?? []).length > 0 && (
+        <Tag accent={Accent.PRIMARY}>NATINF {infraction.natinf?.length && `: ${infraction.natinf?.join(', ')}`}</Tag>
+      )}
     </Wrapper>
   )
 }
