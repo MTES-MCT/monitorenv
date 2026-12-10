@@ -25,12 +25,14 @@ data class InfractionDataOutput(
     // Judiciaire
     val offenseReport: Boolean = false,
     val otherReport: Boolean = false,
+    val otherReportName: String? = null,
     val seizure: Boolean = false,
     val seizedItem: String? = null,
     // Administrative
     val administrativeReport: Boolean = false,
     val administrativeBreachReport: Boolean = false,
     val otherAdministrativeReport: Boolean = false,
+    val otherAdministrativeReportName: String? = null,
     // Legal aftermath
     val formalNotice: Boolean = false,
     val fixedFine: Boolean = false,
@@ -61,11 +63,13 @@ data class InfractionDataOutput(
                 vesselType = infraction.vesselType,
                 offenseReport = infraction.offenseReport,
                 otherReport = infraction.otherReport,
+                otherReportName = infraction.otherReportName,
                 seizure = infraction.seizure,
                 seizedItem = infraction.seizedItem,
                 administrativeReport = infraction.administrativeReport,
                 administrativeBreachReport = infraction.administrativeBreachReport,
                 otherAdministrativeReport = infraction.otherAdministrativeReport,
+                otherAdministrativeReportName = infraction.otherAdministrativeReportName,
                 formalNotice = infraction.formalNotice,
                 fixedFine = infraction.fixedFine,
                 judgment = infraction.judgment,

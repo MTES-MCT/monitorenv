@@ -1,4 +1,7 @@
+import { TargetSelector } from '@features/commonComponents/TargetSelector'
+import { VehicleTypeSelector } from '@features/commonComponents/VehicleTypeSelector'
 import { actionFactory } from '@features/Mission/Missions.helpers'
+import { getFormattedReportingId } from '@features/Reportings/utils'
 import { useAppDispatch } from '@hooks/useAppDispatch'
 import {
   Accent,
@@ -36,9 +39,6 @@ import {
 } from '../../../../../../domain/entities/missions'
 import { ReportingTargetTypeEnum, TargetTypeEnum, TargetTypeLabels } from '../../../../../../domain/entities/targetType'
 import { VehicleTypeEnum } from '../../../../../../domain/entities/vehicleType'
-import { TargetSelector } from '../../../../../commonComponents/TargetSelector'
-import { VehicleTypeSelector } from '../../../../../commonComponents/VehicleTypeSelector'
-import { getFormattedReportingId } from '../../../../../Reportings/utils'
 import { HIDDEN_ERROR } from '../../constants'
 import { useMissionAndActionsCompletion } from '../../hooks/useMissionAndActionsCompletion'
 import { missionFormsActions } from '../../slice'
@@ -444,6 +444,7 @@ export function ControlForm({
           render={({ push, remove, replace }) => (
             <InfractionsForm
               control={currentAction}
+              endDateTimeUtc={endDateTimeUtc}
               onRemove={index => remove(index)}
               onValidate={(index, infraction) => {
                 if (index < (currentAction?.infractions ?? []).length) {

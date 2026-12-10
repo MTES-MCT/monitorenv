@@ -1,4 +1,3 @@
-import { NewInfractionSchema } from '@features/Mission/components/MissionForm/Schemas/Infraction'
 import { infractionWithoutResult } from '@features/Mission/Missions.helpers'
 import { Accent, Button } from '@mtes-mct/monitor-ui'
 import { InfractionTypeEnum, type NewInfraction } from 'domain/entities/missions'
@@ -14,17 +13,7 @@ type FormButtonsProps = {
 }
 
 export function FormButtons({ mode, onCancel, onValidate }: FormButtonsProps) {
-  const { setValues, values: draftInfraction } = useFormikContext<NewInfraction>()
-
-  const isValid = () => {
-    try {
-      NewInfractionSchema.validateSync(draftInfraction)
-
-      return true
-    } catch (error) {
-      return false
-    }
-  }
+  const { isValid, setValues, values: draftInfraction } = useFormikContext<NewInfraction>()
 
   const handleValidate = () => {
     if (
@@ -41,7 +30,7 @@ export function FormButtons({ mode, onCancel, onValidate }: FormButtonsProps) {
       <Button accent={Accent.SECONDARY} onClick={onCancel}>
         Annuler
       </Button>
-      <Button data-cy="infraction-form-validate" disabled={!isValid()} onClick={handleValidate} type="submit">
+      <Button data-cy="infraction-form-validate" disabled={!isValid} onClick={handleValidate} type="submit">
         {mode === 'TARGET_ONLY' ? 'Valider la cible' : "Valider l'infraction"}
       </Button>
     </ButtonContainer>

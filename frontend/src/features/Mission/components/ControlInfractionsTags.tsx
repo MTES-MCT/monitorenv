@@ -13,8 +13,9 @@ export function ControlInfractionsTags({ actionNumberOfControls, infractions }) 
       {adminBreachReports > 0 && <Tag backgroundColor={THEME.color.goldenPoppy25}>{adminBreachReports} RMA</Tag>}
       {adminReports > 0 && <Tag backgroundColor={THEME.color.goldenPoppy25}>{adminReports} CGV</Tag>}
       {otherAdminReports > 0 && <Tag backgroundColor={THEME.color.goldenPoppy25}>{otherAdminReports} AUTRE</Tag>}
-      {offenseReports > 0 && <Tag backgroundColor={THEME.color.maximumRed15}>{offenseReports} PV</Tag>}
-      {otherReports > 0 && <Tag backgroundColor={THEME.color.maximumRed15}>{otherReports} AUTRE</Tag>}
+      {offenseReports + otherReports > 0 && (
+        <Tag backgroundColor={THEME.color.maximumRed15}>{offenseReports + otherReports} PV</Tag>
+      )}
     </TagGroup>
   )
 }

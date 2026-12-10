@@ -2,7 +2,6 @@ import { InfractionCard } from '@features/Mission/components/MissionForm/ActionF
 import { Identification } from '@features/Mission/components/MissionForm/ActionForm/ControlForm/InfractionCard/Identification'
 import { Infractions } from '@features/Mission/components/MissionForm/ActionForm/ControlForm/InfractionCard/Infractions'
 import { FormButtons } from '@features/Mission/components/MissionForm/ActionForm/ControlForm/InfractionForm/FormButtons'
-import { Title } from '@features/Mission/components/MissionForm/ActionForm/ControlForm/InfractionForm/Title'
 import { type EnvActionControl, type NewInfraction } from 'domain/entities/missions'
 import { useFormikContext } from 'formik'
 import styled from 'styled-components'
@@ -15,6 +14,7 @@ export type InfractionFormMode = 'ALL' | 'TARGET_ONLY' | 'INFRACTION_ONLY'
 type InfractionFormProps = {
   canAddInfraction: boolean
   control: EnvActionControl | undefined
+  endDateTimeUtc: string | undefined
   isEditing: boolean
   mode: InfractionFormMode
   onCancel: () => void
@@ -27,6 +27,7 @@ type InfractionFormProps = {
 export function InfractionForm({
   canAddInfraction,
   control,
+  endDateTimeUtc,
   isEditing,
   mode,
   onCancel,
@@ -61,9 +62,11 @@ export function InfractionForm({
 
   return (
     <>
-      <Title isEditing={isEditing} />
       {isEditing ? (
         <>
+          <Wrapper>
+            <StyledTitle>Ajouter une ou plusieurs cibles en infraction</StyledTitle>
+          </Wrapper>
           {mode === 'TARGET_ONLY' && (
             <>
               <FormWrapper data-cy="infraction-form">
@@ -105,6 +108,7 @@ export function InfractionForm({
           key={draftInfraction.id}
           canAddInfraction={canAddInfraction}
           control={control}
+          endDateTimeUtc={endDateTimeUtc}
           infraction={draftInfraction}
           onDuplicate={duplicateInfraction => onDuplicate(duplicateInfraction)}
           onEdit={formMode => onEdit(formMode)}
@@ -115,6 +119,15 @@ export function InfractionForm({
     </>
   )
 }
+const Wrapper = styled.span`
+  align-items: center;
+  display: flex;
+  gap: 4px;
+`
+
+const StyledTitle = styled.span`
+  color: ${p => p.theme.color.slateGray};
+`
 
 const FormWrapper = styled.div`
   background-color: ${p => p.theme.color.cultured};

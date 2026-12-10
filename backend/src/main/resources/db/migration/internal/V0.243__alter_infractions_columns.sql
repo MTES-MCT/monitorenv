@@ -24,9 +24,11 @@ SET value = jsonb_set(
                                 'regularization',
                                 COALESCE(e ->> 'administrativeResponse' = 'REGULARIZATION', false),
                                 'administrativeReport', false,
-                                'administrativeBreachReport', false,
+                                'administrativeBreachReport', COALESCE(e ->> 'formalNotice' = 'YES', false),
                                 'otherAdministrativeReport', false,
+                                'otherAdministrativeReportName', NULL,
                                 'otherReport', false,
+                                'otherReportName', NULL,
                                 'fixedFine', false,
                                 'judgment', false,
                                 'alternativeToProsecution', false

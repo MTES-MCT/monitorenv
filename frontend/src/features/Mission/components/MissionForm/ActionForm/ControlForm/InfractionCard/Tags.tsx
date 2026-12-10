@@ -16,8 +16,7 @@ export function Tags({ infraction }: TagsProps) {
           EN ATTENTE
         </Tag>
       )}
-      {infraction.offenseReport && <Tag backgroundColor={THEME.color.maximumRed15}>PV</Tag>}
-      {infraction.otherReport && <Tag backgroundColor={THEME.color.maximumRed15}>AUTRE</Tag>}
+      {(infraction.offenseReport || infraction.otherReport) && <Tag backgroundColor={THEME.color.maximumRed15}>PV</Tag>}
       {infraction.administrativeReport && <Tag backgroundColor={THEME.color.goldenPoppy25}>CGV</Tag>}
       {infraction.administrativeBreachReport && <Tag backgroundColor={THEME.color.goldenPoppy25}>RMA</Tag>}
       {infraction.otherAdministrativeReport && <Tag backgroundColor={THEME.color.goldenPoppy25}>AUTRE</Tag>}
@@ -28,6 +27,7 @@ export function Tags({ infraction }: TagsProps) {
       {infraction.administrativeSanction && <Tag borderColor={THEME.color.lightGray}>SANCTION ADMIN.</Tag>}
       {infraction.alternativeToProsecution && <Tag borderColor={THEME.color.lightGray}>ALT. POURSUITES</Tag>}
       {infraction.judgment && <Tag borderColor={THEME.color.lightGray}>JUGEMENT</Tag>}
+      {infraction.regularization && <Tag borderColor={THEME.color.lightGray}>RÉGUL.</Tag>}
 
       {(infraction.natinf ?? []).length > 0 && (
         <Tag accent={Accent.PRIMARY}>NATINF {infraction.natinf?.length && `: ${infraction.natinf?.join(', ')}`}</Tag>
