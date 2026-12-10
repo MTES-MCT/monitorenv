@@ -1,12 +1,13 @@
 import { RegulatoryTagsFilter } from '@components/RegulatoryTagsFilter'
 import { RegulatoryThemesFilter } from '@components/RegulatoryThemesFilter'
 import { Bold } from '@components/style'
+import { WysiwygField } from '@components/WysiwygField'
 import { GroupValueOnlyMessage } from '@features/RegulatoryArea/components/RegulatoryAreaGroupForm/GroupValueOnlyMessage'
 import { InformativeMessageForCopyData } from '@features/RegulatoryArea/components/RegulatoryAreaGroupForm/InformativeMessageForCopyData'
 import { type Propagation, type RegulatoryAreaGroupFields } from '@features/RegulatoryArea/hooks/usePropagation'
 import { getChangedPropagatedFields } from '@features/RegulatoryArea/hooks/usePropagation'
 import { SubTitle } from '@features/RegulatoryArea/style'
-import { FormikTextarea, Icon, Label, SingleTag, THEME } from '@mtes-mct/monitor-ui'
+import { Icon, Label, SingleTag, THEME } from '@mtes-mct/monitor-ui'
 import { deleteTagTag } from '@utils/deleteTagTag'
 import { deleteThemeTag } from '@utils/deleteThemeTag'
 import { parseOptionsToTags } from '@utils/getTagsAsOptions'
@@ -197,7 +198,13 @@ export function GroupIdentification({
             />
           )}
           <div>
-            <FormikTextarea isErrorMessageHidden label="Résumé" name="resume" rows={4} />
+            <WysiwygField
+              error={errors.resume}
+              name="resume"
+              onChange={value => setFieldValue('resume', value)}
+              placeholder="Résumé"
+              value={values?.resume}
+            />
             <InformationMessage>
               Le résumé concerne tout ce qui n’est pas une période. Si la réglementation ne concerne que des périodes,
               alors le résumé n’est pas nécessaire.
@@ -246,33 +253,31 @@ export function GroupIdentification({
           <PeriodContainer>
             {propagation.AUTHORIZATION_PERIODS?.enabled && (
               <Period>
-                <Label>
+                <Label $isRequired>
                   <StyledIcon color={THEME.color.mediumSeaGreen} size={10} />
                   Période d&apos;autorisation
                 </Label>
-                <FormikTextarea
-                  isErrorMessageHidden
-                  isLabelHidden
-                  isRequired
-                  label="Période d'autorisation"
+                <WysiwygField
+                  error={errors.authorizationPeriods}
                   name="authorizationPeriods"
+                  onChange={value => setFieldValue('authorizationPeriods', value)}
                   placeholder="Détail de la période d’autorisation"
+                  value={values?.authorizationPeriods}
                 />
               </Period>
             )}
             {propagation.PROHIBITION_PERIODS?.enabled && (
               <Period>
-                <Label>
+                <Label $isRequired>
                   <StyledIcon color={THEME.color.maximumRed} size={10} />
                   Période d&apos;interdiction
                 </Label>
-                <FormikTextarea
-                  isErrorMessageHidden
-                  isLabelHidden
-                  isRequired
-                  label="Période d'interdiction"
+                <WysiwygField
+                  error={errors.prohibitionPeriods}
                   name="prohibitionPeriods"
+                  onChange={value => setFieldValue('prohibitionPeriods', value)}
                   placeholder="Détail de la période d’interdiction"
+                  value={values?.prohibitionPeriods}
                 />
               </Period>
             )}

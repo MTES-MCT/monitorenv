@@ -1,5 +1,5 @@
+import { RichTextValue } from '@components/RichTextValue'
 import {
-  BeautifyValue,
   Body,
   Field,
   Fields,
@@ -47,7 +47,7 @@ export function Identification({
           <Field>
             <Key>Résumé</Key>
             <Value data-cy="regulatory-layers-metadata-resume">
-              <BeautifyValue>{resume || <NoValue>-</NoValue>}</BeautifyValue>
+              {resume ? <RichTextValue value={resume} /> : <NoValue>-</NoValue>}
             </Value>
           </Field>
           <Field>

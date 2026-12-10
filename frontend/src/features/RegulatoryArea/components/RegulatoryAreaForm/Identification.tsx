@@ -208,7 +208,8 @@ export function Identification({
           </Fields>
         </InlineFields>
         <ResumeContainer>
-          <InheritableTextarea addLabel="Ajouter un résumé" field="RESUME" label="Résumé" name="resume" rows={4} />
+          <Label>Résumé</Label>
+          <InheritableTextarea addLabel="Ajouter un résumé" field="RESUME" name="resume" />
           <InformationMessage>
             Le résumé concerne tout ce qui n’est pas une période. Si la réglementation ne concerne que des périodes,
             alors le résumé n’est pas nécessaire.
@@ -223,8 +224,6 @@ export function Identification({
             <InheritableTextarea
               addLabel="Ajouter une période d’autorisation"
               field="AUTHORIZATION_PERIODS"
-              isLabelHidden
-              label="Période d'autorisation"
               name="authorizationPeriods"
               placeholder="Détail de la période d’autorisation"
             />
@@ -237,8 +236,6 @@ export function Identification({
             <InheritableTextarea
               addLabel="Ajouter une période d’interdiction"
               field="PROHIBITION_PERIODS"
-              isLabelHidden
-              label="Période d'interdiction"
               name="prohibitionPeriods"
               placeholder="Détail de la période d’interdiction"
             />
