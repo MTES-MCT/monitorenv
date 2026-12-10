@@ -138,7 +138,7 @@ context('Back Office > Regulatory Area > Group data propagation', () => {
     cy.url().should('match', /\/regulatory_area_group\/\d+$/)
     cy.get('div[data-name="resume"]').find('div').find('p').should('have.text', GROUP_RESUME)
     cy.get('div[data-name="resume"]').find('div').find('p').clear()
-    cy.get('div[data-name="resume"]').type('Nouveau résumé du groupe', { delay: 100 })
+    cy.get('div[data-name="resume"]').scrollIntoView().type('Nouveau résumé du groupe', { delay: 100 })
     cy.contains('Les modifications impacteront uniquement les réglementations').should('exist')
 
     cy.intercept('PUT', '/bff/v1/regulatory-areas/groups').as('updateRegulatoryAreaGroup')
