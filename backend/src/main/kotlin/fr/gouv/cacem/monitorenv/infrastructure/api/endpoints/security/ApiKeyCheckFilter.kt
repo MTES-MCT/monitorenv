@@ -1,16 +1,19 @@
 package fr.gouv.cacem.monitorenv.infrastructure.api.security
 
-import fr.gouv.cacem.monitorenv.config.ProtectedPathsAPIProperties
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.web.filter.OncePerRequestFilter
+import java.security.MessageDigest
 
 /**
- * This filter check the api key header
+ * This filter checks the api key header.
+ *
+ * Access is refused when no api key is configured, so that a missing environment
+ * variable never opens the protected paths.
  */
 class ApiKeyCheckFilter(
-    private val protectedPathsAPIProperties: ProtectedPathsAPIProperties,
+    private val apiKey: String,
 ) : OncePerRequestFilter() {
     private val CUSTOM_API_KEY_HEADER = "x-api-key"
     private val INSUFFICIENT_AUTHORIZATION_MESSAGE = "Insufficient authorization"
@@ -22,14 +25,26 @@ class ApiKeyCheckFilter(
     ) {
         val apiKeyHeaderContent = request.getHeader(CUSTOM_API_KEY_HEADER)
 
-        if (apiKeyHeaderContent != protectedPathsAPIProperties.apiKey) {
-            logger.warn(INSUFFICIENT_AUTHORIZATION_MESSAGE)
+        if (!isValidApiKey(apiKeyHeaderContent)) {
+            logger.warn("$INSUFFICIENT_AUTHORIZATION_MESSAGE for ${request.requestURI} from IP: ${request.remoteAddr}.")
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, INSUFFICIENT_AUTHORIZATION_MESSAGE)
 
             return
         }
 
-        logger.info("Access granted to protected public API endpoint from IP: ${request.remoteAddr}.")
+        logger.info("Access granted to ${request.requestURI} from IP: ${request.remoteAddr}.")
         filterChain.doFilter(request, response)
+    }
+
+    private fun isValidApiKey(apiKeyHeaderContent: String?): Boolean {
+        if (apiKey.isBlank() || apiKeyHeaderContent.isNullOrBlank()) {
+            return false
+        }
+
+        // Constant-time comparison, so that the key cannot be guessed from response times
+        return MessageDigest.isEqual(
+            apiKeyHeaderContent.toByteArray(Charsets.UTF_8),
+            apiKey.toByteArray(Charsets.UTF_8),
+        )
     }
 }
