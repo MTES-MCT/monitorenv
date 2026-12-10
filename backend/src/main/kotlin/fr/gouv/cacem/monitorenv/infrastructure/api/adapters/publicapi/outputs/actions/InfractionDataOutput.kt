@@ -12,6 +12,7 @@ data class InfractionDataOutput(
     val natinf: List<String>? = listOf(),
     val observations: String? = null,
     val registrationNumber: String? = null,
+    val relevantCourt: String? = null,
     val companyName: String? = null,
     val imo: String? = null,
     val infractionType: InfractionTypeEnum,
