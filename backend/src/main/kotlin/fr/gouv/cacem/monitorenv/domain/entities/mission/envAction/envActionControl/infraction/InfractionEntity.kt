@@ -22,12 +22,14 @@ data class InfractionEntity(
     // Judicial
     val offenseReport: Boolean = false,
     val otherReport: Boolean = false,
+    val otherReportName: String? = null,
     val seizure: Boolean = false,
     val seizedItem: String? = null,
     // Administrative
     val administrativeReport: Boolean = false,
     val administrativeBreachReport: Boolean = false,
     val otherAdministrativeReport: Boolean = false,
+    val otherAdministrativeReportName: String? = null,
     // Legal aftermath
     val formalNotice: Boolean = false,
     val fixedFine: Boolean = false,

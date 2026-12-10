@@ -292,7 +292,9 @@ export type NewInfraction = {
   observations?: string
   offenseReport: boolean
   otherAdministrativeReport: boolean
+  otherAdministrativeReportName?: string
   otherReport: boolean
+  otherReportName?: string
   registrationNumber?: string
   regularization: boolean
   seizedItem?: string

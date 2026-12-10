@@ -12,112 +12,115 @@ const PROCEDURE_FIELDS = [
   'otherReport'
 ] as const
 
-export const NewInfractionSchema: Yup.ObjectSchema<NewInfraction> = Yup.object()
-  .shape({
-    administrativeBreachReport: Yup.boolean().required(),
-    administrativeReport: Yup.boolean().required(),
-    administrativeSanction: Yup.boolean().required(),
-    alternativeToProsecution: Yup.boolean().required(),
-    companyName: Yup.string().optional(),
-    controlledPersonIdentity: Yup.string().optional(),
-    fixedFine: Yup.boolean().required(),
-    formalNotice: Yup.boolean().required(),
-    id: Yup.string().required(),
-    imo: Yup.string().optional(),
-    infractionType: Yup.mixed<InfractionTypeEnum>().oneOf(Object.values(InfractionTypeEnum)).required(),
-    judgment: Yup.boolean().required(),
-    mmsi: Yup.string().optional(),
-    natinf: Yup.array()
-      .of(Yup.string().ensure())
-      .when('infractionType', {
-        is: InfractionTypeEnum.WAITING,
-        otherwise: schema => schema.compact().min(1),
-        then: schema => schema.compact().min(0)
-      })
-      .ensure(),
-    nbTarget: Yup.number()
-      .min(1, 'le nombre minimum de cible est 1')
-      .required('Le nombre de cibles est obligatoire')
-      .test({
-        message: 'Le nombre de cibles excède le nombre total de contrôles',
-        test: (value, context) => {
-          const currentInfractionId = (context.parent as Infraction).id
-          if (value) {
-            const currentEnvActionControl = context.from?.[1]
-            if (currentEnvActionControl) {
-              const { actionNumberOfControls, infractions } = currentEnvActionControl.value
-              if (!actionNumberOfControls) {
-                return false
-              }
+export type InfractionSchemaOptions = {
+  nbTargetMax?: number
+}
 
-              const unselectedInfractionNumber = infractions
-                .filter(infraction => infraction.id !== currentInfractionId)
-                .reduce((sumNbTarget, infraction) => sumNbTarget + infraction.nbTarget, 0)
-              const nbTargetMax = actionNumberOfControls - unselectedInfractionNumber
-
-              return value <= nbTargetMax
+export const getNewInfractionSchema = ({
+  nbTargetMax
+}: InfractionSchemaOptions = {}): Yup.ObjectSchema<NewInfraction> =>
+  Yup.object()
+    .shape({
+      administrativeBreachReport: Yup.boolean().required(),
+      administrativeReport: Yup.boolean().required(),
+      administrativeSanction: Yup.boolean().required(),
+      alternativeToProsecution: Yup.boolean().required(),
+      companyName: Yup.string().optional(),
+      controlledPersonIdentity: Yup.string().optional(),
+      fixedFine: Yup.boolean().required(),
+      formalNotice: Yup.boolean().required(),
+      id: Yup.string().required(),
+      imo: Yup.string().optional(),
+      infractionType: Yup.mixed<InfractionTypeEnum>().oneOf(Object.values(InfractionTypeEnum)).required(),
+      judgment: Yup.boolean().required(),
+      mmsi: Yup.string().optional(),
+      natinf: Yup.array()
+        .of(Yup.string().ensure())
+        .when('infractionType', {
+          is: InfractionTypeEnum.WAITING,
+          otherwise: schema => schema.compact().min(1),
+          then: schema => schema.compact().min(0)
+        })
+        .ensure(),
+      nbTarget: Yup.number()
+        .min(1, 'Le nombre minimum de cibles est 1')
+        .required('Le nombre de cibles est obligatoire')
+        .test({
+          name: 'nb-target-max',
+          test: (value, context) => {
+            // nbTargetMax trigger only by InfractionForm to show there is an error, not locking up the whole form
+            if (nbTargetMax === undefined) {
+              return true
             }
-          }
 
+            return (
+              value <= nbTargetMax ||
+              context.createError({
+                message: `Le nombre de cibles excède le nombre de contrôles restants (${nbTargetMax})`
+              })
+            )
+          }
+        }),
+      observations: Yup.string().optional(),
+      offenseReport: Yup.boolean().required(),
+      otherAdministrativeReport: Yup.boolean().required(),
+      otherAdministrativeReportName: Yup.string().when('otherAdministrativeReport', {
+        is: true,
+        otherwise: schema => schema.optional(),
+        then: schema => schema.trim().required('Requis')
+      }),
+      otherReport: Yup.boolean().required(),
+      otherReportName: Yup.string().when('otherReport', {
+        is: true,
+        otherwise: schema => schema.optional(),
+        then: schema => schema.trim().required('Requis')
+      }),
+      registrationNumber: Yup.string().optional(),
+      regularization: Yup.boolean().required(),
+      seizedItem: Yup.string().optional(),
+      seizure: Yup.boolean().required(),
+      vesselBatchId: Yup.number().optional(),
+      vesselFlag: Yup.string().optional(),
+      vesselName: Yup.string().optional(),
+      vesselRowNumber: Yup.number().optional(),
+      vesselShipId: Yup.number().optional(),
+      vesselSize: Yup.number().optional(),
+      vesselType: Yup.string<VesselTypeEnum>().optional()
+    })
+    .test({
+      name: 'at-least-one-procedure',
+      test: (infraction, context) => {
+        if (infraction.infractionType !== InfractionTypeEnum.WITH_REPORT) {
           return true
         }
-      }),
-    observations: Yup.string().optional(),
-    offenseReport: Yup.boolean().required(),
-    otherAdministrativeReport: Yup.boolean().required(),
-    otherReport: Yup.boolean().required(),
-    registrationNumber: Yup.string().optional(),
-    regularization: Yup.boolean().required(),
-    seizedItem: Yup.string().optional(),
-    seizure: Yup.boolean().required(),
-    vesselBatchId: Yup.number().optional(),
-    vesselFlag: Yup.string().optional(),
-    vesselName: Yup.string().optional(),
-    vesselRowNumber: Yup.number().optional(),
-    vesselShipId: Yup.number().optional(),
-    vesselSize: Yup.number().optional(),
-    vesselType: Yup.string<VesselTypeEnum>().optional()
-  })
-  .test({
-    name: 'at-least-one-procedure',
-    test: (infraction, context) => {
-      if (infraction.infractionType !== InfractionTypeEnum.WITH_REPORT) {
-        return true
-      }
 
-      if (PROCEDURE_FIELDS.some(field => infraction[field])) {
-        return true
-      }
+        if (PROCEDURE_FIELDS.some(field => infraction[field])) {
+          return true
+        }
 
-      const prefix = context.path ? `${context.path}.` : ''
+        const prefix = context.path ? `${context.path}.` : ''
 
-      return new Yup.ValidationError(
-        PROCEDURE_FIELDS.map(
-          field =>
-            new Yup.ValidationError(
-              'Veuillez cocher au moins une case de procédure',
-              infraction[field],
-              `${prefix}${field}`,
-              'at-least-one-procedure'
-            )
+        return new Yup.ValidationError(
+          PROCEDURE_FIELDS.map(
+            field =>
+              new Yup.ValidationError(
+                'Veuillez cocher au moins une case de procédure',
+                infraction[field],
+                `${prefix}${field}`,
+                'at-least-one-procedure'
+              )
+          )
         )
-      )
-    }
+      }
+    })
+
+export const getCompletionInfractionSchema = (options: InfractionSchemaOptions = {}): Yup.Schema<Infraction> =>
+  getNewInfractionSchema(options).shape({
+    id: Yup.string().required(),
+    infractionType: Yup.mixed<InfractionTypeEnum>()
+      .oneOf([InfractionTypeEnum.WITH_REPORT, InfractionTypeEnum.WITHOUT_REPORT])
+      .required()
   })
 
-export const CompletionInfractionSchema: Yup.Schema<Infraction> = NewInfractionSchema.shape({
-  id: Yup.string().required(),
-  infractionType: Yup.mixed<InfractionTypeEnum>()
-    .oneOf([InfractionTypeEnum.WITH_REPORT, InfractionTypeEnum.WITHOUT_REPORT])
-    .required()
-})
-
-export const InfractionSchema = Yup.lazy((endDateTimeUtc: string | undefined) => {
-  const isMissionEnded = getIsMissionEnded(endDateTimeUtc)
-
-  if (isMissionEnded) {
-    return CompletionInfractionSchema
-  }
-
-  return NewInfractionSchema
-})
+export const getInfractionSchema = (endDateTimeUtc: string | undefined, options: InfractionSchemaOptions) =>
+  getIsMissionEnded(endDateTimeUtc) ? getCompletionInfractionSchema(options) : getNewInfractionSchema(options)
