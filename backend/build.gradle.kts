@@ -115,6 +115,8 @@ dependencies {
     // the two following apoche poi dependencies should have the same version
     implementation("org.apache.poi:poi:5.5.1")
     implementation("org.apache.poi:poi-ooxml:5.5.1")
+    // HTML parsing (rich text fields rendered in briefs)
+    implementation("org.jsoup:jsoup:1.18.3")
     // Scalr (image resizer with better quality)
     implementation("org.imgscalr:imgscalr-lib:4.2")
 

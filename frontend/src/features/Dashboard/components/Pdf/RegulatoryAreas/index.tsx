@@ -10,6 +10,7 @@ import { formatLayerName } from '../../../../RegulatoryArea/utils'
 import { Dot } from '../icons/Dot'
 import { AreaImage } from '../Layout/AreaImage'
 import { AreaLink } from '../Layout/AreaLink'
+import { RichText } from '../Layout/RichText'
 import { areaStyle, layoutStyle } from '../style'
 import { getImage, getMinimap } from '../utils'
 
@@ -69,7 +70,7 @@ export function RegulatoryAreas({
                       <Text>Résumé</Text>
                     </View>
                     <View style={areaStyle.details}>
-                      <Text>{regulatoryArea.resume || 'AUCUN NOM'}</Text>
+                      <RichText fallback="AUCUN NOM" value={regulatoryArea.resume} />
                     </View>
                   </View>
                   <View>
@@ -104,7 +105,7 @@ export function RegulatoryAreas({
                       <Text>Période d&apos;autorisation</Text>
                     </View>
                     <View style={areaStyle.details}>
-                      <Text>{regulatoryArea.authorizationPeriods}</Text>
+                      <RichText value={regulatoryArea.authorizationPeriods} />
                     </View>
                   </View>
                 )}
@@ -115,7 +116,7 @@ export function RegulatoryAreas({
                       <Text>Période d&apos;interdiction</Text>
                     </View>
                     <View style={areaStyle.details}>
-                      <Text>{regulatoryArea.prohibitionPeriods}</Text>
+                      <RichText value={regulatoryArea.prohibitionPeriods} />
                     </View>
                   </View>
                 )}

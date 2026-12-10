@@ -1,9 +1,10 @@
+import { RichTextValue } from '@components/RichTextValue'
+import { WysiwygField } from '@components/WysiwygField'
 import { isGroupValueDisplayed } from '@features/RegulatoryArea/propagatedValues'
-import { FormikTextarea } from '@mtes-mct/monitor-ui'
 import { useFormikContext } from 'formik'
 
 import { OwnValue } from './OwnValue'
-import { StyledFormikTextarea, Wrapper } from './style'
+import { Wrapper, ReadOnlyWrapper } from './style'
 
 import type { RegulatoryAreaGroupFields } from '@features/RegulatoryArea/hooks/usePropagation'
 import type { RegulatoryArea } from '@features/RegulatoryArea/types'
@@ -13,33 +14,22 @@ type TextKey = 'authorizationPeriods' | 'prohibitionPeriods' | 'resume'
 type InheritableTextareaProps = {
   addLabel: string
   field: RegulatoryAreaGroupFields
-  isLabelHidden?: boolean
-  label: string
+  label?: string
   name: TextKey
   placeholder?: string
-  rows?: number
 }
 
-export function InheritableTextarea({
-  addLabel,
-  field,
-  isLabelHidden = false,
-  label,
-  name,
-  placeholder,
-  rows
-}: InheritableTextareaProps) {
-  const { setFieldValue, values } = useFormikContext<RegulatoryArea.RegulatoryAreaFormValues>()
+export function InheritableTextarea({ addLabel, field, label, name, placeholder }: InheritableTextareaProps) {
+  const { errors, setFieldValue, values } = useFormikContext<RegulatoryArea.RegulatoryAreaFormValues>()
 
   if (!isGroupValueDisplayed(values, field)) {
     return (
-      <FormikTextarea
-        isErrorMessageHidden
-        isLabelHidden={isLabelHidden}
+      <WysiwygField
         label={label}
         name={name}
+        onChange={value => setFieldValue(name, value)}
         placeholder={placeholder}
-        rows={rows}
+        value={values[name]}
       />
     )
   }
@@ -48,23 +38,33 @@ export function InheritableTextarea({
 
   return (
     <Wrapper>
-      <StyledFormikTextarea
-        $isReadOnly={!isDetached}
-        isErrorMessageHidden
-        isLabelHidden={isLabelHidden}
-        label={label}
-        name={`groupValues.${name}`}
-        placeholder={placeholder}
-        readOnly={!isDetached}
-        rows={rows}
-      />
+      {isDetached ? (
+        <WysiwygField
+          label={label}
+          name={`groupValues.${name}`}
+          onChange={value => setFieldValue(`groupValues.${name}`, value)}
+          placeholder={placeholder}
+          value={values.groupValues?.[name]}
+        />
+      ) : (
+        <ReadOnlyWrapper data-cy={`read-only-field-${name}`}>
+          <RichTextValue value={values.groupValues?.[name]} />
+        </ReadOnlyWrapper>
+      )}
       <OwnValue
         addLabel={addLabel}
         field={field}
         hasValue={!!values[name]}
         onRemove={() => setFieldValue(name, undefined)}
       >
-        <FormikTextarea isErrorMessageHidden isLabelHidden label={label} name={name} rows={rows} />
+        <WysiwygField
+          error={errors.groupValues?.[name]}
+          label={label}
+          name={name}
+          onChange={value => setFieldValue(name, value)}
+          placeholder={placeholder}
+          value={values[name]}
+        />
       </OwnValue>
     </Wrapper>
   )
