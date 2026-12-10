@@ -1,5 +1,5 @@
 -- Columns added to the `legicem` table after its first version
--- (`V0.240__create_legicem_table.sql`).
+-- (`V0.243__create_legicem_table.sql`).
 -- `page_updated_date` is null for pages that were never updated.
 -- `IF NOT EXISTS` makes this migration safe on databases where these columns
 -- were already added by hand.
