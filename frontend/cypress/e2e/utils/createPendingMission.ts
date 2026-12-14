@@ -7,7 +7,7 @@ export function createPendingMission() {
   cy.clickButton('Ajouter une nouvelle mission')
 
   const endDate = getFutureDate(7, 'day')
-  cy.fill('Date de fin (UTC)', endDate)
+  cy.fill('Fin de mission', endDate)
 
   cy.get('[name="missionTypes0"]').click({ force: true })
   cy.fill('Unité 1', 'A636 Maïto')

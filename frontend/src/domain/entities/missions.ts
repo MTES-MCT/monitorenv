@@ -6,7 +6,6 @@ import type { DetachedReportingForTimeline, Reporting, ReportingForTimeline } fr
 import type { TagFromAPI } from './tags'
 import type { TargetTypeEnum } from './targetType'
 import type { ThemeFromAPI } from './themes'
-import type { VesselTypeEnum } from './vesselType'
 import type { FishMissionAction } from '@features/Mission/fishActions.types'
 import type { RapportNavMissionAction } from '@features/Mission/rapportNavActions.types'
 import type { GeoJSON } from 'domain/types/GeoJSON'
@@ -88,74 +87,6 @@ export enum InfractionTypeEnum {
   WITHOUT_REPORT = 'WITHOUT_REPORT',
   WITH_REPORT = 'WITH_REPORT'
 }
-
-export const infractionSeizureLabels = {
-  YES: {
-    code: 'YES',
-    libelle: 'Oui'
-  },
-  // eslint-disable-next-line sort-keys-fix/sort-keys-fix
-  NO: {
-    code: 'NO',
-    libelle: 'Non'
-  },
-  PENDING: {
-    code: 'PENDING',
-    libelle: 'En attente'
-  }
-}
-
-export enum InfractionSeizureEnum {
-  NO = 'NO',
-  PENDING = 'PENDING',
-  YES = 'YES'
-}
-
-export const infractionTypeLabels = {
-  WITH_REPORT: {
-    code: 'WITH_REPORT',
-    libelle: 'Avec PV'
-  },
-  WITHOUT_REPORT: {
-    code: 'WITHOUT_REPORT',
-    libelle: 'Sans PV'
-  },
-  // eslint-disable-next-line sort-keys-fix/sort-keys-fix
-  WAITING: {
-    code: 'WAITING',
-    libelle: 'En attente'
-  }
-}
-
-export enum FormalNoticeEnum {
-  NO = 'NO',
-  PENDING = 'PENDING',
-  YES = 'YES'
-}
-
-export const formalNoticeLabels = {
-  YES: {
-    code: 'YES',
-    libelle: 'Oui'
-  },
-  // eslint-disable-next-line sort-keys-fix/sort-keys-fix
-  NO: {
-    code: 'NO',
-    libelle: 'Non'
-  },
-  PENDING: {
-    code: 'PENDING',
-    libelle: 'En attente'
-  }
-}
-export type AdministrativeResponseType = 'SANCTION' | 'REGULARIZATION' | 'PENDING' | 'NONE'
-
-export const administrativeResponseOptions: { label: string; value: AdministrativeResponseType }[] = [
-  { label: 'Sanction', value: 'SANCTION' },
-  { label: 'Régularisation', value: 'REGULARIZATION' },
-  { label: 'Aucune', value: 'NONE' },
-  { label: 'En attente', value: 'PENDING' }
-]
 
 export const hasMissionOrderLabels = {
   YES: {
@@ -343,32 +274,41 @@ export type EnvActionControlWithInfractions = {
 }
 
 export type NewInfraction = {
-  administrativeResponse?: AdministrativeResponseType
+  administrativeBreachReport: boolean
+  administrativeReport: boolean
+  administrativeSanction: boolean
+  alternativeToProsecution: boolean
   companyName?: string
   controlledPersonIdentity?: string
-  formalNotice?: FormalNoticeEnum
+  fixedFine: boolean
+  formalNotice: boolean
   id: string
   imo?: string
   infractionType?: InfractionTypeEnum
+  judgment: boolean
   mmsi?: string
   natinf?: string[]
   nbTarget: number
   observations?: string
+  offenseReport: boolean
+  otherAdministrativeReport: boolean
+  otherAdministrativeReportName?: string
+  otherReport: boolean
+  otherReportName?: string
   registrationNumber?: string
-  seizure?: InfractionSeizureEnum
+  regularization: boolean
+  seizedItem?: string
+  seizure: boolean
   vesselBatchId?: number
+  vesselFlag?: string
   vesselName?: string
   vesselRowNumber?: number
   vesselShipId?: number
   vesselSize?: number
-  vesselType?: VesselTypeEnum
+  vesselType?: string
 }
 export type Infraction = NewInfraction & {
-  administrativeResponse: AdministrativeResponseType
-  formalNotice: FormalNoticeEnum
   infractionType: InfractionTypeEnum
-  nbTarget: number
-  seizure: InfractionSeizureEnum
 }
 
 export type EnvActionForTimeline = EnvAction & {

@@ -42,9 +42,9 @@ context('Side Window > Mission Form > Mission dates', () => {
 
     // When
     const { asApiDateTime, asDatePickerDateTime } = getUtcDateInMultipleFormats()
-    cy.fill('Date de début (UTC)', asDatePickerDateTime)
+    cy.fill('Début de mission', asDatePickerDateTime)
     const missionEndDate = getFutureDate(7, 'day')
-    cy.fill('Date de fin (UTC)', missionEndDate)
+    cy.fill('Fin de mission', missionEndDate)
     cy.get('[name="missionTypes0"]').click({ force: true })
     cy.get('[name="missionTypes1"]').click({ force: true })
 
@@ -197,9 +197,9 @@ context('Side Window > Mission Form > Mission dates', () => {
 
     // When
     const { asApiDateTime, asDatePickerDateTime } = getUtcDateInMultipleFormats()
-    cy.fill('Date de début (UTC)', asDatePickerDateTime)
+    cy.fill('Début de mission', asDatePickerDateTime)
     const endDate = getFutureDate(7, 'day')
-    cy.fill('Date de fin (UTC)', endDate)
+    cy.fill('Fin de mission', endDate)
 
     cy.get('[name="missionTypes0"]').click({ force: true })
     cy.get('[name="missionTypes1"]').click({ force: true })
@@ -255,7 +255,7 @@ context('Side Window > Mission Form > Mission dates', () => {
 
     // When
     const endDate = getFutureDate(7, 'day')
-    cy.fill('Date de fin (UTC)', endDate)
+    cy.fill('Fin de mission', endDate)
 
     cy.get('[name="missionTypes0"]').click({ force: true })
     cy.get('[name="missionTypes1"]').click({ force: true })

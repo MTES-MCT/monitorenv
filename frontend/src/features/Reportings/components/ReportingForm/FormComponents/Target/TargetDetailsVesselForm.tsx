@@ -35,10 +35,10 @@ export function TargetDetailsVesselForm({ index, isDisabled, isLight = true, pat
       <VesselSearchForm
         batchId={value.vesselBatchId}
         forceHistorySearch
+        formPath={path}
         isLight={isLight}
         isUnknown={isUnknownVessel}
         onIsUnknown={isChecked => setIsUnknownVessel(!!isChecked)}
-        path={path}
         reportingId={reportingId}
         rowNumber={value.vesselRowNumber}
         shipId={value.vesselShipId}

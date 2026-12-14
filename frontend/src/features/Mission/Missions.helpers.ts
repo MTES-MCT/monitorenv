@@ -9,9 +9,7 @@ import {
   type EnvActionForTimeline,
   type EnvActionNote,
   type EnvActionSurveillance,
-  FormalNoticeEnum,
   type Infraction,
-  InfractionSeizureEnum,
   InfractionTypeEnum,
   type Mission,
   MissionSourceEnum,
@@ -33,13 +31,40 @@ import type { LegacyControlUnit } from '../../domain/entities/legacyControlUnit'
 import type { AtLeast } from '../../types'
 
 export const infractionFactory = (infraction?: Partial<Infraction>): NewInfraction => ({
-  administrativeResponse: 'NONE',
+  administrativeBreachReport: false,
+  administrativeReport: false,
+  administrativeSanction: false,
+  alternativeToProsecution: false,
+  fixedFine: false,
+  formalNotice: false,
+  infractionType: undefined,
+  judgment: false,
   natinf: [],
   nbTarget: 1,
   observations: '',
-  seizure: InfractionSeizureEnum.NO,
+  offenseReport: false,
+  otherAdministrativeReport: false,
+  otherReport: false,
+  regularization: false,
+  seizure: false,
   ...infraction,
   id: uuidv4()
+})
+
+export const infractionWithoutResult = (infraction: NewInfraction): NewInfraction => ({
+  ...infraction,
+  administrativeBreachReport: false,
+  administrativeReport: false,
+  administrativeSanction: false,
+  alternativeToProsecution: false,
+  fixedFine: false,
+  formalNotice: false,
+  judgment: false,
+  offenseReport: false,
+  otherAdministrativeReport: false,
+  otherReport: false,
+  regularization: false,
+  seizure: false
 })
 
 export const actionFactory = ({
@@ -168,43 +193,36 @@ export const getControlInfractionsTags = (actionNumberOfControls: number, infrac
   const totalInfractions = infractions?.reduce((acc, infraction) => acc + infraction.nbTarget, 0)
   const ras = (actionNumberOfControls || 0) - totalInfractions
 
-  const infractionsWithReport = infractions
-    ?.filter(inf => inf.infractionType === InfractionTypeEnum.WITH_REPORT)
+  const offenseReports = infractions
+    ?.filter(inf => inf.offenseReport)
+    .reduce((acc, infraction) => acc + infraction.nbTarget, 0)
+  const otherReports = infractions
+    ?.filter(inf => inf.otherReport)
     .reduce((acc, infraction) => acc + infraction.nbTarget, 0)
 
-  const infractionsWithoutReport = infractions
+  const withoutReports = infractions
     ?.filter(inf => inf.infractionType === InfractionTypeEnum.WITHOUT_REPORT)
     .reduce((acc, infraction) => acc + infraction.nbTarget, 0)
 
-  const infractionsWithWaitingReport = infractions
-    ?.filter(inf => inf.infractionType === InfractionTypeEnum.WAITING)
+  const adminBreachReports = infractions
+    ?.filter(inf => inf.administrativeBreachReport)
     .reduce((acc, infraction) => acc + infraction.nbTarget, 0)
 
-  const med = infractions
-    ?.filter(inf => inf.formalNotice === FormalNoticeEnum.YES)
+  const adminReports = infractions
+    ?.filter(inf => inf.administrativeReport)
     .reduce((acc, infraction) => acc + infraction.nbTarget, 0)
-
-  const sanctionAdmin = infractions
-    ?.filter(inf => inf.administrativeResponse === 'SANCTION')
-    .reduce((acc, infraction) => acc + infraction.nbTarget, 0)
-  const regulAdmin = infractions
-    ?.filter(inf => inf.administrativeResponse === 'REGULARIZATION')
-    .reduce((acc, infraction) => acc + infraction.nbTarget, 0)
-
-  const seizures = infractions
-    ?.filter(inf => inf.seizure === InfractionSeizureEnum.YES)
+  const otherAdminReports = infractions
+    ?.filter(inf => inf.otherAdministrativeReport)
     .reduce((acc, infraction) => acc + infraction.nbTarget, 0)
 
   return {
-    infractionsWithoutReport,
-    infractionsWithReport,
-    infractionsWithWaitingReport,
-    med,
+    adminBreachReports,
+    adminReports,
+    offenseReports,
+    otherAdminReports,
+    otherReports,
     ras,
-    regulAdmin,
-    sanctionAdmin,
-    seizures,
-    totalInfractions
+    withoutReports
   }
 }
 
