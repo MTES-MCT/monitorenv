@@ -45,7 +45,7 @@ from src.flows.remove_broken_missions_resources_links import (
 from src.flows.semaphores import semaphores_flow
 from src.flows.themes_natinfs import natinfs_themes_flow
 from src.flows.three_hundred_meters_areas import three_hunder_meters_areas_flow
-from pipeline.src.flows.coastal_cities_areas import coastal_cities_areas_flow
+from src.flows.coastal_cities_areas import coastal_cities_areas_flow
 from src.flows.update_departments_and_facades import (
     update_departments_and_facades_flow,
 )
