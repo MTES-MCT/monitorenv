@@ -1,8 +1,8 @@
 CREATE TABLE public.coastal_cities_areas
 (
     id          integer NOT NULL,
-    insee_dep   integer,
-    insee_com   integer,
+    insee_dep   character varying(10),
+    insee_com   character varying(10),
     geom        geometry(MultiPolygon, 4326),
     nom_com     character varying
 );
