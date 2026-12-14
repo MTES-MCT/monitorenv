@@ -50,16 +50,17 @@ export function getStationPointFeature(station: Station.Station, isHighlighted: 
   const controlUnitsCount = uniq(station.controlUnitResources.map(({ controlUnitId }) => controlUnitId)).length
 
   const geoJSON = new GeoJSON()
-  const geometry = geoJSON.readGeometry(
-    {
-      coordinates: [station.longitude, station.latitude],
-      type: 'Point'
-    },
-    {
-      dataProjection: WSG84_PROJECTION,
-      featureProjection: OPENLAYERS_PROJECTION
-    }
-  )
+  const geometry =
+    geoJSON.readGeometry(
+      {
+        coordinates: [station.longitude, station.latitude],
+        type: 'Point'
+      },
+      {
+        dataProjection: WSG84_PROJECTION,
+        featureProjection: OPENLAYERS_PROJECTION
+      }
+    ) ?? undefined
 
   const feature = new Feature({
     geometry

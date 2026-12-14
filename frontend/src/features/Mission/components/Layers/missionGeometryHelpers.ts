@@ -19,10 +19,11 @@ import { getTotalOfControls, getTotalOfSurveillances } from '../../utils'
 
 export const getMissionZoneFeature = (mission: Partial<Mission | NewMission>, layerName: string) => {
   const geoJSON = new GeoJSON()
-  const geometry = geoJSON.readGeometry(mission.geom, {
-    dataProjection: WSG84_PROJECTION,
-    featureProjection: OPENLAYERS_PROJECTION
-  })
+  const geometry =
+    geoJSON.readGeometry(mission.geom, {
+      dataProjection: WSG84_PROJECTION,
+      featureProjection: OPENLAYERS_PROJECTION
+    }) ?? undefined
 
   const feature = new Feature({
     geometry
@@ -101,10 +102,11 @@ const getActionFeature = (
   if (!action.geom) {
     return null
   }
-  const geometry = geoJSON.readGeometry(action.geom, {
-    dataProjection: WSG84_PROJECTION,
-    featureProjection: OPENLAYERS_PROJECTION
-  })
+  const geometry =
+    geoJSON.readGeometry(action.geom, {
+      dataProjection: WSG84_PROJECTION,
+      featureProjection: OPENLAYERS_PROJECTION
+    }) ?? undefined
 
   const feature = new Feature({
     geometry

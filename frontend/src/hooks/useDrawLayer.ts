@@ -52,7 +52,7 @@ export function useDrawLayer({
   // Create the vector sources and layer references
   const vectorSourceRef = useRef(
     new VectorSource<Feature<Geometry>>({
-      format: new GeoJSON({
+      format: new GeoJSON<Feature<Geometry>>({
         dataProjection: WSG84_PROJECTION,
         featureProjection: OPENLAYERS_PROJECTION
       })

@@ -7,7 +7,10 @@ import type { GeoJSON as GeoJSONType } from '../../types/GeoJSON'
 import type { MultiPoint, Point, MultiPolygon, Polygon } from 'ol/geom'
 import type Geometry from 'ol/geom/Geometry'
 
-export function convertToGeoJSONGeometryObject(feature: Geometry): GeoJSONType.Geometry {
+export function convertToGeoJSONGeometryObject(feature: Geometry | undefined): GeoJSONType.Geometry {
+  if (!feature) {
+    throw new Error('Feature is undefined')
+  }
   const format = new GeoJSON()
 
   return format.writeGeometryObject(feature, {
@@ -42,11 +45,12 @@ export function keepOnlyInitialGeometriesOfMultiGeometry(
   multiGeometry: GeoJSONType.Geometry,
   initialFeatureNumber?: number
 ): GeoJSONType.Geometry | undefined {
-  const nextGeometry = new GeoJSON({
-    featureProjection: OPENLAYERS_PROJECTION
-  }).readGeometry(multiGeometry)
+  const nextGeometry =
+    new GeoJSON({
+      featureProjection: OPENLAYERS_PROJECTION
+    }).readGeometry(multiGeometry) ?? undefined
 
-  const nextGeometryType = nextGeometry.getType() as OLGeometryType
+  const nextGeometryType = nextGeometry?.getType() as OLGeometryType
 
   switch (nextGeometryType) {
     case OLGeometryType.MULTIPOLYGON: {

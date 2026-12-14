@@ -18,10 +18,11 @@ import type { Geometry } from 'ol/geom'
 
 const getLocalizedAreaZoneFeature = (localizedArea: LocalizedArea.LocalizedArea) => {
   const geoJSON = new GeoJSON()
-  const geometry = geoJSON.readGeometry(localizedArea.geom, {
-    dataProjection: WSG84_PROJECTION,
-    featureProjection: OPENLAYERS_PROJECTION
-  })
+  const geometry =
+    geoJSON.readGeometry(localizedArea.geom, {
+      dataProjection: WSG84_PROJECTION,
+      featureProjection: OPENLAYERS_PROJECTION
+    }) ?? undefined
   const area = geometry && getArea(geometry)
 
   const feature = new Feature({

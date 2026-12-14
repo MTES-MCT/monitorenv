@@ -53,7 +53,7 @@ export const getDashboardStyle = (
         reportingOverlay(
           feature,
           point,
-          reportingStyles[1]?.getStroke()?.getColor(),
+          reportingStyles[1]?.getStroke()?.getColor() ?? undefined,
           getOrientation(viewCenter?.[0], point?.getCoordinates()[0])
         )
       )

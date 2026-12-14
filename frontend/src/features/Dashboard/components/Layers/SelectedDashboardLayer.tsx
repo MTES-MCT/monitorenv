@@ -72,10 +72,11 @@ export function SelectedDashboardLayer({ map }: BaseMapChildrenProps) {
     if (selectedDashboardOnMap) {
       const geoJSON = new GeoJSON()
 
-      const geometry = geoJSON.readGeometry(selectedDashboardOnMap.geom, {
-        dataProjection: WSG84_PROJECTION,
-        featureProjection: OPENLAYERS_PROJECTION
-      })
+      const geometry =
+        geoJSON.readGeometry(selectedDashboardOnMap.geom, {
+          dataProjection: WSG84_PROJECTION,
+          featureProjection: OPENLAYERS_PROJECTION
+        }) ?? undefined
       const feats: Feature[] = []
       const feat = new Feature({ geometry })
 
