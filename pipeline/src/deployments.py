@@ -23,6 +23,7 @@ from src.flows.admin_areas import administrative_areas_flow
 from src.flows.amp_cacem import import_amp_cacem_flow
 from src.flows.amp_ofb import update_amp_from_ofb_flow
 from src.flows.beaches import beaches_flow
+from src.flows.coastal_cities_areas import coastal_cities_areas_flow
 from src.flows.competence_cross_areas import competence_cross_areas_flow
 from src.flows.email_actions_to_units import email_actions_to_units_flow
 from src.flows.facade_areas import facade_areas_flow
@@ -44,6 +45,7 @@ from src.flows.remove_broken_missions_resources_links import (
 from src.flows.semaphores import semaphores_flow
 from src.flows.themes_natinfs import natinfs_themes_flow
 from src.flows.three_hundred_meters_areas import three_hunder_meters_areas_flow
+from pipeline.src.flows.coastal_cities_areas import coastal_cities_areas_flow
 from src.flows.update_departments_and_facades import (
     update_departments_and_facades_flow,
 )
@@ -72,6 +74,7 @@ flows_to_deploy = [
     FlowAndSchedules(flow=administrative_areas_flow),
     FlowAndSchedules(flow=beaches_flow),
     FlowAndSchedules(flow=competence_cross_areas_flow),
+    FlowAndSchedules(flow=coastal_cities_areas_flow),
     FlowAndSchedules(
         flow=email_actions_to_units_flow,
         schedules=[
