@@ -1,5 +1,6 @@
 package fr.gouv.cacem.monitorenv.domain.entities.dashboard
 
+import fr.gouv.cacem.monitorenv.utils.HtmlToWordConverter
 import fr.gouv.cacem.monitorenv.utils.WordUtils
 import org.apache.poi.xwpf.usermodel.XWPFDocument
 import org.apache.poi.xwpf.usermodel.XWPFTableCell
@@ -23,7 +24,10 @@ data class EditableBriefRegulatoryAreaEntity(
     override val title = layerName
 
     companion object {
-        private const val LINK_ROW_INDEX = 4
+        private const val RESUME_ROW_INDEX = 1
+        private const val AUTHORIZATION_PERIODS_ROW_INDEX = 5
+        private const val PROHIBITION_PERIODS_ROW_INDEX = 6
+        private const val LINK_ROW_INDEX = 7
     }
 
     override fun buildDetailsRows(): List<List<String>> =
@@ -43,11 +47,25 @@ data class EditableBriefRegulatoryAreaEntity(
         cell: XWPFTableCell,
         document: XWPFDocument,
     ) {
-        if (rowIndex == LINK_ROW_INDEX) {
-            while (cell.paragraphs.isNotEmpty()) {
-                cell.removeParagraph(0)
+        when (rowIndex) {
+            RESUME_ROW_INDEX -> {
+                HtmlToWordConverter.fillCell(cell, resume)
             }
-            WordUtils.addHyperlink(cell, url ?: "", refReg, document)
+
+            AUTHORIZATION_PERIODS_ROW_INDEX -> {
+                HtmlToWordConverter.fillCell(cell, authorizationPeriods)
+            }
+
+            PROHIBITION_PERIODS_ROW_INDEX -> {
+                HtmlToWordConverter.fillCell(cell, prohibitionPeriods)
+            }
+
+            LINK_ROW_INDEX -> {
+                while (cell.paragraphs.isNotEmpty()) {
+                    cell.removeParagraph(0)
+                }
+                WordUtils.addHyperlink(cell, url ?: "", refReg, document)
+            }
         }
     }
 }

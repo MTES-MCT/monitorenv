@@ -1,6 +1,6 @@
 import { RegulatoryTagsFilter } from '@components/RegulatoryTagsFilter'
 import { RegulatoryThemesFilter } from '@components/RegulatoryThemesFilter'
-import { FormikTextarea } from '@mtes-mct/monitor-ui'
+import { Textarea } from '@mtes-mct/monitor-ui'
 import styled, { css } from 'styled-components'
 
 export const Wrapper = styled.div`
@@ -39,7 +39,7 @@ export const readOnlyBackground = css`
   background-color: ${p => p.theme.color.cultured};
 `
 
-export const StyledFormikTextarea = styled(FormikTextarea)<{ $isReadOnly?: boolean }>`
+export const StyledTextarea = styled(Textarea)<{ $isReadOnly?: boolean }>`
   ${({ $isReadOnly }) =>
     $isReadOnly &&
     css`
@@ -74,4 +74,10 @@ export const StyledThemesFilter = styled(RegulatoryThemesFilter)<{ $isReadOnly?:
         ${readOnlyBackground}
       }
     `}
+`
+
+export const ReadOnlyWrapper = styled.div`
+  ${readOnlyBackground};
+  padding: 8px;
+  min-height: 90px;
 `

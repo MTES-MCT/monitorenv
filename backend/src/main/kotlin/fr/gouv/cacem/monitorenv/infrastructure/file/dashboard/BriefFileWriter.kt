@@ -325,10 +325,9 @@ abstract class BriefFileWriter : IBriefFileWriter {
 
                 val valueCell = row.getCell(1) ?: row.createCell()
                 valueCell.text = rowData[1]
-                item.customizeValueCell(index, valueCell, document)
-
                 setCellWidth(valueCell, 7500)
                 styleCell(valueCell, bold = false, fontSize = 9, alignment = ParagraphAlignment.LEFT)
+                item.customizeValueCell(index, valueCell, document)
             }
 
             deleteFirstEmptyLineInTable(table)
