@@ -18,5 +18,5 @@ export const administrativeLayers = [
   [Layers.SALTWATER_LIMIT_AREAS],
   [Layers.STRAIGHT_BASELINE],
   [Layers.TERRITORIAL_SEAS],
-  [Layers.COASTAL_MUNICIPALITIES]
+  [Layers.COASTAL_CITIES]
 ]
