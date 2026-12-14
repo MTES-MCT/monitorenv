@@ -40,10 +40,11 @@ export function AISPositionsLayer({ map }: BaseMapChildrenProps) {
 
         // Add all positions
         const positionsFeatures = displayedPositions.map(position => {
-          const geometry = geoJSON.readGeometry(position.geom, {
-            dataProjection: WSG84_PROJECTION,
-            featureProjection: OPENLAYERS_PROJECTION
-          })
+          const geometry =
+            geoJSON.readGeometry(position.geom, {
+              dataProjection: WSG84_PROJECTION,
+              featureProjection: OPENLAYERS_PROJECTION
+            }) ?? undefined
 
           const feature = new Feature({ geometry })
           const id = `${Layers.VESSEL_POSITIONS.code}:${position.id}`
@@ -98,10 +99,11 @@ export function AISPositionsLayer({ map }: BaseMapChildrenProps) {
 
         // Show vessel on last position
         const [lastPosition] = displayedPositions
-        const vesselGeometry = geoJSON.readGeometry(lastPosition?.geom, {
-          dataProjection: WSG84_PROJECTION,
-          featureProjection: OPENLAYERS_PROJECTION
-        })
+        const vesselGeometry =
+          geoJSON.readGeometry(lastPosition?.geom, {
+            dataProjection: WSG84_PROJECTION,
+            featureProjection: OPENLAYERS_PROJECTION
+          }) ?? undefined
         const vesselFeature = new Feature({ geometry: vesselGeometry })
         vesselFeature.setStyle(getSelectedVesselStyle())
         vesselFeature.setProperties({

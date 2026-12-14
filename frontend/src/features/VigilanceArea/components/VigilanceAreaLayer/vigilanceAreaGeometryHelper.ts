@@ -14,10 +14,11 @@ export const getVigilanceAreaZoneFeature = (
   isSelected?: boolean
 ) => {
   const geoJSON = new GeoJSON()
-  const geometry = geoJSON.readGeometry(vigilanceArea.geom, {
-    dataProjection: WSG84_PROJECTION,
-    featureProjection: OPENLAYERS_PROJECTION
-  })
+  const geometry =
+    geoJSON.readGeometry(vigilanceArea.geom, {
+      dataProjection: WSG84_PROJECTION,
+      featureProjection: OPENLAYERS_PROJECTION
+    }) ?? undefined
   const area = geometry && getArea(geometry)
 
   const feature = new Feature({ geometry })
@@ -41,10 +42,11 @@ export const getVigilanceAreaZoneFeature = (
 
 export const getFormattedGeomForFeature = (geom, vigilanceArea) => {
   const geoJSON = new GeoJSON()
-  const geometry = geoJSON.readGeometry(geom, {
-    dataProjection: WSG84_PROJECTION,
-    featureProjection: OPENLAYERS_PROJECTION
-  })
+  const geometry =
+    geoJSON.readGeometry(geom, {
+      dataProjection: WSG84_PROJECTION,
+      featureProjection: OPENLAYERS_PROJECTION
+    }) ?? undefined
   const area = geometry && getArea(geometry)
 
   const feature = new Feature({

@@ -86,10 +86,12 @@ export function CustomCircleRange() {
     }
     const metersForOneNauticalMile = 1852
 
-    let radiusInMeters = METERS_PER_UNIT.m * circleRadius * metersForOneNauticalMile
+    const LOCAL_METERS_PER_UNIT = METERS_PER_UNIT && METERS_PER_UNIT.m ? METERS_PER_UNIT.m : 0
+
+    let radiusInMeters = LOCAL_METERS_PER_UNIT * circleRadius * metersForOneNauticalMile
 
     if (distanceUnit === DistanceUnit.METRIC) {
-      radiusInMeters = METERS_PER_UNIT.m * circleRadius
+      radiusInMeters = LOCAL_METERS_PER_UNIT * circleRadius
     }
 
     const numberOfVertices = 64

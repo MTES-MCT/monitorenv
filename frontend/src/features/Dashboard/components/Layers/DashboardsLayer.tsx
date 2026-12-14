@@ -52,10 +52,12 @@ export function DashboardsLayer({ map, mapClickEvent }: BaseMapChildrenProps) {
     if (dashboards) {
       const dashboardsFeatures = dashboards.map(dashboard => {
         const geoJSON = new OLGeoJSON()
-        const geometry = geoJSON.readGeometry(dashboard.geom, {
-          dataProjection: WSG84_PROJECTION,
-          featureProjection: OPENLAYERS_PROJECTION
-        })
+        const geometry =
+          geoJSON.readGeometry(dashboard.geom, {
+            dataProjection: WSG84_PROJECTION,
+            featureProjection: OPENLAYERS_PROJECTION
+          }) ?? undefined
+
         const feature = new Feature({ geometry })
         feature.setId(`${Layers.DASHBOARDS.code}:${dashboard.id}`)
         const dashboardWithoutGeom = { ...dashboard, geom: null }

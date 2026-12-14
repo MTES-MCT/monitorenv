@@ -223,7 +223,7 @@ export function useExportImages() {
       dashboardFeature?: Feature
     ) => {
       const allImages: ExportImageType[] = []
-      const mapCanvas = mapRef.current?.getViewport().querySelector('canvas')
+      const mapCanvas = mapRef.current?.getViewport()?.querySelector('canvas')
 
       const mapContext = mapCanvas?.getContext('2d')
 
@@ -248,7 +248,10 @@ export function useExportImages() {
         // eslint-disable-next-line no-await-in-loop
         await zoomToFeatures([feature])
 
-        const canvases = mapRef.current.getViewport().querySelectorAll('canvas')
+        const canvases = mapRef.current.getViewport()?.querySelectorAll('canvas')
+        if (!canvases) {
+          return allImages
+        }
         // eslint-disable-next-line no-restricted-syntax
         for (const canvas of canvases) {
           mapContext.drawImage(canvas, 0, 0)
@@ -297,7 +300,10 @@ export function useExportImages() {
           await zoomToFeatures([square, dashboardFeature], [30, 30, 30, 30])
         }
 
-        const canvases = mapRef.current.getViewport().querySelectorAll('canvas')
+        const canvases = mapRef.current.getViewport()?.querySelectorAll('canvas')
+        if (!canvases) {
+          return allImages
+        }
         // eslint-disable-next-line no-restricted-syntax
         for (const canvas of canvases) {
           mapContext.drawImage(canvas, 0, 0)
@@ -319,8 +325,8 @@ export function useExportImages() {
       await zoomToFeatures([dashboardFeature], [30, 30, 30, 30])
       mapRef.current
         ?.getTargetElement()
-        .querySelectorAll('canvas')
-        .forEach(canvas => {
+        ?.querySelectorAll('canvas')
+        ?.forEach(canvas => {
           mapContext?.drawImage(canvas, 0, 0)
         })
       allImages.push({
@@ -335,8 +341,8 @@ export function useExportImages() {
       await zoomToFeatures([dashboardFeature])
       mapRef.current
         ?.getTargetElement()
-        .querySelectorAll('canvas')
-        .forEach(canvas => {
+        ?.querySelectorAll('canvas')
+        ?.forEach(canvas => {
           mapContext?.drawImage(canvas, 0, 0)
         })
       allImages.push({
@@ -357,7 +363,10 @@ export function useExportImages() {
         // eslint-disable-next-line no-await-in-loop
         await zoomToFeatures([dashboardFeature], [100, 400, 100, 100])
 
-        const canvases = mapRef.current.getViewport().querySelectorAll('canvas')
+        const canvases = mapRef.current.getViewport()?.querySelectorAll('canvas')
+        if (!canvases) {
+          return allImages
+        }
         // eslint-disable-next-line no-restricted-syntax
         for (const canvas of canvases) {
           mapContext.drawImage(canvas, 0, 0)

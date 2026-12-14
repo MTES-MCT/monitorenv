@@ -55,7 +55,7 @@ function getAdministrativeVectorSourceBBOXStrategy(code, subZone) {
       getAdministrativeZoneFromAPI(code, extent, subZone)
         .then(administrativeZone => {
           vectorSource.clear(true)
-          const features: Feature<Geometry>[] = vectorSource.getFormat()?.readFeatures(administrativeZone) ?? []
+          const features = (vectorSource.getFormat()?.readFeatures(administrativeZone) ?? []) as Feature<Geometry>[]
 
           vectorSource.addFeatures(features)
         })

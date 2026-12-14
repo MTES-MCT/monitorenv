@@ -6,10 +6,11 @@ import type { Semaphore } from '../../../../domain/entities/semaphore'
 
 export const getSemaphoreZoneFeature = (semaphore: Semaphore, layerName: string) => {
   const geoJSON = new GeoJSON()
-  const geometry = geoJSON.readGeometry(semaphore.geom, {
-    dataProjection: WSG84_PROJECTION,
-    featureProjection: OPENLAYERS_PROJECTION
-  })
+  const geometry =
+    geoJSON.readGeometry(semaphore.geom, {
+      dataProjection: WSG84_PROJECTION,
+      featureProjection: OPENLAYERS_PROJECTION
+    }) ?? undefined
 
   const feature = new Feature({
     geometry

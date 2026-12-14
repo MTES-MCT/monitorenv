@@ -17,10 +17,11 @@ export const getRecentControlActivityGeometry = ({
   ratioInfractionsInControls
 }: RecentControlActivityGeometryProps): Feature => {
   const geoJSON = new GeoJSON()
-  const geometry = geoJSON.readGeometry(control.geom, {
-    dataProjection: WSG84_PROJECTION,
-    featureProjection: OPENLAYERS_PROJECTION
-  })
+  const geometry =
+    geoJSON.readGeometry(control.geom, {
+      dataProjection: WSG84_PROJECTION,
+      featureProjection: OPENLAYERS_PROJECTION
+    }) ?? undefined
 
   const feature = new Feature({
     geometry
