@@ -28,7 +28,7 @@ export enum MonitorEnvLayers {
   AMP_PREVIEW = 'AMP_PREVIEW',
   AREA_ICON = 'AREA_ICON',
   BASE_LAYER = 'BASE_LAYER',
-  COASTAL_MUNICIPALITIES = 'COASTAL_MUNICIPALITIES',
+  COASTAL_CITIES = 'COASTAL_CITIES',
   COMPETENCE_CROSS_AREA = 'COMPETENCE_CROSS_AREA',
   DASHBOARD = 'DASHBOARD',
   DASHBOARDS = 'DASHBOARDS',
@@ -107,8 +107,8 @@ export const Layers: Record<MonitorEnvLayers, Layer> = {
     type: LayerType.ADMINISTRATIVE,
     zoneFieldKey: 'name'
   },
-  [MonitorEnvLayers.COASTAL_MUNICIPALITIES]: {
-    code: 'coastal_municipalities_areas',
+  [MonitorEnvLayers.COASTAL_CITIES]: {
+    code: 'coastal_cities_areas',
     name: 'Communes côtières',
     type: LayerType.ADMINISTRATIVE,
     zoneFieldKey: 'nom_com'
