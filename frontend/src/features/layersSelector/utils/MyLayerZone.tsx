@@ -1,4 +1,5 @@
 import { StyledTransparentButton } from '@components/style'
+import { RegulatoryArea } from '@features/RegulatoryArea/types'
 import {
   getIsLinkingAMPToVigilanceArea,
   getIsLinkingZonesToVigilanceArea,
@@ -32,6 +33,7 @@ type MyLayerZoneProps = {
   name: string
   plan?: string
   removeZone: () => void
+  scale?: RegulatoryArea.Scale
   showLayer: () => void
   toggleZoneMetadata?: () => void
   type: string | number | undefined
@@ -52,6 +54,7 @@ export function MyLayerZone({
   name,
   plan,
   removeZone,
+  scale,
   showLayer,
   toggleZoneMetadata,
   type
@@ -117,7 +120,7 @@ export function MyLayerZone({
       $metadataIsShown={metadataIsShown}
     >
       <StyledTransparentButton onClick={handleClickOnLayerName}>
-        <LayerLegend layerType={layerType} legendKey={name} plan={plan} type={type} />
+        <LayerLegend layerType={layerType} legendKey={name} plan={plan} scale={scale} type={type} />
         <LayerSelector.Name data-cy={`my-zone-${displayedName}`} title={displayedName}>
           {displayedName}
         </LayerSelector.Name>

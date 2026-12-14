@@ -36,14 +36,14 @@ context('Side Window > Mission Form > Main Form', () => {
     // with wrong end date of mission
     const wrongEndDateInString = getUtcDateInMultipleFormats().asDayjsUtcDate.subtract(5, 'day').toISOString()
     const wrongEndDate = getUtcDateInMultipleFormats(wrongEndDateInString).asDatePickerDateTime
-    cy.fill('Date de fin (UTC)', wrongEndDate)
+    cy.fill('Fin de mission', wrongEndDate)
     cy.get('form').submit()
     cy.wait(100)
     cy.get('.Element-FieldError').contains('La date de fin doit être postérieure à la date de début')
 
     // with good date
     const correctEndDate = getFutureDate(7, 'day')
-    cy.fill('Date de fin (UTC)', correctEndDate)
+    cy.fill('Fin de mission', correctEndDate)
 
     cy.intercept('PUT', '/bff/v1/missions').as('createMission')
 
@@ -117,14 +117,14 @@ context('Side Window > Mission Form > Main Form', () => {
     // with wrong end date of mission
     const wrongEndDateInString = getUtcDateInMultipleFormats().asDayjsUtcDate.subtract(5, 'day').toISOString()
     const wrongEndDate = getUtcDateInMultipleFormats(wrongEndDateInString).asDatePickerDateTime
-    cy.fill('Date de fin (UTC)', wrongEndDate)
+    cy.fill('Fin de mission', wrongEndDate)
     cy.get('form').submit()
     cy.wait(100)
     cy.get('.Element-FieldError').contains('La date de fin doit être postérieure à la date de début')
 
     // with good date
     const correctEndDate = getFutureDate(7, 'day')
-    cy.fill('Date de fin (UTC)', correctEndDate)
+    cy.fill('Fin de mission', correctEndDate)
     cy.get('[name="missionTypes0"]').click({ force: true })
     cy.get('[name="missionTypes1"]').click({ force: true })
 
@@ -258,8 +258,8 @@ context('Side Window > Mission Form > Main Form', () => {
     const startDate = getUtcDateInMultipleFormats().asDatePickerDateTime
     const endDate = getFutureDate(7, 'day')
 
-    cy.fill('Date de début (UTC)', startDate)
-    cy.fill('Date de fin (UTC)', endDate)
+    cy.fill('Début de mission', startDate)
+    cy.fill('Fin de mission', endDate)
 
     cy.fill('Unité 1', 'PAM Jeanne Barret')
     cy.wait('@getEngagedControlUnits')

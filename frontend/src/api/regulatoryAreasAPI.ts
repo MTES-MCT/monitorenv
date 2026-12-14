@@ -18,6 +18,7 @@ type Filters = {
   lastModificationFrom?: string
   lastModificationTo?: string
   onlyRecentsAreas?: boolean
+  scales?: RegulatoryArea.Scale[]
   seaFronts?: string[]
   searchQuery?: string
   tags?: number[]

@@ -8,11 +8,8 @@ import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.EnvActionEntit
 import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.ActionTargetTypeEnum
 import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.EnvActionControlEntity
 import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.EnvActionControlWithInfractionsEntity
-import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.infraction.AdministrativeResponseEnum
-import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.infraction.FormalNoticeEnum
 import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.infraction.InfractionEntity
 import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.infraction.InfractionTypeEnum
-import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionControl.infraction.SeizureTypeEnum
 import fr.gouv.cacem.monitorenv.domain.entities.mission.envAction.envActionSurveillance.EnvActionSurveillanceEntity
 import fr.gouv.cacem.monitorenv.domain.entities.mission.monitorfish.MonitorFishMissionActionEntity
 import fr.gouv.cacem.monitorenv.domain.entities.tags.TagEntity
@@ -23,7 +20,6 @@ import org.locationtech.jts.io.WKTReader
 import tools.jackson.databind.json.JsonMapper
 import java.time.ZonedDateTime
 import java.util.UUID
-import kotlin.random.Random
 
 private val polygon =
     WKTReader()
@@ -114,17 +110,21 @@ class EnvActionFixture {
 
         fun anInfraction(
             infractionType: InfractionTypeEnum = InfractionTypeEnum.WITHOUT_REPORT,
-            administrativeResponse: AdministrativeResponseEnum = AdministrativeResponseEnum.NONE,
-            seizure: SeizureTypeEnum = SeizureTypeEnum.NO,
-            formalNotice: FormalNoticeEnum = FormalNoticeEnum.NO,
+            administrativeSanction: Boolean = false,
+            administrativeReport: Boolean = false,
+            seizure: Boolean = false,
+            regularization: Boolean = false,
+            formalNotice: Boolean = false,
             nbTarget: Int = 1,
             natinf: List<String> = listOf("1234"),
         ) = InfractionEntity(
-            id = Random.nextInt().toString(),
-            administrativeResponse = administrativeResponse,
+            id = UUID.randomUUID().toString(),
+            administrativeSanction = administrativeSanction,
+            administrativeReport = administrativeReport,
             infractionType = infractionType,
             formalNotice = formalNotice,
             seizure = seizure,
+            regularization = regularization,
             nbTarget = nbTarget,
             natinf = natinf,
         )

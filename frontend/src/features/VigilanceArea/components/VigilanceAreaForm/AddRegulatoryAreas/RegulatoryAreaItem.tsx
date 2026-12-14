@@ -124,6 +124,7 @@ export function RegulatoryAreaItem({ isReadOnly, regulatoryArea }: RegulatoryAre
           layerType={MonitorEnvLayers.REGULATORY_ENV}
           legendKey={layerTitle ?? 'aucun'}
           plan={regulatoryArea?.plan}
+          scale={regulatoryArea?.scale}
           type={regulatoryArea?.id ?? 'aucun'}
         />
         <span title={layerTitle}>{layerTitle}</span>

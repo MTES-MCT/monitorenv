@@ -48,6 +48,7 @@ class JpaRegulatoryAreaGroupRepository(
                     controlPlan = filters.controlPlan,
                     lastModificationFrom = filters.lastModificationFrom,
                     lastModificationTo = filters.lastModificationTo,
+                    scales = filters.scales,
                     seaFronts = filters.seaFronts,
                     onlyRecentsAreas =
                         filters.onlyRecentsAreas,
@@ -176,6 +177,7 @@ class JpaRegulatoryAreaGroupRepository(
                 polyName = null,
                 refReg = regulatoryAreaGroup.refReg,
                 resume = regulatoryAreaGroup.resume,
+                scale=null,
                 source = null,
                 tags = emptyList(),
                 themes = emptyList(),

@@ -10,56 +10,27 @@ interface IDBRegulatoryAreaRepository : JpaRepository<RegulatoryAreaModel, Int> 
     @Query(
         value =
             """
-            SELECT DISTINCT regulatoryArea
-            FROM RegulatoryAreaModel regulatoryArea
-            LEFT JOIN regulatoryArea.themes th
-            LEFT JOIN regulatoryArea.tags tg
-            WHERE (:seaFronts IS NULL OR regulatoryArea.facade IN (:seaFronts))
-            AND (:themes IS NULL OR th.theme.id IN :themes)
-            AND (:tags IS NULL OR tg.tag.id IN :tags)
-            AND (:controlPlan IS NULL OR regulatoryArea.plan LIKE %:controlPlan%)
-            AND regulatoryArea.creation IS NOT NULL
-            AND (:onlyRecentsAreas IS FALSE OR (
-                regulatoryArea.creation >= DATEADD(DAY, -30, CURRENT_TIMESTAMP)
-                OR regulatoryArea.editionBo >= DATEADD(DAY, -30, CURRENT_TIMESTAMP)
-                OR regulatoryArea.editionCacem >= DATEADD(DAY, -30, CURRENT_TIMESTAMP)
-            ))
-            AND (:extent IS NULL OR intersects(regulatoryArea.geom, :extent) = true)
-            ORDER BY regulatoryArea.layerName
-        """,
-    )
-    fun findAll(
-        controlPlan: String? = null,
-        seaFronts: List<String>? = null,
-        tags: List<Int>? = null,
-        themes: List<Int>? = null,
-        onlyRecentsAreas: Boolean? = false,
-        extent: Geometry? = null,
-    ): List<RegulatoryAreaModel>
-
-    /** The resume, themes and tags are read with the values inherited from the group */
-    @Query(
-        value =
-            """
             SELECT ST_AsMVT(tile, 'REGULATORY_ENV_PREVIEW', 4096, 'geom')
             FROM (
                 WITH filtered_regs AS (
-                    SELECT reg.id, reg.geom_3857, reg.poly_name, displayed.resume, reg.plan, reg.layer_name, reg.location, reg.area AS "area"
-                    FROM regulatory_areas reg
+                    SELECT reg.id, reg.geom_3857, reg.poly_name, displayed.resume, reg.plan, reg.layer_name, reg.location, reg.scale, reg.area AS "area"
+                    FROM regulatory_areas_group reg_gr 
+                    INNER JOIN regulatory_areas reg ON reg.id = reg_gr.regulatory_area_id
+                    LEFT JOIN regulatory_areas gr ON gr.id = reg_gr.group_id
                     JOIN regulatory_areas_with_group_values displayed ON displayed.id = reg.id
                     LEFT JOIN themes_regulatory_areas_with_group_values thr ON reg.id = thr.regulatory_areas_id
                     LEFT JOIN tags_regulatory_areas_with_group_values tr ON reg.id = tr.regulatory_areas_id
-                    WHERE geom_3857 && ST_TileEnvelope(:z, :x, :y)
-                     AND area_type = 'ZONE'
-                     AND (CAST(:seaFronts as text[]) IS NULL OR facade = ANY(CAST(:seaFronts as text[])))
-                     AND (:controlPlan IS NULL OR plan LIKE CONCAT('%', :controlPlan, '%'))
+                    WHERE reg.geom_3857 && ST_TileEnvelope(:z, :x, :y)
+                     AND reg.area_type = 'ZONE'
+                     AND (CAST(:seaFronts as text[]) IS NULL OR reg.facade = ANY(CAST(:seaFronts as text[])))
+                     AND (:controlPlan IS NULL OR reg.plan LIKE CONCAT('%', :controlPlan, '%'))
                      AND (CAST(:themes as int[]) IS NULL OR thr.themes_id = ANY(CAST(:themes as int[])))
                      AND (CAST(:tags as int[]) IS NULL OR tr.tags_id = ANY(CAST(:tags as int[])))
-                     AND (:query IS NULL 
-                        OR UNACCENT(UPPER(poly_name)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
-                        OR UNACCENT(UPPER(layer_name)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
-                        OR UNACCENT(UPPER(location)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
-                        OR UNACCENT(UPPER(ref_reg)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
+                     AND (:query IS NULL
+                        OR UNACCENT(UPPER(reg.poly_name)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
+                        OR UNACCENT(UPPER(reg.layer_name)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
+                        OR UNACCENT(UPPER(reg.location)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
+                        OR UNACCENT(UPPER(reg.ref_reg)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
                         OR UNACCENT(UPPER(displayed.resume)) LIKE CONCAT('%', UNACCENT(UPPER(:query)), '%')
                         )
                     AND (:onlyRecentsAreas IS FALSE OR (
@@ -68,8 +39,9 @@ interface IDBRegulatoryAreaRepository : JpaRepository<RegulatoryAreaModel, Int> 
                         OR reg.edition_cacem >= CURRENT_TIMESTAMP - INTERVAL '30 days'
                         )
                     )
+                     AND (CAST(:scales as text[]) IS NULL OR CAST(gr.scale as text) = ANY(CAST(:scales as text[])))
                     AND ((:minX IS NULL OR :minY IS NULL OR :maxX IS NULL OR :maxY IS NULL)
-                        OR ST_Intersects(geom_3857, ST_MakeEnvelope(:minX, :minY, :maxX, :maxY, 3857))
+                        OR ST_Intersects(reg.geom_3857, ST_MakeEnvelope(:minX, :minY, :maxX, :maxY, 3857))
                         )
                     )
                 SELECT
@@ -79,6 +51,7 @@ interface IDBRegulatoryAreaRepository : JpaRepository<RegulatoryAreaModel, Int> 
                     filtered_regs.poly_name AS "polyName",
                     filtered_regs.layer_name AS "layerName",
                     filtered_regs.location AS "location",
+                    filtered_regs.scale AS "scale",
                     filtered_regs.resume as "resume",
                     filtered_regs.plan as "plan",
                     ST_AsMVTGeom(filtered_regs.geom_3857, ST_TileEnvelope(:z, :x, :y), 4096, 64, true) AS geom,
@@ -92,6 +65,7 @@ interface IDBRegulatoryAreaRepository : JpaRepository<RegulatoryAreaModel, Int> 
     fun findAllAsTiles(
         controlPlan: String? = null,
         seaFronts: Array<String>? = null,
+        scales: Array<String>? = null,
         tags: Array<Int>? = null,
         themes: Array<Int>? = null,
         onlyRecentsAreas: Boolean? = false,

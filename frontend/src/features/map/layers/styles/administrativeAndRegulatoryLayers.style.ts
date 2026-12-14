@@ -235,6 +235,24 @@ const getStyle = (
       ? getColorWithAlpha(THEME.color.brightTurquoise, 0.7)
       : getColorWithAlpha(THEME.color.petrol, 0.7)
   }
+  if (feature.get('scale') === RegulatoryArea.Scale.NATIONAL) {
+    return new Style({
+      fill: new Fill({
+        color: 'transparent'
+      })
+    })
+  }
+  if (feature.get('scale') === RegulatoryArea.Scale.REGIONAL) {
+    return new Style({
+      fill: new Fill({
+        color: 'transparent'
+      }),
+      stroke: new Stroke({
+        color: strokeColor(),
+        width: metadataIsShowed || asMinimap ? 3 : 2
+      })
+    })
+  }
 
   return new Style({
     fill: new Fill({

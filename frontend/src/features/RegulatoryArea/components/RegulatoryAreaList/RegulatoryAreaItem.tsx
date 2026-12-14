@@ -77,6 +77,7 @@ export function RegulatoryAreaItem({
           layerType={MonitorEnvLayers.REGULATORY_ENV}
           legendKey={layerTitle}
           plan={regulatoryArea.plan}
+          scale={regulatoryArea.scale}
           type={regulatoryArea.id}
         />
         <LayerSelector.Name title={layerTitle}>{layerTitle}</LayerSelector.Name>

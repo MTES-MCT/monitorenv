@@ -1,6 +1,8 @@
+import { TargetSelector } from '@features/commonComponents/TargetSelector'
+import { VehicleTypeSelector } from '@features/commonComponents/VehicleTypeSelector'
 import { actionFactory } from '@features/Mission/Missions.helpers'
+import { getFormattedReportingId } from '@features/Reportings/utils'
 import { useAppDispatch } from '@hooks/useAppDispatch'
-import { useAppSelector } from '@hooks/useAppSelector'
 import {
   Accent,
   Button,
@@ -37,12 +39,9 @@ import {
 } from '../../../../../../domain/entities/missions'
 import { ReportingTargetTypeEnum, TargetTypeEnum, TargetTypeLabels } from '../../../../../../domain/entities/targetType'
 import { VehicleTypeEnum } from '../../../../../../domain/entities/vehicleType'
-import { TargetSelector } from '../../../../../commonComponents/TargetSelector'
-import { VehicleTypeSelector } from '../../../../../commonComponents/VehicleTypeSelector'
-import { getFormattedReportingId } from '../../../../../Reportings/utils'
 import { HIDDEN_ERROR } from '../../constants'
 import { useMissionAndActionsCompletion } from '../../hooks/useMissionAndActionsCompletion'
-import { getNumberOfInfractionTarget, missionFormsActions } from '../../slice'
+import { missionFormsActions } from '../../slice'
 import { Separator } from '../../style'
 import { MissingFieldsText } from '../MissingFieldsText'
 import {
@@ -87,13 +86,6 @@ export function ControlForm({
 
   const currentActionErrors = (errors.envActions?.[envActionIndex] ?? undefined) as
     FormikErrors<EnvActionControl> | undefined
-
-  const numberOfInfractionTarget = useAppSelector(state => getNumberOfInfractionTarget(state.missionForms))
-
-  const canAddInfraction =
-    (actionNumberOfControls ?? 0) > numberOfInfractionTarget &&
-    ((actionTargetType === TargetTypeEnum.VEHICLE && vehicleType !== undefined) ||
-      (actionTargetType !== undefined && actionTargetType !== TargetTypeEnum.VEHICLE))
 
   const reportingAsOptions = useMemo(
     () =>
@@ -426,6 +418,7 @@ export function ControlForm({
             label="Nb total de contrôles"
             min={1}
             name={`envActions.${envActionIndex}.actionNumberOfControls`}
+            style={{ flex: 1 }}
           />
 
           <TargetSelector
@@ -446,16 +439,20 @@ export function ControlForm({
             value={vehicleType}
           />
         </ActionSummary>
-
         <FieldArray
           name={`envActions[${envActionIndex}].infractions`}
-          render={({ form, push, remove }) => (
+          render={({ push, remove, replace }) => (
             <InfractionsForm
-              canAddInfraction={canAddInfraction}
-              envActionIndex={envActionIndex}
-              form={form}
-              push={push}
-              remove={remove}
+              control={currentAction}
+              endDateTimeUtc={endDateTimeUtc}
+              onRemove={index => remove(index)}
+              onValidate={(index, infraction) => {
+                if (index < (currentAction?.infractions ?? []).length) {
+                  replace(index, infraction)
+                } else {
+                  push(infraction)
+                }
+              }}
             />
           )}
           validateOnChange={false}
