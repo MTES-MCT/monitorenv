@@ -6,7 +6,7 @@ import { useAppDispatch } from '@hooks/useAppDispatch'
 import { useTable } from '@hooks/useTable'
 import { useTableVirtualizer } from '@hooks/useTableVirtualizer'
 import { Icon } from '@mtes-mct/monitor-ui'
-import { type RowSelectionState, type SortingState } from '@tanstack/react-table'
+import { type RowSelectionState, type SortingState, type Row as RowType } from '@tanstack/react-table'
 import { isLegacyFirefox } from '@utils/isLegacyFirefox'
 import { paths } from 'paths'
 import { useCallback, useMemo, useRef, useState } from 'react'
@@ -17,7 +17,6 @@ import { Columns } from './Columns'
 import { GroupActions } from './GroupActions'
 import { Row } from './Row'
 
-import type { Row as RowType } from '@tanstack/table-core/build/lib/types'
 import type { Reporting } from 'domain/entities/reporting'
 
 export function ReportingsTable({
