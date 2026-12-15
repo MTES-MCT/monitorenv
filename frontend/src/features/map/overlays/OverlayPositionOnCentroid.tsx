@@ -68,7 +68,7 @@ export function OverlayPositionOnCentroid({
   const isThrottled = useRef(false)
   const [isMounted, setIsMounted] = useState(false)
 
-  const currentCoordinates = useRef<Extent | undefined>()
+  const currentCoordinates = useRef<Extent | undefined>(undefined)
 
   const [overlayTopLeftMargin, setOverlayTopLeftMargin] = useState([margins.yBottom, margins.xMiddle])
   const currentOffset = useRef(INITIAL_OFFSET_VALUE)

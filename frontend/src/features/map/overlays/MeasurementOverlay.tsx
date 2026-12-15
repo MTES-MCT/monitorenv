@@ -1,7 +1,7 @@
 import { Accent, Icon, IconButton, pluralize, Size, THEME } from '@mtes-mct/monitor-ui'
 import { getNauticalMilesFromMeters } from '@utils/utils'
 import Overlay from 'ol/Overlay'
-import { type MutableRefObject, useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import styled from 'styled-components'
 
 import { DistanceUnit } from '../../../domain/entities/map/constants'
@@ -28,8 +28,8 @@ export function MeasurementOverlay({
 }: MeasurementOverlayProps) {
   const distanceUnit = useAppSelector(state => state.map.distanceUnit)
 
-  const overlayRef = useRef()
-  const olOverlayObjectRef = useRef() as MutableRefObject<Overlay>
+  const overlayRef = useRef<HTMLDivElement | undefined>(undefined)
+  const olOverlayObjectRef = useRef<Overlay | undefined>(undefined)
   const overlayCallback = useCallback(ref => {
     overlayRef.current = ref
     if (ref && !olOverlayObjectRef.current) {

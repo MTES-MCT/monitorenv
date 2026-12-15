@@ -11,11 +11,11 @@ import { useEffect, useRef, useState } from 'react'
 
 import { Amps } from '../Amps'
 import { Bookmark, type BookmarkType } from '../Bookmark'
+import { BriefParameters } from '../BriefParameters'
 import { RegulatoryAreas } from '../RegulatoryAreas'
 import { VigilanceAreas } from '../VigilanceAreas'
 import { BaseColumn } from './style'
 import { type ColumnProps } from './utils'
-import { BriefParameters } from '../BriefParameters'
 import { type DashboardFilters, getVigilanceAreaFilters } from '../slice'
 
 type FirstColumnProps = {

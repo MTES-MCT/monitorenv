@@ -8,7 +8,7 @@ import { getThemeIds } from '@utils/getThemesAsOptions'
 import MVT from 'ol/format/MVT'
 import VectorTileLayer from 'ol/layer/VectorTile'
 import VectorTileSource from 'ol/source/VectorTile'
-import { type MutableRefObject, useEffect, useMemo, useRef } from 'react'
+import { type RefObject, useEffect, useMemo, useRef } from 'react'
 
 import { Layers } from '../../../../domain/entities/layers/constants'
 
@@ -71,7 +71,7 @@ export function RegulatoryPreviewLayer({ map }: BaseMapChildrenProps) {
       format: new MVT(),
       url: getQueryString('/bff/v1/regulatory-areas/tiles/{z}/{x}/{y}', hasNoFilters ? undefined : apiFilters)
     })
-  ) as MutableRefObject<VectorTileSource>
+  ) as RefObject<VectorTileSource>
 
   const regulatoryPreviewVectorLayerRef = useRef(
     new VectorTileLayer({
@@ -80,7 +80,7 @@ export function RegulatoryPreviewLayer({ map }: BaseMapChildrenProps) {
       source: regulatoryPreviewVectorSourceRef.current,
       style: feature => getRegulatoryLayerStyle(feature, isolatedLayerRef.current, regulatoryMetadataLayerIdRef.current)
     })
-  ) as MutableRefObject<VectorTileLayerWithName>
+  ) as RefObject<VectorTileLayerWithName>
   regulatoryPreviewVectorLayerRef.current.name = Layers.REGULATORY_ENV_PREVIEW.code
 
   useEffect(() => {

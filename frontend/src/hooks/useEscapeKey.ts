@@ -5,7 +5,7 @@ type UseEscapeKeyProps = {
   onArrowRight?: () => void
   onEnter?: () => void
   onEscape?: () => void
-  ref?: React.RefObject<HTMLElement>
+  ref?: React.RefObject<HTMLElement | null>
 }
 export const useEscapeKey = ({ onArrowLeft, onArrowRight, onEnter, onEscape, ref }: UseEscapeKeyProps) => {
   useEffect(() => {

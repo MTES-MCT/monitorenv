@@ -8,7 +8,7 @@ import { fromExtent } from 'ol/geom/Polygon'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
 import { Fill, Stroke, Style } from 'ol/style'
-import { type MutableRefObject, useEffect, useRef } from 'react'
+import { type RefObject, useEffect, useRef } from 'react'
 
 import type { BaseMapChildrenProps } from '@features/map/BaseMap'
 import type { VectorLayerWithName } from 'domain/types/layer'
@@ -16,7 +16,7 @@ import type { VectorLayerWithName } from 'domain/types/layer'
 export function LocateOnMapLayer({ map }: BaseMapChildrenProps) {
   const dispatch = useAppDispatch()
   const locateOnMap = useAppSelector(state => state.map.locateOnMap)
-  const locateOnMapVectorSourceRef = useRef(new VectorSource()) as MutableRefObject<VectorSource<Feature<Geometry>>>
+  const locateOnMapVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource<Feature<Geometry>>>
   const locateOnMapVectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 7,
@@ -32,7 +32,7 @@ export function LocateOnMapLayer({ map }: BaseMapChildrenProps) {
       }),
       zIndex: Layers.LOCATE_ON_MAP.zIndex
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   locateOnMapVectorLayerRef.current.name = Layers.LOCATE_ON_MAP.code
 
   useEffect(() => {

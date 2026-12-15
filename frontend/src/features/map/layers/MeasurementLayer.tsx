@@ -9,7 +9,7 @@ import VectorLayer from 'ol/layer/Vector'
 import { unByKey } from 'ol/Observable'
 import VectorSource from 'ol/source/Vector'
 import { getLength } from 'ol/sphere'
-import React, { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 
 import { measurementStyle, measurementStyleWithCenter } from './styles/measurement.style'
 import { Layers } from '../../../domain/entities/layers/constants'
@@ -39,12 +39,12 @@ export function MeasurementLayer({ map }: BaseMapChildrenProps) {
   const distanceUnit = useAppSelector(state => state.map.distanceUnit)
 
   const { measurementsDrawed, measurementTypeToAdd } = useAppSelector(state => state.measurement)
-  const measurementInProgressRef = useRef<Measurement>()
-  const setMeasurementInProgress = value => {
+  const measurementInProgressRef = useRef<Measurement | undefined>(undefined)
+  const setMeasurementInProgress = (value: Measurement | undefined) => {
     measurementInProgressRef.current = value
   }
-  const currentInteraction = useRef<Draw>()
-  const vectorSourceRef = useRef() as React.MutableRefObject<VectorSource<Feature<Geometry>>>
+  const currentInteraction = useRef<Draw | undefined>(undefined)
+  const vectorSourceRef = useRef<VectorSource<Feature<Geometry>> | undefined>(undefined)
   const GetVectorSource = () => {
     if (vectorSourceRef.current === undefined) {
       vectorSourceRef.current = new VectorSource({ wrapX: false })
@@ -91,10 +91,10 @@ export function MeasurementLayer({ map }: BaseMapChildrenProps) {
   useEffect(() => {
     function addEmptyNextMeasurement() {
       setMeasurementInProgress({
-        coordinates: null,
-        distanceUnit: null,
-        feature: null,
-        measurement: null
+        coordinates: undefined,
+        distanceUnit: undefined,
+        feature: undefined,
+        measurement: undefined
       })
     }
 
@@ -163,14 +163,14 @@ export function MeasurementLayer({ map }: BaseMapChildrenProps) {
       draw.on(DRAW_ABORT_EVENT, () => {
         unByKey(listener)
         dispatch(resetMeasurementTypeToAdd())
-        setMeasurementInProgress(null)
+        setMeasurementInProgress(undefined)
       })
 
       draw.on(DRAW_END_EVENT, event => {
         dispatch(saveMeasurement(event.feature, measurementInProgressRef.current?.measurement ?? 0))
         unByKey(listener)
         dispatch(resetMeasurementTypeToAdd())
-        setMeasurementInProgress(null)
+        setMeasurementInProgress(undefined)
       })
       currentInteraction.current = draw
       map?.addInteraction(currentInteraction.current)
@@ -187,7 +187,7 @@ export function MeasurementLayer({ map }: BaseMapChildrenProps) {
 
   useEffect(() => {
     if (!measurementTypeToAdd) {
-      setMeasurementInProgress(null)
+      setMeasurementInProgress(undefined)
 
       window.setTimeout(() => {
         if (currentInteraction.current) {

@@ -4,7 +4,7 @@ import { getRegulatoryFeature } from '@features/map/layers/Regulatory/regulatory
 import { getRegulatoryLayerStyle } from '@features/map/layers/styles/administrativeAndRegulatoryLayers.style'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
-import { type MutableRefObject, useEffect, useMemo, useRef } from 'react'
+import { type RefObject, useEffect, useMemo, useRef } from 'react'
 import { useLocation, useParams } from 'react-router'
 
 import { Layers } from '../../../../domain/entities/layers/constants'
@@ -33,7 +33,7 @@ export function BackofficeRegulatoryAreaLayer({ map }: BaseMapChildrenProps) {
     skip: !layerId
   })
 
-  const regulatoryVectorSourceRef = useRef(new VectorSource()) as MutableRefObject<VectorSource<Feature<Geometry>>>
+  const regulatoryVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource<Feature<Geometry>>>
   const regulatoryVectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 4,
@@ -41,7 +41,7 @@ export function BackofficeRegulatoryAreaLayer({ map }: BaseMapChildrenProps) {
       source: regulatoryVectorSourceRef.current,
       style: feature => getRegulatoryLayerStyle(feature)
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   regulatoryVectorLayerRef.current.name = Layers.REGULATORY_ENV.code
 
   const regulatoryFeature = useMemo(() => {

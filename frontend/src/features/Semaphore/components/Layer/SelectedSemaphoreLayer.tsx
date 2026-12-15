@@ -2,7 +2,7 @@ import { useGetFilteredReportingsQuery } from '@features/Reportings/hooks/useGet
 import { getOverlayCoordinates } from 'domain/shared_slices/Global'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
-import { type MutableRefObject, useEffect, useMemo, useRef } from 'react'
+import { type RefObject, useEffect, useMemo, useRef } from 'react'
 
 import { getSemaphoreZoneFeature } from './semaphoresGeometryHelpers'
 import { getSelectedSemaphoreStyle } from './style'
@@ -45,9 +45,7 @@ export function SelectedSemaphoreLayer({ map }: BaseMapChildrenProps) {
 
   const reportingsBySemaphoreId = getReportingsBySemaphoreId(reportings)
 
-  const selectedSemaphoreVectorSourceRef = useRef(new VectorSource()) as MutableRefObject<
-    VectorSource<Feature<Geometry>>
-  >
+  const selectedSemaphoreVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource<Feature<Geometry>>>
   const selectedSemaphoreVectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 7,
@@ -55,7 +53,7 @@ export function SelectedSemaphoreLayer({ map }: BaseMapChildrenProps) {
       style: feature => getSelectedSemaphoreStyle(feature, isSuperUser),
       zIndex: Layers.SEMAPHORES.zIndex
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   selectedSemaphoreVectorLayerRef.current.name = Layers.SEMAPHORES.code
 
   const selectedSemaphore = `${Layers.SEMAPHORES.code}:${selectedSemaphoreId}`

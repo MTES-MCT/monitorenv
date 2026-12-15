@@ -19,7 +19,6 @@ import {
   Children,
   cloneElement,
   memo,
-  type MutableRefObject,
   type ReactElement,
   useCallback,
   useEffect,
@@ -129,8 +128,8 @@ function BaseMapNotMemoized({
     })
   }, [])
 
-  const mapElement = useRef() as MutableRefObject<HTMLDivElement>
-  const graticuleRef = useRef<Graticule>()
+  const mapElement = useRef<HTMLDivElement | null>(null)
+  const graticuleRef = useRef<Graticule | undefined>(undefined)
   const wrapperRef = useRef(null)
   const distanceUnit = useAppSelector(state => state.map.distanceUnit)
   const [unitsSelectionIsOpen, setUnitsSelectionIsOpen] = useState(false)
@@ -207,7 +206,7 @@ function BaseMapNotMemoized({
     [safeSetCurrentFeatureListOver, safeSetCurrentFeatureOver, safeSetPixel]
   )
 
-  const control = useRef<ScaleLine>()
+  const control = useRef<ScaleLine | undefined>(undefined)
 
   const updateScaleControl = useCallback(() => {
     control.current = new ScaleLine({
@@ -220,7 +219,7 @@ function BaseMapNotMemoized({
   }, [distanceUnit])
 
   useEffect(() => {
-    initialMap.setTarget(mapElement.current)
+    initialMap.setTarget(mapElement?.current)
     const scaleControl = updateScaleControl()
     initialMap.addControl(scaleControl)
     initialMap.on('click', event => handleMapClick(event, initialMap))

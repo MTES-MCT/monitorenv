@@ -10,7 +10,7 @@ import { getDatesFromFilters } from '@utils/getDatesFromFilters'
 import { getTagsAsOptions } from '@utils/getTagsAsOptions'
 import { getThemesAsOptions } from '@utils/getThemesAsOptions'
 import { chain, reduce } from 'lodash'
-import { type MutableRefObject, useCallback, useMemo, useRef } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 
 import { MapReportingsFilters } from './Map'
 import { reportingsFiltersActions, ReportingsFiltersEnum, type SourceFilterProps } from './slice'
@@ -59,7 +59,7 @@ export function ReportingsFilters({ context = ReportingFilterContext.TABLE }: { 
   const { periodFilter, sourceTypeFilter, startedAfter, startedBefore } = useAppSelector(
     state => state.reportingFilters
   )
-  const wrapperRef = useRef() as MutableRefObject<HTMLDivElement>
+  const wrapperRef = useRef<HTMLDivElement | null>(null)
 
   const { data: controlUnits } = useGetControlUnitsQuery(undefined, RTK_DEFAULT_QUERY_OPTIONS)
 

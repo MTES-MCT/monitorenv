@@ -19,7 +19,7 @@ import { isNotArchived } from '@utils/isNotArchived'
 import { type DateRangeEnum } from 'domain/entities/dateRange'
 import { FrontCompletionStatusLabel, MissionStatusLabel, MissionTypeLabel } from 'domain/entities/missions'
 import { MissionFiltersEnum, resetMissionFilters, updateFilters } from 'domain/shared_slices/MissionFilters'
-import { type MutableRefObject, useCallback, useMemo, useRef } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 
 import { MapMissionsFilters } from './Map'
 import { TableMissionsFilters } from './Table'
@@ -51,7 +51,7 @@ const missionTypesAsOptions = getOptionsFromLabelledEnum(MissionTypeLabel)
 const completionStatusAsOptions = getOptionsFromLabelledEnum(FrontCompletionStatusLabel)
 
 export function MissionFilters({ context }: { context: MissionFilterContext }) {
-  const wrapperRef = useRef() as MutableRefObject<HTMLDivElement>
+  const wrapperRef = useRef<HTMLDivElement | null>(null)
 
   const dispatch = useAppDispatch()
   const { selectedAdministrationNames, selectedControlUnitIds, selectedPeriod, startedAfter, startedBefore } =

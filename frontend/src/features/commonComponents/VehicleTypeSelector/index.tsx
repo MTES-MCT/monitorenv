@@ -1,6 +1,6 @@
 /* eslint-disable react/jsx-props-no-spreading */
 import { Select } from '@mtes-mct/monitor-ui'
-import { type MutableRefObject, useRef } from 'react'
+import { type RefObject, useRef } from 'react'
 import styled from 'styled-components'
 
 import { vehicleTypeLabels } from '../../../domain/entities/vehicleType'
@@ -27,7 +27,7 @@ export function VehicleTypeSelector({
   onChange,
   value
 }: VehicleTypeSelectorProps) {
-  const vehicleTypeSelectorRef = useRef() as MutableRefObject<HTMLDivElement>
+  const vehicleTypeSelectorRef: RefObject<HTMLDivElement | null> = useRef(null)
   const vehicleTypeFieldList = Object.values(vehicleTypeLabels)
 
   return (

@@ -14,7 +14,7 @@ import { Feature } from 'ol'
 import { GeoJSON } from 'ol/format'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
-import { useRef, type MutableRefObject, useEffect } from 'react'
+import { useRef, type RefObject, useEffect } from 'react'
 
 import { getDashboardStyle } from './style'
 
@@ -29,7 +29,7 @@ export function SelectedDashboardLayer({ map }: BaseMapChildrenProps) {
 
   const isolatedLayer = useAppSelector(state => state.map.isolatedLayer)
 
-  const dashboardDatasVectorSourceRef = useRef(new VectorSource()) as MutableRefObject<VectorSource<Feature<Geometry>>>
+  const dashboardDatasVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource<Feature<Geometry>>>
   const dashboardDatasVectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 7,
@@ -37,7 +37,7 @@ export function SelectedDashboardLayer({ map }: BaseMapChildrenProps) {
       style: feature => getDashboardStyle(feature),
       zIndex: Layers.DASHBOARDS.zIndex
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   dashboardDatasVectorLayerRef.current.name = Layers.DASHBOARDS.code
 
   useEffect(() => {

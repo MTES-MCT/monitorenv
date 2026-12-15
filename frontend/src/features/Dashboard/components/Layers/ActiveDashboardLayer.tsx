@@ -13,7 +13,7 @@ import { Layers } from 'domain/entities/layers/constants'
 import { Feature } from 'ol'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
-import React, { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef, type RefObject } from 'react'
 
 import { dashboardIcon, getDashboardStyle } from './style'
 import { Dashboard } from '../../types'
@@ -62,7 +62,7 @@ export function ActiveDashboardLayer({ map }: BaseMapChildrenProps) {
     [openPanel, metadataLayerId]
   )
 
-  const layersVectorSourceRef = useRef(new VectorSource()) as React.MutableRefObject<VectorSource<Feature<Geometry>>>
+  const layersVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource<Feature<Geometry>>>
   const layersVectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 7,
@@ -71,7 +71,7 @@ export function ActiveDashboardLayer({ map }: BaseMapChildrenProps) {
       style: feature => getDashboardStyle(feature),
       zIndex: Layers.DASHBOARD.zIndex
     })
-  ) as React.MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   layersVectorLayerRef.current.name = Layers.DASHBOARD.code
 
   useEffect(() => {

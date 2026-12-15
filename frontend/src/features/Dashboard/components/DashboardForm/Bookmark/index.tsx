@@ -7,7 +7,7 @@ import type { RefObject } from 'react'
 
 export type BookmarkType = {
   orientation?: 'top' | 'bottom'
-  ref: RefObject<HTMLDivElement>
+  ref: RefObject<HTMLDivElement | null>
   title: string
   visible: boolean
 }

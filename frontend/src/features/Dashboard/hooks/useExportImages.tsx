@@ -26,7 +26,7 @@ import { transform } from 'ol/proj'
 import { OSM, TileWMS, XYZ } from 'ol/source'
 import VectorSource from 'ol/source/Vector'
 import { Stroke, Style } from 'ol/style'
-import { type MutableRefObject, useCallback, useEffect, useRef, useState } from 'react'
+import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 import { Axis } from 'types'
 
 import { getDashboardStyle } from '../components/Layers/style'
@@ -101,7 +101,7 @@ export type ExportImageType = {
 
 export function useExportImages() {
   const [loading, setLoading] = useState(false)
-  const mapRef = useRef(null) as MutableRefObject<OpenLayerMap | null>
+  const mapRef = useRef(null) as RefObject<OpenLayerMap | null>
 
   const activeDashboardId = useAppSelector(state => state.dashboard.activeDashboardId)
   const axis = useAppSelector(state =>

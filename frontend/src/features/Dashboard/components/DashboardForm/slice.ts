@@ -8,7 +8,7 @@ import { DateRangeEnum } from 'domain/entities/dateRange'
 import { ReportingTypeEnum, StatusFilterEnum } from 'domain/entities/reporting'
 import { isEqual, set } from 'lodash'
 import { createMigrate, persistReducer } from 'redux-persist'
-import storage from 'redux-persist/lib/storage'
+import storage from 'redux-persist/es/storage'
 
 import type { RecentActivityFiltersEnum } from '@features/RecentActivity/slice'
 import type { TagOption } from 'domain/entities/tags'

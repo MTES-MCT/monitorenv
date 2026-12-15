@@ -30,7 +30,7 @@ export function PreviewVigilanceAreasLayer({ map }: BaseMapChildrenProps) {
 
   const { vigilanceAreas } = useGetFilteredVigilanceAreasQuery()
 
-  const vectorSourceRef = useRef(new VectorSource()) as React.MutableRefObject<VectorSource<Feature<Geometry>>>
+  const vectorSourceRef = useRef(new VectorSource()) as React.RefObject<VectorSource<Feature<Geometry>>>
   const vectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 7,
@@ -39,7 +39,7 @@ export function PreviewVigilanceAreasLayer({ map }: BaseMapChildrenProps) {
       style: getVigilanceAreaLayerStyle,
       zIndex: Layers.VIGILANCE_AREA_PREVIEW.zIndex
     })
-  ) as React.MutableRefObject<VectorLayerWithName>
+  ) as React.RefObject<VectorLayerWithName>
   vectorLayerRef.current.name = Layers.VIGILANCE_AREA_PREVIEW.code
 
   const vigilanceAreasFeatures = useMemo(() => {

@@ -11,7 +11,7 @@ export const useClickOutsideWithNoMove = (
   isActive: boolean
 ) => {
   const [isDragging, setIsDragging] = useState(false)
-  const clickTimer = useRef<NodeJS.Timeout>()
+  const clickTimer = useRef<NodeJS.Timeout | undefined>(undefined)
 
   const onMouseDown = useCallback(
     (event: MouseEvent) => {

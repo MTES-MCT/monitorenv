@@ -4,7 +4,7 @@ import { reportingsFiltersMigrations } from '@store/migrations/reportingsFilters
 import { DateRangeEnum } from 'domain/entities/dateRange'
 import { isEqual } from 'lodash'
 import { createMigrate, persistReducer } from 'redux-persist'
-import storage from 'redux-persist/lib/storage'
+import storage from 'redux-persist/es/storage'
 
 import { StatusFilterEnum } from '../../../domain/entities/reporting'
 

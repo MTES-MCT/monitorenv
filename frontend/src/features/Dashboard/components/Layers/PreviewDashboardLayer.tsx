@@ -60,9 +60,7 @@ export function DashboardPreviewLayer({ map }: BaseMapChildrenProps) {
     return filteredRegulatoryAreas
   }, [allRegulatoryAreas, dashboard?.regulatoryIdsToDisplay, openPanel])
 
-  const previewLayersVectorSourceRef = useRef(new VectorSource()) as React.MutableRefObject<
-    VectorSource<Feature<Geometry>>
-  >
+  const previewLayersVectorSourceRef = useRef(new VectorSource()) as React.RefObject<VectorSource<Feature<Geometry>>>
   const previewLayersVectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 7,
@@ -71,7 +69,7 @@ export function DashboardPreviewLayer({ map }: BaseMapChildrenProps) {
       style: feature => getDashboardStyle(feature),
       zIndex: Layers.DASHBOARD_PREVIEW.zIndex
     })
-  ) as React.MutableRefObject<VectorLayerWithName>
+  ) as React.RefObject<VectorLayerWithName>
   previewLayersVectorLayerRef.current.name = Layers.DASHBOARD_PREVIEW.code
 
   useEffect(() => {

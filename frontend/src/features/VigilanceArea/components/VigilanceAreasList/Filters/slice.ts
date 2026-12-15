@@ -3,7 +3,7 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import { vigilanceAreasFiltersMigrations } from '@store/migrations/vigilanceAreasFilters'
 import { isEqual } from 'lodash'
 import { createMigrate, persistReducer } from 'redux-persist'
-import storage from 'redux-persist/lib/storage'
+import storage from 'redux-persist/es/storage'
 
 import type { DateAsStringRange } from '@mtes-mct/monitor-ui'
 

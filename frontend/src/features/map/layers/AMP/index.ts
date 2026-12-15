@@ -2,7 +2,7 @@ import { getDisplayedMetadataAMPLayerId } from '@features/layersSelector/metadat
 import { getIsLinkingRegulatoryToVigilanceArea } from '@features/VigilanceArea/slice'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
-import { useEffect, useMemo, useRef, type MutableRefObject } from 'react'
+import { useEffect, useMemo, useRef, type RefObject } from 'react'
 
 import { getAMPFeature } from './AMPGeometryHelpers'
 import { getAMPLayerStyle } from './AMPLayers.style'
@@ -28,7 +28,7 @@ export function AMPLayers({ map }: BaseMapChildrenProps) {
 
   const { data: ampLayers } = useGetAMPsQuery()
 
-  const ampVectorSourceRef = useRef(new VectorSource()) as MutableRefObject<VectorSource<Feature<Geometry>>>
+  const ampVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource<Feature<Geometry>>>
   const ampVectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 4,
@@ -36,7 +36,7 @@ export function AMPLayers({ map }: BaseMapChildrenProps) {
       source: ampVectorSourceRef.current,
       style: getAMPLayerStyle
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   ampVectorLayerRef.current.name = Layers.AMP.code
 
   const ampLayersFeatures = useMemo(() => {

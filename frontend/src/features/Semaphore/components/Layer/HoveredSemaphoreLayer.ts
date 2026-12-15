@@ -1,7 +1,7 @@
 import { convertToFeature } from 'domain/types/map'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
-import { useEffect, useRef, type MutableRefObject } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 
 import { reportingLinkStyle } from './style'
 import { Layers } from '../../../../domain/entities/layers/constants'
@@ -12,9 +12,7 @@ import type { Feature } from 'ol'
 import type { Geometry } from 'ol/geom'
 
 export function HoveredSemaphoreLayer({ currentFeatureOver, map }: BaseMapChildrenProps) {
-  const hoveredSemaphoreVectorSourceRef = useRef(new VectorSource()) as MutableRefObject<
-    VectorSource<Feature<Geometry>>
-  >
+  const hoveredSemaphoreVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource<Feature<Geometry>>>
   const hoveredSemaphoreVectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 7,
@@ -22,7 +20,7 @@ export function HoveredSemaphoreLayer({ currentFeatureOver, map }: BaseMapChildr
       style: reportingLinkStyle,
       zIndex: Layers.SEMAPHORES.zIndex
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   hoveredSemaphoreVectorLayerRef.current.name = Layers.SEMAPHORES.code
 
   useEffect(() => {
