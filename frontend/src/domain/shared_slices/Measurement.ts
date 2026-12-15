@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import { persistReducer } from 'redux-persist'
-import storage from 'redux-persist/lib/storage'
+import storage from 'redux-persist/es/storage'
 
 import type { MeasurementType } from '../entities/map/constants'
 import type { Measurement } from '@features/map/layers/measurement'

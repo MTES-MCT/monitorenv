@@ -5,7 +5,7 @@ import { useAppDispatch } from '@hooks/useAppDispatch'
 import { useAppSelector } from '@hooks/useAppSelector'
 import Fuse, { type Expression } from 'fuse.js'
 import { debounce } from 'lodash'
-import { type MutableRefObject, useCallback, useEffect, useMemo, useRef } from 'react'
+import { type RefObject, useCallback, useEffect, useMemo, useRef } from 'react'
 
 import { setAMPsSearchResult } from '../slice'
 import { areArraysEqual } from './utils'
@@ -13,7 +13,7 @@ import { areArraysEqual } from './utils'
 export function useSearchLayers() {
   const dispatch = useAppDispatch()
 
-  const lastAMPsResultRef = useRef<number[] | undefined>()
+  const lastAMPsResultRef = useRef<number[] | undefined>(undefined)
 
   const searchExtent = useAppSelector(state => state.layerSearch.searchExtent)
   const globalSearchText = useAppSelector(state => state.layerSearch.globalSearchText)
@@ -41,7 +41,7 @@ export function useSearchLayers() {
   const dispatchIfChanged = useCallback(
     (
       next: number[] | undefined,
-      ref: MutableRefObject<number[] | undefined>,
+      ref: RefObject<number[] | undefined>,
       action: (payload: number[] | undefined) => any
     ) => {
       if (!areArraysEqual(ref.current, next)) {

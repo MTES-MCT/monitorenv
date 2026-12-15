@@ -35,9 +35,9 @@ const checkVisibility = (
 }
 
 export const useObserverAccordion = (
-  containerRef: React.RefObject<HTMLElement>,
+  containerRef: React.RefObject<HTMLElement | null>,
   observedElements: {
-    ref: React.RefObject<HTMLElement>
+    ref: React.RefObject<HTMLElement | null>
     setState: React.Dispatch<React.SetStateAction<BookmarkType>>
   }[]
 ) => {

@@ -7,7 +7,7 @@ import { GeoJSON } from 'ol/format'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
 import { getArea } from 'ol/sphere'
-import { type MutableRefObject, useEffect, useRef } from 'react'
+import { type RefObject, useEffect, useRef } from 'react'
 
 import { localizedAreaStyle } from './style'
 
@@ -44,7 +44,7 @@ export function LocalizedAreasLayer({ map }: BaseMapChildrenProps) {
 
   const { data: localizedAreas } = useGetLocalizedAreasQuery()
 
-  const localizedAreasVectorSourceRef = useRef(new VectorSource()) as MutableRefObject<VectorSource<Feature<Geometry>>>
+  const localizedAreasVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource<Feature<Geometry>>>
   const localizedAreasVectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 7,
@@ -53,7 +53,7 @@ export function LocalizedAreasLayer({ map }: BaseMapChildrenProps) {
       style: localizedAreaStyle,
       zIndex: Layers.LOCALIZED_AREAS.zIndex
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   localizedAreasVectorLayerRef.current.name = Layers.LOCALIZED_AREAS.code
 
   useEffect(() => {

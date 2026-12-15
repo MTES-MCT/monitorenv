@@ -4,7 +4,7 @@ import { Layers } from 'domain/entities/layers/constants'
 import { getOverlayCoordinates, VisibilityState } from 'domain/shared_slices/Global'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
-import { type MutableRefObject, useEffect, useMemo, useRef } from 'react'
+import { type RefObject, useEffect, useMemo, useRef } from 'react'
 
 import { getEditingReportingZoneFeature } from './reportingsGeometryHelpers'
 import { editingReportingStyleFn } from './style'
@@ -57,7 +57,7 @@ export function EditingReportingLayer({ currentFeatureOver, map }: BaseMapChildr
     ]
   )
 
-  const editingReportingVectorSourceRef = useRef(new VectorSource()) as MutableRefObject<VectorSource>
+  const editingReportingVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource>
 
   const editingReportingVectorLayerRef = useRef(
     new VectorLayer({
@@ -66,7 +66,7 @@ export function EditingReportingLayer({ currentFeatureOver, map }: BaseMapChildr
       style: feature => editingReportingStyleFn(feature, { withLinkedMissions: isSuperUser }),
       zIndex: Layers.REPORTING_SELECTED.zIndex
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   editingReportingVectorLayerRef.current.name = Layers.REPORTING_SELECTED.code
 
   const feature = editingReportingVectorSourceRef.current.getFeatureById(

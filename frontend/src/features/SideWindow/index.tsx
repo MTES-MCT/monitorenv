@@ -23,7 +23,7 @@ import {
   isReportingsPage
 } from '@utils/routes'
 import { omit } from 'lodash'
-import { type MutableRefObject, useEffect, useMemo, useRef, useState } from 'react'
+import { type RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import { generatePath } from 'react-router'
 import { StyleSheetManager } from 'styled-components'
 
@@ -113,7 +113,7 @@ export function SideWindow() {
   const newWindowContextProviderValue: NewWindowContextValue = useMemo(
     () => ({
       newWindowContainerRef: wrapperRef.current
-        ? (wrapperRef as MutableRefObject<HTMLDivElement>)
+        ? (wrapperRef as RefObject<HTMLDivElement>)
         : { current: window.document.createElement('div') }
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps

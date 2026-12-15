@@ -2,7 +2,7 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import { controlUnitsFiltersMigrations } from '@store/migrations/controlUnitsFilters'
 import { isEqual } from 'lodash'
 import { createMigrate, persistReducer } from 'redux-persist'
-import storage from 'redux-persist/lib/storage'
+import storage from 'redux-persist/es/storage'
 
 import type { FiltersState } from './types'
 

@@ -23,7 +23,7 @@ export const drawFeature =
       return
     }
 
-    if (!geometry) {
+    if (!geometry || (geometry.type === 'MultiPolygon' && geometry.coordinates?.length === 0)) {
       const typeOfGeometryToAdd = geometryToAdd.getType()
 
       let nextGeometry: GeoJSON.Geometry | undefined

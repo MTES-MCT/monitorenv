@@ -3,7 +3,7 @@ import { Layers } from 'domain/entities/layers/constants'
 import { getOverlayCoordinates } from 'domain/shared_slices/Global'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
-import { type MutableRefObject, useEffect, useRef, useMemo } from 'react'
+import { type RefObject, useEffect, useRef, useMemo } from 'react'
 
 import { getMissionZoneFeature, getActionsFeatures } from './missionGeometryHelpers'
 import { selectedMissionStyle } from './missions.style'
@@ -44,7 +44,7 @@ export function SelectedMissionLayer({ currentFeatureOver, map }: BaseMapChildre
     [displayMissionSelectedLayer, hasNoMissionDuplication, listener, isMissionAttachmentInProgress]
   )
 
-  const selectedMissionVectorSourceRef = useRef(new VectorSource()) as MutableRefObject<VectorSource<Feature<Geometry>>>
+  const selectedMissionVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource<Feature<Geometry>>>
   const selectedMissionVectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 7,
@@ -52,19 +52,17 @@ export function SelectedMissionLayer({ currentFeatureOver, map }: BaseMapChildre
       style: selectedMissionStyle,
       zIndex: Layers.MISSION_SELECTED.zIndex
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   selectedMissionVectorLayerRef.current.name = Layers.MISSION_SELECTED.code
 
-  const selectedMissionActionsVectorSourceRef = useRef(new VectorSource()) as MutableRefObject<
-    VectorSource<Feature<Geometry>>
-  >
+  const selectedMissionActionsVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource<Feature<Geometry>>>
   const selectedMissionActionsVectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 7,
       source: selectedMissionActionsVectorSourceRef.current,
       zIndex: Layers.ACTIONS.zIndex
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
 
   selectedMissionActionsVectorLayerRef.current.name = Layers.ACTIONS.code
 

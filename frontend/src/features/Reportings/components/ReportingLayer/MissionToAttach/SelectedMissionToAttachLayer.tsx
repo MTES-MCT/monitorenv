@@ -3,7 +3,7 @@ import { getMissionZoneFeature } from '@features/Mission/components/Layers/missi
 import { selectedMissionStyle } from '@features/Mission/components/Layers/missions.style'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
-import { type MutableRefObject, useEffect, useRef } from 'react'
+import { type RefObject, useEffect, useRef } from 'react'
 
 import { useGetMissionsQuery } from '../../../../../api/missionsAPI'
 import { Layers } from '../../../../../domain/entities/layers/constants'
@@ -28,7 +28,7 @@ export function SelectedMissionToAttachLayer({ currentFeatureOver, map }: BaseMa
     }),
     skip: !missionId
   })
-  const selectedAttachedMissionVectorSourceRef = useRef(new VectorSource()) as MutableRefObject<VectorSource>
+  const selectedAttachedMissionVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource>
 
   const selectedAttachedMissionVectorLayerRef = useRef(
     new VectorLayer({
@@ -37,7 +37,7 @@ export function SelectedMissionToAttachLayer({ currentFeatureOver, map }: BaseMa
       style: selectedMissionStyle,
       zIndex: Layers.SELECTED_MISSION_TO_ATTACH_ON_REPORTING.zIndex
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
 
   selectedAttachedMissionVectorLayerRef.current.name = Layers.SELECTED_MISSION_TO_ATTACH_ON_REPORTING.code
 

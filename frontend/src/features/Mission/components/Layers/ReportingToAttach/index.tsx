@@ -65,7 +65,7 @@ export function ReportingToAttachLayer({ map, mapClickEvent }: BaseMapChildrenPr
     [filteredReportings, attachedReportingsFeatures]
   )
 
-  const vectorSourceRef = useRef(new VectorSource()) as React.MutableRefObject<VectorSource<Feature<Geometry>>>
+  const vectorSourceRef = useRef(new VectorSource()) as React.RefObject<VectorSource<Feature<Geometry>>>
 
   const vectorLayerRef = useRef(
     new VectorLayer({
@@ -74,7 +74,7 @@ export function ReportingToAttachLayer({ map, mapClickEvent }: BaseMapChildrenPr
       style: reportingPinStyleFn,
       zIndex: Layers.REPORTING_TO_ATTACH_ON_MISSION.zIndex
     })
-  ) as React.MutableRefObject<VectorLayerWithName>
+  ) as React.RefObject<VectorLayerWithName>
   vectorLayerRef.current.name = Layers.REPORTING_TO_ATTACH_ON_MISSION.code
 
   useEffect(() => {

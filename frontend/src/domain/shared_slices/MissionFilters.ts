@@ -3,7 +3,7 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import { missionFiltersMigrations } from '@store/migrations/missionsFilters'
 import { isEqual } from 'lodash'
 import { createMigrate, persistReducer } from 'redux-persist'
-import storage from 'redux-persist/lib/storage'
+import storage from 'redux-persist/es/storage'
 
 import { DateRangeEnum, DAY_OPTION } from '../entities/dateRange'
 

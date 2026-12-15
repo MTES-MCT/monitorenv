@@ -3,7 +3,7 @@ import { Feature } from 'ol'
 import { fromExtent } from 'ol/geom/Polygon'
 import { Vector } from 'ol/layer'
 import VectorSource from 'ol/source/Vector'
-import { type MutableRefObject, useEffect, useRef } from 'react'
+import { type RefObject, useEffect, useRef } from 'react'
 
 import type {} from 'domain/types/layer'
 import { dottedLayerStyle } from './styles/dottedLayer.style'
@@ -18,13 +18,13 @@ export function SearchExtentLayer({ map }: BaseMapChildrenProps) {
 
   const isLayerVisible = !!searchExtent
 
-  const searchExtentVectorSourceRef = useRef(new VectorSource()) as MutableRefObject<VectorSource<Feature<Geometry>>>
+  const searchExtentVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource<Feature<Geometry>>>
   const searchExtentLayerRef = useRef(
     new Vector({
       source: searchExtentVectorSourceRef.current,
       style: dottedLayerStyle
     })
-  ) as MutableRefObject<Vector<VectorSource>>
+  ) as RefObject<Vector<VectorSource>>
 
   useEffect(() => {
     if (map) {

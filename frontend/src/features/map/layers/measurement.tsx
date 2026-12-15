@@ -6,7 +6,7 @@ import type { Coordinate } from 'ol/coordinate'
 export type Measurement = {
   center?: Coordinate | undefined
   coordinates: number[] | undefined
-  distanceUnit: DistanceUnit
+  distanceUnit: DistanceUnit | undefined
   feature?: SerializedFeature<Record<string, any>> | undefined
-  measurement: number
+  measurement: number | undefined
 }

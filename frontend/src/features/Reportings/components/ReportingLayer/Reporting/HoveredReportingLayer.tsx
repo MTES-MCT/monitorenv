@@ -1,7 +1,7 @@
 import { convertToFeature } from 'domain/types/map'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
-import { type MutableRefObject, useEffect, useRef } from 'react'
+import { type RefObject, useEffect, useRef } from 'react'
 
 import { hoveredReportingStyleFn } from './style'
 import { Layers } from '../../../../../domain/entities/layers/constants'
@@ -10,7 +10,7 @@ import type { VectorLayerWithName } from '../../../../../domain/types/layer'
 import type { BaseMapChildrenProps } from '../../../../map/BaseMap'
 
 export function HoveredReportingLayer({ currentFeatureOver, map }: BaseMapChildrenProps) {
-  const vectorSourceRef = useRef(new VectorSource()) as MutableRefObject<VectorSource>
+  const vectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource>
 
   const vectorLayerRef = useRef(
     new VectorLayer({
@@ -19,7 +19,7 @@ export function HoveredReportingLayer({ currentFeatureOver, map }: BaseMapChildr
       style: hoveredReportingStyleFn,
       zIndex: Layers.REPORTINGS.zIndex
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   vectorLayerRef.current.name = Layers.REPORTING_SELECTED.code
 
   useEffect(() => {

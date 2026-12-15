@@ -5,7 +5,7 @@ import { InteractionListener } from 'domain/entities/map/constants'
 import { getOverlayCoordinates } from 'domain/shared_slices/Global'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
-import { type MutableRefObject, useEffect, useRef, useMemo } from 'react'
+import { type RefObject, useEffect, useRef, useMemo } from 'react'
 
 import { getActionsFeatures, getMissionZoneFeature } from './missionGeometryHelpers'
 import { selectedMissionStyle } from './missions.style'
@@ -44,7 +44,7 @@ export function EditingMissionLayer({ currentFeatureOver, map }: BaseMapChildren
   const isEditingSurveillanceZoneOrControlPoint =
     listener === InteractionListener.SURVEILLANCE_ZONE || listener === InteractionListener.CONTROL_POINT
 
-  const editingMissionVectorSourceRef = useRef(new VectorSource()) as MutableRefObject<VectorSource>
+  const editingMissionVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource>
   const editingMissionVectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 7,
@@ -52,19 +52,17 @@ export function EditingMissionLayer({ currentFeatureOver, map }: BaseMapChildren
       style: selectedMissionStyle,
       zIndex: Layers.MISSION_SELECTED.zIndex
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   editingMissionVectorLayerRef.current.name = Layers.MISSION_SELECTED.code
 
-  const editingMissionActionsVectorSourceRef = useRef(new VectorSource()) as MutableRefObject<
-    VectorSource<Feature<Geometry>>
-  >
+  const editingMissionActionsVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource<Feature<Geometry>>>
   const editingMissionActionsVectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 7,
       source: editingMissionActionsVectorSourceRef.current,
       zIndex: Layers.ACTIONS.zIndex
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   editingMissionActionsVectorLayerRef.current.name = Layers.ACTIONS.code
 
   const feature = editingMissionVectorSourceRef.current.getFeatureById(

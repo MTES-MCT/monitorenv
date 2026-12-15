@@ -3,13 +3,13 @@ import { Layers } from 'domain/entities/layers/constants'
 import { convertToFeature } from 'domain/types/map'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
-import { type MutableRefObject, useEffect, useRef } from 'react'
+import { type RefObject, useEffect, useRef } from 'react'
 
 import type { BaseMapChildrenProps } from '@features/map/BaseMap'
 import type { VectorLayerWithName } from 'domain/types/layer'
 
 export function HoveredReportingToAttachLayer({ currentFeatureOver, map }: BaseMapChildrenProps) {
-  const vectorSourceRef = useRef(new VectorSource()) as MutableRefObject<VectorSource>
+  const vectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource>
 
   const vectorLayerRef = useRef(
     new VectorLayer({
@@ -18,7 +18,7 @@ export function HoveredReportingToAttachLayer({ currentFeatureOver, map }: BaseM
       style: hoveredReportingStyleFn,
       zIndex: Layers.REPORTING_TO_ATTACH_ON_MISSION.zIndex
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   vectorLayerRef.current.name = Layers.SELECTED_REPORTING_TO_ATTACH_ON_MISSION.code
 
   useEffect(() => {

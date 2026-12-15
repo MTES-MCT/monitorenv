@@ -4,7 +4,7 @@ import { customDayjs } from '@mtes-mct/monitor-ui'
 import { convertToFeature } from 'domain/types/map'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
-import { useEffect, useMemo, useRef, type MutableRefObject } from 'react'
+import { useEffect, useMemo, useRef, type RefObject } from 'react'
 
 import { useGetMissionsQuery } from '../../../../../api/missionsAPI'
 import { Layers } from '../../../../../domain/entities/layers/constants'
@@ -38,7 +38,7 @@ export function MissionToAttachLayer({ map, mapClickEvent }: BaseMapChildrenProp
     [missions]
   )
 
-  const vectorSourceRef = useRef(new VectorSource()) as React.MutableRefObject<VectorSource<Feature<Geometry>>>
+  const vectorSourceRef = useRef(new VectorSource()) as React.RefObject<VectorSource<Feature<Geometry>>>
 
   const vectorLayerRef = useRef(
     new VectorLayer({
@@ -47,7 +47,7 @@ export function MissionToAttachLayer({ map, mapClickEvent }: BaseMapChildrenProp
       style: missionStyleFn,
       zIndex: Layers.MISSION_TO_ATTACH_ON_REPORTING.zIndex
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   vectorLayerRef.current.name = Layers.MISSION_TO_ATTACH_ON_REPORTING.code
 
   useEffect(() => {

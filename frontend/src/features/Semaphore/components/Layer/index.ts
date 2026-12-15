@@ -9,7 +9,7 @@ import { setSelectedSemaphore } from 'domain/shared_slices/SemaphoresSlice'
 import { convertToFeature } from 'domain/types/map'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
-import { type MutableRefObject, useEffect, useMemo, useRef } from 'react'
+import { type RefObject, useEffect, useMemo, useRef } from 'react'
 
 import { getSemaphoreStyle } from './style'
 import { getSemaphoresPoint } from './utils'
@@ -38,7 +38,7 @@ export function SemaphoresLayer({ map, mapClickEvent }: BaseMapChildrenProps) {
 
   const semaphoresPoint = useMemo(() => getSemaphoresPoint(semaphores, reportings), [semaphores, reportings])
 
-  const semaphoreVectorSourceRef = useRef(new VectorSource()) as MutableRefObject<VectorSource<Feature<Geometry>>>
+  const semaphoreVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource<Feature<Geometry>>>
   const semaphoreVectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 7,
@@ -46,7 +46,7 @@ export function SemaphoresLayer({ map, mapClickEvent }: BaseMapChildrenProps) {
       style: feature => getSemaphoreStyle(feature, isSuperUser),
       zIndex: Layers.SEMAPHORES.zIndex
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   semaphoreVectorLayerRef.current.name = Layers.SEMAPHORES.code
 
   useEffect(() => {

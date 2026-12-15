@@ -9,7 +9,7 @@ import { useAppSelector } from '@hooks/useAppSelector'
 import { Layers } from 'domain/entities/layers/constants'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
-import { type MutableRefObject, useEffect, useMemo, useRef } from 'react'
+import { type RefObject, useEffect, useMemo, useRef } from 'react'
 import { Axis } from 'types'
 
 import { getVigilanceAreaLayerStyle } from './style'
@@ -44,7 +44,7 @@ export function SelectedVigilanceAreaLayer({ map }: BaseMapChildrenProps) {
     return undefined
   }, [selectedVigilanceArea, isolatedLayer])
 
-  const vectorSourceRef = useRef(new VectorSource()) as React.MutableRefObject<VectorSource<Feature<Geometry>>>
+  const vectorSourceRef = useRef(new VectorSource()) as React.RefObject<VectorSource<Feature<Geometry>>>
   const vectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 7,
@@ -52,7 +52,7 @@ export function SelectedVigilanceAreaLayer({ map }: BaseMapChildrenProps) {
       style: getVigilanceAreaLayerStyle,
       zIndex: Layers.VIGILANCE_AREA.zIndex
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
 
   vectorLayerRef.current.name = Layers.VIGILANCE_AREA.code
 
@@ -96,7 +96,7 @@ export function SelectedVigilanceAreaLayer({ map }: BaseMapChildrenProps) {
     }, [])
   }, [regulatoryAreas, regulatoryAreaIdsToBeDisplayed, showedPinnedRegulatoryLayerIds, isolatedLayer])
 
-  const regulatoryAreasVectorSourceRef = useRef(new VectorSource()) as MutableRefObject<VectorSource<Feature<Geometry>>>
+  const regulatoryAreasVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource<Feature<Geometry>>>
   const regulatoryAreasVectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 7,
@@ -104,7 +104,7 @@ export function SelectedVigilanceAreaLayer({ map }: BaseMapChildrenProps) {
       style: feature => getRegulatoryLayerStyle(feature),
       zIndex: Layers.REGULATORY_AREAS_LINKED_TO_VIGILANCE_AREA.zIndex
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   regulatoryAreasVectorLayerRef.current.name = Layers.REGULATORY_AREAS_LINKED_TO_VIGILANCE_AREA.code
 
   // AMP Layer
@@ -141,7 +141,7 @@ export function SelectedVigilanceAreaLayer({ map }: BaseMapChildrenProps) {
     }, [])
   }, [ampLayers, selectedVigilanceArea?.linkedAMPs, ampIdsToBeDisplayed, showedPinnedAMPLayerIds, isolatedLayer])
 
-  const ampVectorSourceRef = useRef(new VectorSource()) as MutableRefObject<VectorSource<Feature<Geometry>>>
+  const ampVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource<Feature<Geometry>>>
   const ampVectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 7,
@@ -149,7 +149,7 @@ export function SelectedVigilanceAreaLayer({ map }: BaseMapChildrenProps) {
       style: getAMPLayerStyle,
       zIndex: Layers.AMP_LINKED_TO_VIGILANCE_AREA.zIndex
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   ampVectorLayerRef.current.name = Layers.AMP_LINKED_TO_VIGILANCE_AREA.code
 
   useEffect(() => {

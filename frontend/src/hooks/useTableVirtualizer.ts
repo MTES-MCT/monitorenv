@@ -1,10 +1,10 @@
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { useCallback } from 'react'
+import { useCallback, type RefObject } from 'react'
 
 type UseTableVirtualizerProps = {
   estimateSize: number
   overscan?: number
-  ref: React.RefObject<HTMLDivElement>
+  ref: RefObject<HTMLDivElement | null>
   rows: any[]
 }
 

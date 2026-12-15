@@ -3,7 +3,7 @@ import { getIsLinkingRegulatoryToVigilanceArea } from '@features/VigilanceArea/s
 import { Feature } from 'ol'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
-import { type MutableRefObject, useEffect, useMemo, useRef } from 'react'
+import { type RefObject, useEffect, useMemo, useRef } from 'react'
 
 import { getAMPFeature } from './AMPGeometryHelpers'
 import { getAMPLayerStyle } from './AMPLayers.style'
@@ -31,7 +31,7 @@ export function AMPPreviewLayer({ map }: BaseMapChildrenProps) {
 
   const isLayerVisible = isLayersSidebarVisible && isAmpSearchResultsVisible && !isLinkingRegulatoryToVigilanceArea
 
-  const ampPreviewVectorSourceRef = useRef(new VectorSource()) as MutableRefObject<VectorSource<Feature<Geometry>>>
+  const ampPreviewVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource<Feature<Geometry>>>
   const ampPreviewVectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 4,
@@ -39,7 +39,7 @@ export function AMPPreviewLayer({ map }: BaseMapChildrenProps) {
       source: ampPreviewVectorSourceRef.current,
       style: getAMPLayerStyle
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   ampPreviewVectorLayerRef.current.name = Layers.AMP_PREVIEW.code
 
   const ampLayersFeatures = useMemo(() => {

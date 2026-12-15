@@ -4,7 +4,7 @@ import { removeOverlayStroke } from 'domain/shared_slices/Global'
 import { convertToFeature } from 'domain/types/map'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
-import { useEffect, useMemo, useRef, type MutableRefObject } from 'react'
+import { useEffect, useMemo, useRef, type RefObject } from 'react'
 
 import { getMissionZoneFeature } from './missionGeometryHelpers'
 import { missionStyleFn } from './missions.style'
@@ -89,7 +89,7 @@ export function MissionsLayer({ map, mapClickEvent }: BaseMapChildrenProps) {
     [displayMissionsLayer, hasMapInteraction, missionAttachedToReporting]
   )
 
-  const missionVectorSourceRef = useRef(new VectorSource()) as MutableRefObject<VectorSource<Feature<Geometry>>>
+  const missionVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource<Feature<Geometry>>>
   const missionVectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 7,
@@ -97,7 +97,7 @@ export function MissionsLayer({ map, mapClickEvent }: BaseMapChildrenProps) {
       style: missionStyleFn,
       zIndex: Layers.MISSIONS.zIndex
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   missionVectorLayerRef.current.name = Layers.MISSIONS.code
 
   useEffect(() => {

@@ -2,7 +2,7 @@ import { hasAlreadyFeature } from '@features/map/layers/utils'
 import { getOverlayCoordinates } from 'domain/shared_slices/Global'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
-import { type MutableRefObject, useEffect, useRef, useMemo } from 'react'
+import { type RefObject, useEffect, useRef, useMemo } from 'react'
 
 import { getReportingZoneFeature } from './reportingsGeometryHelpers'
 import { selectedReportingStyleFn } from './style'
@@ -34,7 +34,7 @@ export function SelectedReportingLayer({ currentFeatureOver, map }: BaseMapChild
 
   const displaySelectedReporting = displayReportingSelectedLayer && hasNoReportingConflict
 
-  const selectedReportingVectorSourceRef = useRef(new VectorSource()) as MutableRefObject<VectorSource>
+  const selectedReportingVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource>
 
   const selectedReportingVectorLayerRef = useRef(
     new VectorLayer({
@@ -43,7 +43,7 @@ export function SelectedReportingLayer({ currentFeatureOver, map }: BaseMapChild
       style: selectedReportingStyleFn,
       zIndex: Layers.REPORTING_SELECTED.zIndex
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   selectedReportingVectorLayerRef.current.name = Layers.REPORTING_SELECTED.code
 
   const overlayCoordinates = useAppSelector(state =>

@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import { persistReducer } from 'redux-persist'
-import storage from 'redux-persist/lib/storage'
+import storage from 'redux-persist/es/storage'
 import { v4 as uuidv4 } from 'uuid'
 
 import type { NewInterestPoint, InterestPoint } from './types'

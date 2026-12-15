@@ -26,17 +26,15 @@ export function NavBar({ children, name, onSelect }: NavBarProps) {
 
   // Swap the last tab with the dropdown active one
   if (dropdown.length > 0) {
-    const getChildProps = (child: ReactNode) => {
-      if (React.isValidElement(child)) {
+    const getChildProps = (child: ReactNode): { eventKey?: string | number } | null => {
+      if (React.isValidElement<{ eventKey?: string | number }>(child)) {
         return child.props
       }
 
       return null
     }
 
-    const activeTabIndex = dropdown.findIndex(
-      item => getChildProps(item) && getChildProps(item).eventKey === currentPath
-    )
+    const activeTabIndex = dropdown.findIndex((item: ReactNode) => getChildProps(item)?.eventKey === currentPath)
 
     if (activeTabIndex > -1) {
       const tabToSwap = tabs[tabs.length - 1]

@@ -5,7 +5,7 @@ import { useAppSelector } from '@hooks/useAppSelector'
 import { skipToken } from '@reduxjs/toolkit/query'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
-import { type MutableRefObject, useEffect, useMemo, useRef } from 'react'
+import { type RefObject, useEffect, useMemo, useRef } from 'react'
 import { useParams } from 'react-router'
 
 import { Layers } from '../../../../domain/entities/layers/constants'
@@ -22,7 +22,7 @@ export function BackofficeRegulatoryAreaGroupLayer({ map }: BaseMapChildrenProps
   )
   const openedRegulatoryAreaId = useAppSelector(state => state.regulatoryAreaTable.openedRegulatoryAreaId)
 
-  const regulatoryVectorSourceRef = useRef(new VectorSource()) as MutableRefObject<VectorSource<Feature<Geometry>>>
+  const regulatoryVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource<Feature<Geometry>>>
   const regulatoryVectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 4,
@@ -30,7 +30,7 @@ export function BackofficeRegulatoryAreaGroupLayer({ map }: BaseMapChildrenProps
       source: regulatoryVectorSourceRef.current,
       style: feature => getRegulatoryLayerStyle(feature, undefined, openedRegulatoryAreaId)
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   regulatoryVectorLayerRef.current.name = Layers.REGULATORY_ENV.code
 
   const regulatoryFeatures = useMemo(() => {

@@ -10,7 +10,7 @@ export const FULL_MISSION_UPDATE_EVENT = `FULL_MISSION_UPDATE`
 
 export function useListenMissionEventUpdates() {
   const isListeningToEvents = useAppSelector(state => state.missionForms.isListeningToEvents)
-  const eventSourceRef = useRef<EventSource>()
+  const eventSourceRef = useRef<EventSource | undefined>(undefined)
   const { contextMissionEvent, setEventType, setMissionEventInContext } = useMissionEventContext()
   const listener = useRef(
     missionEventListener((mission, event) => {

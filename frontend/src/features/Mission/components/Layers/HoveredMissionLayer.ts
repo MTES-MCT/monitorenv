@@ -1,7 +1,7 @@
 import { convertToFeature } from 'domain/types/map'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
-import { type MutableRefObject, useEffect, useRef } from 'react'
+import { type RefObject, useEffect, useRef } from 'react'
 
 import { missionZoneStyle } from './missions.style'
 import { Layers } from '../../../../domain/entities/layers/constants'
@@ -12,7 +12,7 @@ import type { Feature } from 'ol'
 import type { Geometry } from 'ol/geom'
 
 export function HoveredMissionLayer({ currentFeatureOver, map }: BaseMapChildrenProps) {
-  const hoveredMissionVectorSourceRef = useRef(new VectorSource()) as MutableRefObject<VectorSource<Feature<Geometry>>>
+  const hoveredMissionVectorSourceRef = useRef(new VectorSource()) as RefObject<VectorSource<Feature<Geometry>>>
   const hoveredMissionVectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 7,
@@ -20,7 +20,7 @@ export function HoveredMissionLayer({ currentFeatureOver, map }: BaseMapChildren
       style: missionZoneStyle,
       zIndex: Layers.HOVERED_MISSION.zIndex
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   hoveredMissionVectorLayerRef.current.name = Layers.HOVERED_MISSION.code
 
   useEffect(() => {

@@ -21,14 +21,14 @@ export function AISPositionsLayer({ map }: BaseMapChildrenProps) {
   const { displayedPositions, hasReportingsWithInfractions } = useAppSelector(state => state.vessel.selectedVessel)
   const overlayCoordinates = useAppSelector(state => state.global.overlayCoordinates)
 
-  const vectorSourceRef = useRef(new VectorSource()) as React.MutableRefObject<VectorSource<Feature<Geometry>>>
+  const vectorSourceRef = useRef(new VectorSource()) as React.RefObject<VectorSource<Feature<Geometry>>>
   const vectorLayerRef = useRef(
     new VectorLayer({
       renderBuffer: 7,
       source: vectorSourceRef.current,
       zIndex: Layers.VESSEL_POSITIONS.zIndex
     })
-  ) as React.MutableRefObject<VectorLayerWithName>
+  ) as React.RefObject<VectorLayerWithName>
   vectorLayerRef.current.name = Layers.VESSEL_POSITIONS.code
 
   useEffect(() => {

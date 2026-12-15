@@ -15,7 +15,7 @@ import { Draw, Modify } from 'ol/interaction'
 import VectorLayer from 'ol/layer/Vector'
 import OpenLayerMap from 'ol/Map'
 import VectorSource from 'ol/source/Vector'
-import { useCallback, useEffect, useMemo, useRef, type MutableRefObject } from 'react'
+import { useCallback, useEffect, useMemo, useRef, type RefObject } from 'react'
 
 import type { GeoJSON as GeoJSONType } from '../domain/types/GeoJSON'
 import type { InteractionType } from 'domain/entities/map/constants'
@@ -68,13 +68,14 @@ export function useDrawLayer({
       style: [dottedLayerStyle, editStyle],
       zIndex: Layers[layerName].zIndex
     })
-  ) as MutableRefObject<VectorLayerWithName>
+  ) as RefObject<VectorLayerWithName>
   // Set the name for the vector layer
   vectorLayerRef.current.name = Layers[layerName].code
 
   const setGeometryOnModifyEnd = useCallback(
     event => {
       const nextGeometry = event.features.item(0).getGeometry()
+
       if (!nextGeometry) {
         return
       }

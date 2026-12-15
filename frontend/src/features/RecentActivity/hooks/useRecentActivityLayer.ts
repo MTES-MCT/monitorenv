@@ -71,14 +71,14 @@ export function useRecentActivitylayer({
     })
   }, [filters, geometry, getRecentControlsActivity])
 
-  const vectorSourceRef = useRef(new VectorSource()) as React.MutableRefObject<VectorSource<Feature<Geometry>>>
+  const vectorSourceRef = useRef(new VectorSource()) as React.RefObject<VectorSource<Feature<Geometry>>>
   const vectorLayerRef = useRef(
     new VectorLayer({
       source: vectorSourceRef.current,
       style: recentControlActivityStyle,
       zIndex: Layers[layerName].zIndex
     })
-  ) as React.MutableRefObject<VectorLayerWithName>
+  ) as React.RefObject<VectorLayerWithName>
   vectorLayerRef.current.name = Layers[layerName].code
 
   const controlUnitsWithInfraction = useMemo(
