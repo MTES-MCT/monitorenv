@@ -149,5 +149,10 @@
       "eslint --fix",
       "bash -c 'npm run test:type'"
     ]
+  },
+  "overrides": {
+    "eslint-config-airbnb": {
+      "eslint-plugin-react-hooks": "$eslint-plugin-react-hooks"
+    }
   }
 }
