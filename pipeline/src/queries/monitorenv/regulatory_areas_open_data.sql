@@ -81,6 +81,7 @@ valid_geometries AS (
 SELECT
     ra.id,
     ra.creation::timestamp,
+    -- Regulatory texts are always inherited from the group
     COALESCE(grp.url, ra.url)                                                        AS url,
     ra.layer_name,
     ra.facade,
@@ -96,7 +97,7 @@ SELECT
     displayed.resume                                                                 AS resume,
     ra.poly_name,
     ra.plan,
-    ra.geom                                                                          AS geometry,
+    valid_geometries.geometry                                                        AS geometry,
     displayed.authorization_periods                                                  AS authorization_periods,
     displayed.prohibition_periods                                                    AS prohibition_periods,
     COALESCE(grp.additional_ref_reg, ra.additional_ref_reg)                          AS additional_ref_reg,
@@ -104,15 +105,22 @@ SELECT
     COALESCE(theme_final.themes_json, '{}'::jsonb)                                   AS themes,
     COALESCE(tag_final.tags_json, '{}'::jsonb)                                       AS tags
 FROM public.regulatory_areas ra
-LEFT JOIN public.regulatory_areas grp 
-  ON grp.layer_name = ra.layer_name 
-  AND grp.location = ra.location 
-  AND grp.area_type = 'GROUP'
-JOIN regulatory_areas_with_group_values displayed ON displayed.id = ra.id
-LEFT JOIN theme_final AS reg_theme_final ON reg_theme_final.ra_id = ra.id
-LEFT JOIN tag_final AS reg_tag_final ON reg_tag_final.ra_id = ra.id
-LEFT JOIN theme_final AS group_theme_final ON group_theme_final.ra_id = grp.id
-LEFT JOIN tag_final AS group_tag_final ON group_tag_final.ra_id = grp.id
+-- Same group as the one used by regulatory_areas_with_group_values
+LEFT JOIN LATERAL (
+    SELECT group_id
+    FROM public.regulatory_areas_group
+    WHERE regulatory_area_id = ra.id
+    ORDER BY group_id
+    LIMIT 1
+) rag ON TRUE
+LEFT JOIN public.regulatory_areas grp
+  ON grp.id = rag.group_id
+JOIN public.regulatory_areas_with_group_values displayed
+  ON displayed.id = ra.id
+LEFT JOIN theme_final
+  ON theme_final.ra_id = ra.id
+LEFT JOIN tag_final
+  ON tag_final.ra_id = ra.id
 INNER JOIN valid_geometries
   ON valid_geometries.id = ra.id
 WHERE ra.layer_name IS NOT NULL
