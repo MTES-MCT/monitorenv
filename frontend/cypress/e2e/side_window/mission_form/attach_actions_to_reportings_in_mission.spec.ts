@@ -93,12 +93,13 @@ context('Side Window > Mission Form > Attach action to reporting', () => {
     cy.getDataCy('edit-mission-53').click({ force: true })
     cy.getDataCy('action-card').eq(1).click()
 
-    cy.intercept('PUT', `/bff/v1/missions/53`).as('updateMission')
     cy.wait(250)
     cy.getDataCy('surveillance-form-toggle-reporting').click({ force: true })
 
     cy.getDataCy('surveillance-attached-reportings-tags').should('not.exist')
     cy.getDataCy('reporting-status-action-tag').should('have.length', 1)
+
+    cy.intercept('PUT', `/bff/v1/missions/53`).as('updateMission')
 
     // Then
     cy.wait('@updateMission').then(({ response }) => {
