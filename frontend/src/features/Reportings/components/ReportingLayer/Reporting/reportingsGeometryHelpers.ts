@@ -27,6 +27,9 @@ export const getReportingZoneFeature = (reporting: Reporting | AtLeast<Reporting
 }
 
 export const getEditingReportingZoneFeature = (reporting: AtLeast<Reporting, 'id'>, layerName: string) => {
+  if (!reporting.geom) {
+    return undefined
+  }
   const geoJSON = new GeoJSON()
   const geometry =
     geoJSON.readGeometry(reporting.geom, {

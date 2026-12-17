@@ -132,6 +132,9 @@ export function ActiveDashboardLayer({ map }: BaseMapChildrenProps) {
                 Dashboard.featuresCode.DASHBOARD_VIGILANCE_AREAS,
                 isolatedLayer
               )
+              if (!feature) {
+                return feats
+              }
               feats.push(feature)
             }
 

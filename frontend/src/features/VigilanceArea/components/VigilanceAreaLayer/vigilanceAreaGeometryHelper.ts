@@ -13,12 +13,17 @@ export const getVigilanceAreaZoneFeature = (
   isolatedLayer: IsolatedLayerType | undefined,
   isSelected?: boolean
 ) => {
+  if (!vigilanceArea.geom) {
+    return undefined
+  }
   const geoJSON = new GeoJSON()
+
   const geometry =
     geoJSON.readGeometry(vigilanceArea.geom, {
       dataProjection: WSG84_PROJECTION,
       featureProjection: OPENLAYERS_PROJECTION
     }) ?? undefined
+
   const area = geometry && getArea(geometry)
 
   const feature = new Feature({ geometry })
