@@ -134,6 +134,9 @@ export function DashboardPreviewLayer({ map }: BaseMapChildrenProps) {
               Dashboard.featuresCode.DASHBOARD_VIGILANCE_AREAS,
               isolatedLayer
             )
+            if (!feature) {
+              return
+            }
             feature.set('isSelected', true)
 
             previewLayersVectorSourceRef.current.addFeature(feature)

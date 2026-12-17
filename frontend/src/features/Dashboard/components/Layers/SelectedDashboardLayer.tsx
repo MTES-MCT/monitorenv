@@ -119,8 +119,11 @@ export function SelectedDashboardLayer({ map }: BaseMapChildrenProps) {
           Dashboard.featuresCode.DASHBOARD_VIGILANCE_AREAS,
           isolatedLayer
         )
+        if (!vigilanceAreaFeature) {
+          return feats
+        }
 
-        feats.push(vigilanceAreaFeature)
+        return feats.push(vigilanceAreaFeature)
       })
 
       dashboardDatasVectorSourceRef.current?.addFeatures(feats)

@@ -96,7 +96,9 @@ export function EditingReportingLayer({ currentFeatureOver, map }: BaseMapChildr
     if (editingReporting) {
       if (!hasAlreadyFeature(currentFeatureOver, [`${Layers.REPORTINGS.code}:${editingReporting.id}`])) {
         const reportingFeature = getEditingReportingZoneFeature(editingReporting, Layers.REPORTING_SELECTED.code)
-        editingReportingVectorSourceRef.current?.addFeature(reportingFeature)
+        if (reportingFeature) {
+          editingReportingVectorSourceRef.current?.addFeature(reportingFeature)
+        }
       }
     }
   }, [editingReporting, currentFeatureOver])

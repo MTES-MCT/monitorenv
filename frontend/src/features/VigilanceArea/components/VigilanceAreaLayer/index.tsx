@@ -46,6 +46,9 @@ export function VigilanceAreasLayer({ map }: BaseMapChildrenProps) {
           const layer = vigilanceAreas.entities[layerId]
           if (layer && layer?.geom && layer?.geom?.coordinates.length > 0) {
             const feature = getVigilanceAreaZoneFeature(layer, Layers.VIGILANCE_AREA.code, isolatedLayer)
+            if (!feature) {
+              return feats
+            }
 
             feats.push(feature)
           }
