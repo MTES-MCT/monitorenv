@@ -55,10 +55,33 @@ tag_final AS (
         jsonb_object_agg(parent_name, children) AS tags_json
     FROM tag_grouped
     GROUP BY ra_id
+),
+
+-- Geometries overshooting the valid longitude / latitude range by a fraction of a
+-- degree are rejected by the Géoplateforme, which refuses the whole delivery.
+valid_geometries AS (
+    SELECT
+        id,
+        CASE
+            WHEN ST_XMin(geom) < -180 OR ST_XMax(geom) > 180
+                OR ST_YMin(geom) < -90 OR ST_YMax(geom) > 90
+            -- Clipping rewrites the vertex order, so it is only applied to the
+            -- geometries that need it.
+            THEN ST_Multi(
+                ST_Intersection(
+                    ST_CurveToLine(geom),
+                    ST_MakeEnvelope(-180, -90, 180, 90, 4326)
+                )
+            )
+            ELSE ST_CurveToLine(geom)
+        END AS geometry
+    FROM public.regulatory_areas
 )
+
 SELECT
     ra.id,
     ra.creation::timestamp,
+    -- Regulatory texts are always inherited from the group
     COALESCE(grp.url, ra.url)                                                        AS url,
     ra.layer_name,
     ra.facade,
@@ -74,7 +97,7 @@ SELECT
     displayed.resume                                                                 AS resume,
     ra.poly_name,
     ra.plan,
-    ra.geom                                                                          AS geometry,
+    valid_geometries.geometry                                                        AS geometry,
     displayed.authorization_periods                                                  AS authorization_periods,
     displayed.prohibition_periods                                                    AS prohibition_periods,
     COALESCE(grp.additional_ref_reg, ra.additional_ref_reg)                          AS additional_ref_reg,
@@ -82,13 +105,23 @@ SELECT
     COALESCE(theme_final.themes_json, '{}'::jsonb)                                   AS themes,
     COALESCE(tag_final.tags_json, '{}'::jsonb)                                       AS tags
 FROM public.regulatory_areas ra
-LEFT JOIN public.regulatory_areas grp 
-  ON grp.layer_name = ra.layer_name 
-  AND grp.location = ra.location 
-  AND grp.area_type = 'GROUP'
--- Resume, periods, themes and tags with the values inherited from the group
-JOIN regulatory_areas_with_group_values displayed ON displayed.id = ra.id
-LEFT JOIN theme_final ON theme_final.ra_id = ra.id
-LEFT JOIN tag_final ON tag_final.ra_id = ra.id
+-- Same group as the one used by regulatory_areas_with_group_values
+LEFT JOIN LATERAL (
+    SELECT group_id
+    FROM public.regulatory_areas_group
+    WHERE regulatory_area_id = ra.id
+    ORDER BY group_id
+    LIMIT 1
+) rag ON TRUE
+LEFT JOIN public.regulatory_areas grp
+  ON grp.id = rag.group_id
+JOIN public.regulatory_areas_with_group_values displayed
+  ON displayed.id = ra.id
+LEFT JOIN theme_final
+  ON theme_final.ra_id = ra.id
+LEFT JOIN tag_final
+  ON tag_final.ra_id = ra.id
+INNER JOIN valid_geometries
+  ON valid_geometries.id = ra.id
 WHERE ra.layer_name IS NOT NULL
   AND ra.area_type = 'ZONE';
