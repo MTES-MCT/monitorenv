@@ -1,16 +1,18 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import { normalizeRtkBaseQuery } from '@utils/normalizeRtkBaseQuery'
+import { withNetworkRetry } from '@utils/withNetworkRetry'
 
 import type { BackendApiErrorResponse } from './types'
 
 // =============================================================================
 // Monitorenv Private API
 
-// We'll need that later on for authentication.
-const monitorenvPrivateApiQuery = fetchBaseQuery({
-  baseUrl: '/bff',
-  credentials: 'include'
-})
+const monitorenvPrivateApiQuery = withNetworkRetry(
+  fetchBaseQuery({
+    baseUrl: '/bff',
+    credentials: 'include'
+  })
+)
 export const monitorenvPrivateApi = createApi({
   baseQuery: async (args, api, extraOptions) => {
     const result = await normalizeRtkBaseQuery(monitorenvPrivateApiQuery)(args, api, extraOptions)
@@ -27,6 +29,7 @@ export const monitorenvPrivateApi = createApi({
   },
   endpoints: () => ({}),
   reducerPath: 'monitorenvPrivateApi',
+  refetchOnReconnect: true,
   tagTypes: [
     'Dashboards',
     'ExtractArea',
@@ -45,10 +48,11 @@ export const monitorenvPrivateApi = createApi({
 // =============================================================================
 // Monitorenv Public API
 
-// We'll need that later on for authentication.
-const monitorenvPublicApiQuery = fetchBaseQuery({
-  baseUrl: '/api'
-})
+const monitorenvPublicApiQuery = withNetworkRetry(
+  fetchBaseQuery({
+    baseUrl: '/api'
+  })
+)
 export const monitorenvPublicApi = createApi({
   baseQuery: async (args, api, extraOptions) => {
     const result = await normalizeRtkBaseQuery(monitorenvPublicApiQuery)(args, api, extraOptions)
@@ -65,5 +69,6 @@ export const monitorenvPublicApi = createApi({
   },
   endpoints: () => ({}),
   reducerPath: 'monitorenvPublicApi',
+  refetchOnReconnect: true,
   tagTypes: ['Administrations', 'ControlUnits', 'Stations', 'Themes']
 })
