@@ -5,15 +5,15 @@ import org.jlleitschuh.gradle.ktlint.KtlintExtension
 plugins {
     `java-library`
     `maven-publish`
-    id("org.springframework.boot") version "4.2.0"
+    id("org.springframework.boot") version "4.2.1"
     id("io.spring.dependency-management") version "1.1.7"
     id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
-    kotlin("jvm") version "2.4.21"
-    kotlin("plugin.spring") version "2.4.21"
-    kotlin("plugin.allopen") version "2.4.21"
-    kotlin("plugin.noarg") version "2.4.21"
-    kotlin("plugin.jpa") version "2.4.21"
-    kotlin("plugin.serialization") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.spring") version "2.5.0"
+    kotlin("plugin.allopen") version "2.5.0"
+    kotlin("plugin.noarg") version "2.5.0"
+    kotlin("plugin.jpa") version "2.5.0"
+    kotlin("plugin.serialization") version "2.5.0"
 }
 
 repositories {
@@ -64,13 +64,13 @@ tasks.withType<KotlinCompile> {
     }
 }
 
-val ktorVersion = "3.6.2"
+val ktorVersion = "3.6.3"
 val testcontainersVersion = "1.21.4"
-val sentryVersion = "8.66.0"
+val sentryVersion = "8.69.1"
 
 dependencies {
     implementation(platform("io.ktor:ktor-bom:$ktorVersion"))
-    implementation(platform("org.springframework.boot:spring-boot-dependencies:4.2.0"))
+    implementation(platform("org.springframework.boot:spring-boot-dependencies:4.2.1"))
     // Spring Boot
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-security")
@@ -87,8 +87,8 @@ dependencies {
     implementation("org.postgresql:postgresql")
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.flywaydb:flyway-database-postgresql")
-    implementation("org.hibernate.orm:hibernate-spatial:7.4.17.Final")
-    implementation("io.hypersistence:hypersistence-utils-hibernate-73:3.16.0")
+    implementation("org.hibernate.orm:hibernate-spatial:7.4.18.Final")
+    implementation("io.hypersistence:hypersistence-utils-hibernate-73:3.16.2")
     implementation("org.geolatte:geolatte-geom:1.13")
 
     // Kotlin
@@ -114,7 +114,7 @@ dependencies {
     implementation("com.github.ben-manes.caffeine:caffeine:3.3.1")
 
     // API Documentation
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1")
 
     // CSV
     implementation("org.apache.commons:commons-csv:1.14.1")
@@ -122,8 +122,8 @@ dependencies {
     // JodConverter
     implementation("org.jodconverter:jodconverter-local-lo:4.4.11")
     // the two following apoche poi dependencies should have the same version
-    implementation("org.apache.poi:poi:6.0.0")
-    implementation("org.apache.poi:poi-ooxml:6.0.0")
+    implementation("org.apache.poi:poi:6.0.1")
+    implementation("org.apache.poi:poi-ooxml:6.0.1")
     // Scalr (image resizer with better quality)
     implementation("org.imgscalr:imgscalr-lib:4.2")
 
@@ -149,13 +149,13 @@ dependencies {
     testImplementation("io.ktor:ktor-client-mock")
     testImplementation("jakarta.servlet:jakarta.servlet-api:6.1.0")
     testImplementation("com.squareup.okhttp3:mockwebserver:5.5.1")
-    testImplementation("net.ttddyy:datasource-proxy:1.11.1")
-    testImplementation("io.mockk:mockk:1.14.12")
+    testImplementation("net.ttddyy:datasource-proxy:1.11.2")
+    testImplementation("io.mockk:mockk:1.14.13")
     testImplementation("com.nhaarman.mockitokotlin2:mockito-kotlin:2.2.0")
     testImplementation("org.springframework.kafka:spring-kafka-test") {
         exclude(group = "ch.qos.logback", module = "logback-classic")
     }
-    testImplementation("org.awaitility:awaitility:4.4.0")
+    testImplementation("org.awaitility:awaitility:4.4.1")
 }
 
 springBoot {
